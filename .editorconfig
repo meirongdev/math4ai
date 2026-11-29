@@ -1,0 +1,16 @@
+# EditorConfig: https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+trim_trailing_whitespace = true
+
+[*.md]
+# Two trailing spaces are an intentional hard line break in this repo's
+# Markdown (e.g. the "难度等级 / 核心概念" lines), so do not trim them.
+# Nested lists mix 2- and 3-space indents (3 aligns under numbered items),
+# so no indent_size is enforced here.
+trim_trailing_whitespace = false
