@@ -1,0 +1,52 @@
+# 第 1 章：向量基石 (Chapter 1: Vector Foundations)
+
+本章从最基础的**标量与向量**出发，依次建立向量运算、长度与距离、归一化、夹角与相似度、投影、线性组合、基底等概念，并把每一个概念和深度学习中的具体机制（权重衰减、注意力、初始化……）连接起来。共 15 道 Problem。
+
+术语、符号与易混淆概念的速查见 [术语表 (Glossary)](../GLOSSARY.md)；按主题分组的索引见 [仓库首页](../README.md)。
+
+---
+
+## 本章小结 (Chapter Summary)
+
+| # | 要点 | 核心结论 | 对应 Problem |
+| --- | --- | --- | --- |
+| 1 | **标量与向量 (Scalars vs. Vectors)** | 标量是单个数值（学习率、偏置）；向量是有序的一组数（输入、权重）。 | [P1](./01-introduction-to-scalars-and-vectors.md) |
+| 2 | **向量运算 (Vector Operations)** | 加法汇聚信号，减法度量位移，标量乘法放大或抑制特征；三者组合起来就是线性组合（神经元的加权求和）。 | [P2](./02-vector-addition-combining-signals.md)、[P3](./03-vector-subtraction-measuring-displacement.md)、[P4](./04-scalar-vector-multiplication-scaling-signals.md)、[P14](./14-add-three-input-feature-vectors.md)、[P12](./12-linear-combination-neuron-input.md) |
+| 3 | **L2 范数 (L2 Norm)** | 欧几里得长度。用于权重衰减，惩罚过大的权重。 | [P5](./05-vector-magnitude-l2-norm-weight-decay.md) |
+| 4 | **L1 范数 (L1 Norm)** | 绝对值之和。通过把权重压成 $0$ 来促进稀疏性。 | [P9](./09-comparing-l1-and-l2-norms.md) |
+| 5 | **归一化 (Normalization)** | 除以范数得到单位向量，是 Layer / Batch Normalization 思想的基础（二者实际做的是减均值、除以标准差的标准化，并非严格的单位长度归一化）。 | [P6](./06-vector-normalization-unit-length-stabilizing-training.md)、[P8](./08-feature-space-data-points-as-vectors.md) |
+| 6 | **夹角与相似度 (Angle & Similarity)** | $\cos\theta$ 衡量两个向量方向的一致程度。注意力分数基于 Query 与 Key 的（缩放）点积，与余弦相似度密切相关。 | [P7](./07-vector-angle-cosine-similarity-attention-mechanisms.md) |
+| 7 | **投影 (Projection)** | 把信号分解为沿目标方向的相关分量与正交残差；点积 $\mathbf{a}\cdot\mathbf{b}$ 本质上是 $\mathbf{a}$ 在 $\mathbf{b}$ 方向上的投影长度乘以 $\lVert\mathbf{b}\rVert$。 | [P11](./11-vector-projection-decomposing-signals.md) |
+| 8 | **基向量 (Basis Vectors)** | 任何向量都是基向量的线性组合，系数就是它的坐标。权重矩阵 $\mathbf{W}$ 的各列是标准基向量的像，训练是在为任务寻找更有用的坐标框架（学到的列通常并不正交，且仅在方阵可逆时才构成基底）。 | [P13](./13-identify-basis-vectors-in-2d-space.md) |
+| 9 | **距离比较 (Distance Comparison)** | 到原点的距离就是范数。权重向量的范数决定信号被放大的倍数（$\operatorname{Var}(\mathbf{w}\cdot\mathbf{x}) = \lVert\mathbf{w}\rVert_2^2$），Xavier / He 初始化正是据此控制信号量级。 | [P15](./15-which-vector-is-closer-to-the-origin.md) |
+
+**支撑性内容**：特征空间与坐标（[P8](./08-feature-space-data-points-as-vectors.md)）、三维 RGB 向量与 CNN 的滑动点积（[P10](./10-plotting-3d-input-vectors.md)）、线性组合与神经元输入（[P12](./12-linear-combination-neuron-input.md)）。
+
+---
+
+## 学习路径 (Learning Path)
+
+1. **认识对象与基本运算**：标量与向量（P1）→ 加法、减法、标量乘法（P2–P4）→ 多个向量相加（P14）。
+2. **长度、距离与归一化**：L2 范数（P5）→ 归一化（P6）→ L1 与 L2 的比较（P9）→ 到原点的距离与初始化（P15）。
+3. **方向与相似度**：夹角与余弦相似度（P7）→ 特征空间中的极坐标与尺度控制（P8）→ 三维输入向量（P10）。
+4. **分解与重组**：投影与正交分解（P11）→ 线性组合与神经元（P12）→ 基底与坐标（P13）。
+
+## Problem 索引 (Problem Index)
+
+| Problem | 主题 | 难度 |
+| --- | --- | --- |
+| [01](./01-introduction-to-scalars-and-vectors.md) | 标量与向量 | Beginner |
+| [02](./02-vector-addition-combining-signals.md) | 向量加法：信号的汇聚 | Beginner |
+| [03](./03-vector-subtraction-measuring-displacement.md) | 向量减法：测量位移 | Beginner |
+| [04](./04-scalar-vector-multiplication-scaling-signals.md) | 标量与向量的乘法：缩放与翻转 | Beginner |
+| [05](./05-vector-magnitude-l2-norm-weight-decay.md) | 向量模长与 L2 范数 | Beginner |
+| [06](./06-vector-normalization-unit-length-stabilizing-training.md) | 向量归一化 | Beginner |
+| [07](./07-vector-angle-cosine-similarity-attention-mechanisms.md) | 向量夹角与余弦相似度 | Intermediate |
+| [08](./08-feature-space-data-points-as-vectors.md) | 特征空间中的向量表示 | Beginner |
+| [09](./09-comparing-l1-and-l2-norms.md) | 比较 L1 与 L2 范数 | Intermediate |
+| [10](./10-plotting-3d-input-vectors.md) | 绘制三维输入向量 | Beginner |
+| [11](./11-vector-projection-decomposing-signals.md) | 向量投影与正交分解 | Intermediate |
+| [12](./12-linear-combination-neuron-input.md) | 线性组合与神经元输入 | Intermediate |
+| [13](./13-identify-basis-vectors-in-2d-space.md) | 识别二维空间中的基向量 | Intermediate |
+| [14](./14-add-three-input-feature-vectors.md) | 多个特征向量相加 | Beginner |
+| [15](./15-which-vector-is-closer-to-the-origin.md) | 哪个向量离原点更近 | Beginner |
