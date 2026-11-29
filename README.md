@@ -1,0 +1,46 @@
+# 向量基石：从标量到向量运算的进阶之路 (Vector Foundations: From Scalars to Vector Operations)
+
+本仓库旨在为 AI 研究者和工程师提供一份精炼的数学知识库，专注于支撑现代深度学习理论的基础数学概念。
+
+## 第 1 章：向量基石 (Chapter 1: Vector Foundations)
+
+本章的 15 篇文章位于 [`chapter-01-vector-foundations/`](./chapter-01-vector-foundations/)，章节小结与学习路径见 [第 1 章小结](./chapter-01-vector-foundations/README.md)。本章包含以下知识模块：
+
+### 1. 基础概念 (Foundational Concepts)
+*   **[标量与向量](./chapter-01-vector-foundations/01-introduction-to-scalars-and-vectors.md)**: 区分标量与向量，建立神经网络信号的直觉。
+
+### 2. 基础运算 (Basic Operations)
+*   **[向量加法](./chapter-01-vector-foundations/02-vector-addition-combining-signals.md)**: 理解信号如何通过逐元素求和进行汇聚。
+*   **[向量减法](./chapter-01-vector-foundations/03-vector-subtraction-measuring-displacement.md)**: 学习如何通过减法测量特征空间中的位移与差异。
+*   **[标量与向量的乘法](./chapter-01-vector-foundations/04-scalar-vector-multiplication-scaling-signals.md)**: 理解权重如何通过缩放来强调或抑制特征。
+*   **[多个特征向量相加](./chapter-01-vector-foundations/14-add-three-input-feature-vectors.md)**: 把加法推广到多路特征融合，理解交换律与结合律、叠加与抵消，以及残差连接和 residual stream 背后的向量相加。
+
+### 3. 向量的度量与相似度 (Vector Metrics & Similarity)
+*   **[向量模长与 L2 范数](./chapter-01-vector-foundations/05-vector-magnitude-l2-norm-weight-decay.md)**: 掌握衡量向量强度的工具，以及它如何通过 L2 权重衰减约束权重大小。
+*   **[向量归一化](./chapter-01-vector-foundations/06-vector-normalization-unit-length-stabilizing-training.md)**: 理解单位向量与向量归一化的含义，以及它与 Batch Norm、Layer Norm 的联系与区别。
+*   **[向量夹角与余弦相似度](./chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md)**: 探索特征空间中的相似度测量，理解注意力打分中点积与余弦相似度的关系。
+*   **[比较 L1 与 L2 范数](./chapter-01-vector-foundations/09-comparing-l1-and-l2-norms.md)**: 对比曼哈顿距离与欧几里得距离，理解 L1 稀疏性与 L2 权重衰减对模型解释性与泛化能力的影响。
+*   **[哪个向量离原点更近](./chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md)**: 用 L1/L2 距离比较向量到原点的远近，理解数值分布的“均匀度”，并由 $\operatorname{Var}(\mathbf{w}\cdot\mathbf{x})=\|\mathbf{w}\|_2^2$ 洞察 Xavier / He 权重初始化的原理。
+
+### 4. 特征空间与多维数据表示 (Feature Spaces & Data Representation)
+*   **[特征空间中的向量表示](./chapter-01-vector-foundations/08-feature-space-data-points-as-vectors.md)**: 从 2D 表格数据出发，理解极坐标/直角坐标视角与三类核心尺度控制方法。
+*   **[绘制三维输入向量](./chapter-01-vector-foundations/10-plotting-3d-input-vectors.md)**: 将向量扩展到 3D RGB 色彩空间，理解亮度与色调分离，以及 CNN 卷积如何对海量像素向量做滑动点积。
+
+### 5. 向量投影与正交分解 (Projection & Orthogonal Decomposition)
+*   **[向量投影与正交分解](./chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md)**: 掌握标量投影、向量投影与残差计算，理解如何将信号拆解为相关成分与正交残差，以及其在注意力机制与表征解耦中的应用。
+
+### 6. 线性组合与神经元计算 (Linear Combinations & Neuron Computation)
+*   **[线性组合与神经元输入](./chapter-01-vector-foundations/12-linear-combination-neuron-input.md)**: 理解加权求和与偏置的仿射变换结构，洞察单神经元如何通过结合非线性激活函数构建深度网络的表达能力。
+
+### 7. 基底与坐标系 (Basis & Coordinate Systems)
+*   **[识别二维空间中的基向量](./chapter-01-vector-foundations/13-identify-basis-vectors-in-2d-space.md)**: 理解标准基向量作为 building blocks 如何唯一表示任意向量，验证标准正交性，并洞察 One-Hot 编码、嵌入查表与权重矩阵列向量背后的基底视角。
+
+## 第 2 章：点积 (Chapter 2: Dot Product)
+
+本章位于 [`chapter-02-dot-product/`](./chapter-02-dot-product/)，目前处于筹备阶段，文章将陆续加入。说明见 [第 2 章说明](./chapter-02-dot-product/README.md)。
+
+## 参考资料 (Reference)
+*   **[术语表 (Glossary)](./GLOSSARY.md)**: 汇总全部章节的核心术语、符号与易混淆概念，中英对照并标注出处；没有合适中文译法的术语（如 building blocks、logit）保留英文。
+
+---
+*注：本仓库内容持续更新中。*
