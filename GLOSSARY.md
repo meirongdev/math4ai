@@ -173,6 +173,9 @@
 | 参数 (Parameters) | 由训练（反向传播）自动学习的量，如权重 $\mathbf{w}$、偏置 $b$。 | [P9][p9] |
 | 超参数 (Hyperparameters) | 训练前由人手动设定的量，如惩罚强度 $\lambda$、学习率 $\eta$。 | [P9][p9] |
 | 学习率 (Learning Rate, LR) | 控制每次参数更新步长的超参数。 | [P1][p1] |
+| 读出 (Readout) | 用点积 $\mathbf{m}\cdot\hat{\mathbf{q}}_j$ 从合并向量中取出沿某个方向的分量；若各写入方向标准正交，读出值恰为各路原始系数。 | [P14][p14] |
+| 干扰 (Interference) | 写入方向不正交时，读某一方向会混入其他信号的贡献，大小 = 对方强度 × 两方向余弦相似度（如 $3 + 2\cos\theta$ 中的 $2\cos\theta$）。 | [P14][p14] |
+| 近似正交 (Near-Orthogonality) | 高维空间中随机单位向量的余弦相似度均值为 $0$、标准差约 $1/\sqrt{d}$，因此随机方向几乎互相正交；近似正交的方向数量可远多于维度 $d$。推导见 P13 AI 拓展 §5，P14 用它解释 residual stream 如何承载大量信息。 | [P13][p13], [P14][p14] |
 | 泛化能力 (Generalization) | 模型在未见过的数据上的表现。 | [P9][p9] |
 | 过拟合 (Overfitting) | 模型在训练集上表现很好、在新数据上表现变差。 | [P8][p8] |
 | 可解释性 (Interpretability) | 人能理解模型依据哪些特征做出决策的程度；L1 的稀疏性有助于定位关键特征。 | [P9][p9] |
@@ -254,3 +257,4 @@
 [p13]: ./chapter-01-vector-foundations/13-identify-basis-vectors-in-2d-space.md
 [p14]: ./chapter-01-vector-foundations/14-add-three-input-feature-vectors.md
 [p15]: ./chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md
+| superposition | 可解释性研究中的假说：模型用近似正交（而非严格正交）的方向，在同一个向量里存放多于维度数的特征，代价是少量干扰，适合稀疏特征。是常用直觉，不是已证明的定理。 | [P14][p14] |

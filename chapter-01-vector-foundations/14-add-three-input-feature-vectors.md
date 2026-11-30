@@ -31,7 +31,8 @@
 - **合并向量 (Merged Vector)**: $\mathbf{m} = \mathbf{f}_1 + \mathbf{f}_2 + \mathbf{f}_3 = \sum_{i=1}^{3}\mathbf{f}_i$，即 $m_j = f_{1,j} + f_{2,j} + f_{3,j}$
 - **L2 范数 (L2 Norm)**: $\|\mathbf{v}\|$，向量的欧几里得长度（见 [Problem 5](./05-vector-magnitude-l2-norm-weight-decay.md)）
 - **残差函数 (Residual Function)**: $F(\mathbf{x})$，某一层（或子网络）对输入 $\mathbf{x}$ 的变换；**残差连接**的输出为 $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$
-- **雅可比矩阵 (Jacobian)**: $\mathbf{J}_F = \partial F/\partial \mathbf{x}$，记录 $F$ 的每个输出分量对每个输入分量的变化率
+- **雅可比矩阵 (Jacobian)**: $\mathbf{J}_F = \partial F/\partial \mathbf{x}$，记录 $F$ 的每个输出分量对每个输入分量的变化率（导数、梯度与链式法则将在后续章节系统讲解；本章只需把它理解为“输入的微小变化如何线性地传到输出”）
+- **写入方向与系数 (Write Direction & Coefficient)**: $\hat{\mathbf{q}}_j$ 为单位方向向量，$c_j$ 为沿该方向写入的强度；读出 $\mathbf{m}\cdot\hat{\mathbf{q}}_j$（见 AI 拓展 §5）
 
 ---
 
@@ -186,13 +187,83 @@ $$\mathbf{W}\begin{bmatrix}\mathbf{f}_1 \\ \mathbf{f}_2 \\ \mathbf{f}_3\end{bmat
 
 ### 5. 相加会混合信息：什么时候还能分得开？
 
-加法本身不记录“谁贡献了什么”。但如果各模块写入的方向**互相正交**，下游就可以用点积把它们分别读出来（[Problem 13](./13-identify-basis-vectors-in-2d-space.md) 的标准正交基读数）。例如 $\mathbf{a} = 3\hat{\mathbf{e}}_1$，$\mathbf{b} = 2\hat{\mathbf{e}}_2$，相加得 $\mathbf{m} = [3, 2, 0]$，则 $\mathbf{m}\cdot\hat{\mathbf{e}}_1 = 3$、$\mathbf{m}\cdot\hat{\mathbf{e}}_2 = 2$，各自原样恢复。方向有重叠时，读出的结果会相互干扰。高维空间中随机方向几乎正交，这是理解 residual stream 如何同时承载大量信息时常用的几何直觉。
+**问题：加法是“有损”的。** 加法本身不记录“谁贡献了什么”。只看合并结果 $\mathbf{m} = [3, 2, 0]$，你无法判断它来自 $[3,0,0] + [0,2,0]$，还是 $[1,1,0] + [2,1,0]$，或者其他无数种拆分。本题的 $[2, 5, 4]$ 同理。那么，下游模块还有没有办法把各路贡献分开？答案取决于各模块**写入的方向**。
+
+**情形一：写入方向互相正交 → 可以无损读出。**
+
+先说清楚三个词：
+
+* **写入**：每个模块只沿自己的一个**单位方向**写，写入的内容由一个数（强度，即系数）决定：$\mathbf{a} = c_A\hat{\mathbf{q}}_1$，$\mathbf{b} = c_B\hat{\mathbf{q}}_2$。
+* **读出**：下游用点积 $\mathbf{m}\cdot\hat{\mathbf{q}}_j$ 取出 $\mathbf{m}$ 沿该方向的分量。
+* **还原的对象**：点积直接读出的是**系数** $c_A$、$c_B$（各模块写入了多少）；再乘以各自的方向，就得到 $\mathbf{a}$、$\mathbf{b}$ 本身。
+
+| | 内容 | 下游是否已知 |
+| --- | --- | --- |
+| 合并结果 | $\mathbf{m}$ | 已知（下游能看到的只有它） |
+| 写入方向 | $\hat{\mathbf{q}}_1,\ \hat{\mathbf{q}}_2$ | 已知（事先约定；在网络中由训练学到） |
+| 各模块的系数 | $c_A,\ c_B$ | **未知，这就是要还原的** |
+
+**例 1：写到不同的坐标轴上（最直观）。** 取 $\hat{\mathbf{q}}_1 = \hat{\mathbf{e}}_1 = [1,0,0]$，$\hat{\mathbf{q}}_2 = \hat{\mathbf{e}}_2 = [0,1,0]$，A 写入 $c_A = 3$，B 写入 $c_B = 2$：
+
+$$\mathbf{a} = [3, 0, 0],\quad \mathbf{b} = [0, 2, 0],\quad \mathbf{m} = [3, 2, 0]$$
+
+A 只写第 $1$ 个分量，B 只写第 $2$ 个分量，互不覆盖。想知道 A 写了多少，看 $\mathbf{m}$ 的第 $1$ 个分量即可；而“取第 $1$ 个分量”正是与 $\hat{\mathbf{e}}_1$ 做点积：$\mathbf{m}\cdot\hat{\mathbf{e}}_1 = 3\cdot 1 + 2\cdot 0 + 0\cdot 0 = 3$。同理 $\mathbf{m}\cdot\hat{\mathbf{e}}_2 = 2$。
+
+**例 2：方向旋转之后（单看数字已经“看不出来”）。** 取另一组互相正交的单位方向：
+
+$$\hat{\mathbf{q}}_1 = [0.6,\ 0.8,\ 0],\qquad \hat{\mathbf{q}}_2 = [-0.8,\ 0.6,\ 0]$$
+
+检验：$\|\hat{\mathbf{q}}_1\|^2 = 0.36 + 0.64 = 1$，$\|\hat{\mathbf{q}}_2\|^2 = 0.64 + 0.36 = 1$，$\hat{\mathbf{q}}_1\cdot\hat{\mathbf{q}}_2 = -0.48 + 0.48 = 0$ ✓。A 仍写入 $3$，B 仍写入 $2$：
+
+$$\mathbf{a} = 3\hat{\mathbf{q}}_1 = [1.8,\ 2.4,\ 0],\quad \mathbf{b} = 2\hat{\mathbf{q}}_2 = [-1.6,\ 1.2,\ 0],\quad \mathbf{m} = \mathbf{a} + \mathbf{b} = [0.2,\ 3.6,\ 0]$$
+
+下游只拿到 $\mathbf{m} = [0.2, 3.6, 0]$，其中已经找不到 $3$ 和 $2$ 的影子。还原分三步：
+
+* **Step 1：读 A 的系数**：$\mathbf{m}\cdot\hat{\mathbf{q}}_1 = 0.2\times 0.6 + 3.6\times 0.8 = 0.12 + 2.88 = 3.0$
+* **Step 2：读 B 的系数**：$\mathbf{m}\cdot\hat{\mathbf{q}}_2 = 0.2\times(-0.8) + 3.6\times 0.6 = -0.16 + 2.16 = 2.0$
+* **Step 3：系数 × 方向，还原完整向量**：$\mathbf{a} = 3.0\,\hat{\mathbf{q}}_1 = [1.8, 2.4, 0]$，$\mathbf{b} = 2.0\,\hat{\mathbf{q}}_2 = [-1.6, 1.2, 0]$；验证 $\mathbf{a} + \mathbf{b} = [0.2, 3.6, 0] = \mathbf{m}$ ✓
+
+**原理**：把 $\mathbf{m}$ 展开后与 $\hat{\mathbf{q}}_1$ 做点积（点积对加法满足分配律）：
+
+$$\mathbf{m}\cdot\hat{\mathbf{q}}_1 = (c_A\hat{\mathbf{q}}_1 + c_B\hat{\mathbf{q}}_2)\cdot\hat{\mathbf{q}}_1 = c_A\underbrace{(\hat{\mathbf{q}}_1\cdot\hat{\mathbf{q}}_1)}_{=1\ \text{（单位长度）}} + c_B\underbrace{(\hat{\mathbf{q}}_2\cdot\hat{\mathbf{q}}_1)}_{=0\ \text{（正交）}} = c_A$$
+
+单位长度保证“自己读自己”不被缩放，正交保证“别人的贡献”在点积中恰好变成 $0$。一般地，若 $\mathbf{m} = \sum_i c_i\hat{\mathbf{q}}_i$ 且 $\{\hat{\mathbf{q}}_i\}$ 标准正交，则 $\mathbf{m}\cdot\hat{\mathbf{q}}_j = c_j$（[Problem 13](./13-identify-basis-vectors-in-2d-space.md) 的标准正交基读数）。从几何上看，这就是读出 $\mathbf{m}$ 在以 $\hat{\mathbf{q}}_1, \hat{\mathbf{q}}_2$ 为坐标轴的坐标系中的坐标 $(3, 2)$。
+
+**为什么这不是“凭空还原”**：如果只给 $\mathbf{m} = [0.2, 3.6, 0]$、不给方向，$\mathbf{a}$ 和 $\mathbf{b}$ 仍有无数种拆法，开头说的“有损”并没有消失。能还原，靠的是两条额外信息：**方向事先已知**，并且**方向互相正交**。
+
+**情形二：方向有重叠 → 读数被污染。** 把 $\mathbf{b}$ 的方向换成与 $\hat{\mathbf{e}}_1$ 夹角为 $\theta$ 的单位向量 $\hat{\mathbf{f}} = [\cos\theta, \sin\theta, 0]$，即 $\mathbf{m} = 3\hat{\mathbf{e}}_1 + 2\hat{\mathbf{f}}$。此时
+
+$$\mathbf{m}\cdot\hat{\mathbf{e}}_1 = 3 + 2\cos\theta,\qquad \mathbf{m}\cdot\hat{\mathbf{f}} = 3\cos\theta + 2$$
+
+多出来的 $2\cos\theta$（或 $3\cos\theta$）就是**干扰 (Interference)**：对方的强度 × 两个方向的余弦相似度（[Problem 7](./07-vector-angle-cosine-similarity-attention-mechanisms.md)）。
+
+| 夹角 $\theta$ | $\cos\theta$ | 读 $\hat{\mathbf{e}}_1$（真值 $3$） | 读 $\hat{\mathbf{f}}$（真值 $2$） |
+| --- | --- | --- | --- |
+| $90^\circ$（正交） | $0$ | $3$ | $2$ |
+| $60^\circ$ | $0.5$ | $4$ | $3.5$ |
+| $0^\circ$（同向） | $1$ | $5$ | $5$ |
+
+$\theta = 60^\circ$ 时 $\mathbf{m} \approx [4, 1.732, 0]$，读出的 $4$ 与 $3.5$ 都不是原值；$\theta = 0^\circ$ 时两路信号完全重合，已经无法分开。
+
+**情形三：高维空间里，随机方向“几乎正交”。** [Problem 13](./13-identify-basis-vectors-in-2d-space.md) AI 拓展 §5 已经证明：在 $\mathbb{R}^d$ 中随机取两个单位向量，它们余弦相似度的均值为 $0$、标准差约为 $1/\sqrt{d}$；精确正交的方向最多只有 $d$ 个，但**近似正交**的方向可以多得多。把它代入情形二的干扰公式，得到“干扰 $\approx$ 对方强度 $\times\, 1/\sqrt{d}$”：$d = 3$ 时典型干扰系数高达 $0.58$，几乎无法忽略；$d = 768$ 时只有 $0.036$，一路强度为 $2$ 的信号对另一路读数的典型干扰约为 $2 \times 0.036 \approx 0.07$；$d = 4096$ 时进一步降到约 $0.016$。维度越高，随机选的方向彼此干扰越小。
+
+**与 residual stream 的联系。** Transformer 每一层做的是
+
+$$\mathbf{x}_{l+1} = \mathbf{x}_l + \text{Attn}(\mathbf{x}_l) + \text{MLP}(\mathbf{x}_l)$$
+
+所有注意力头与 MLP 都把输出“写入”同一个向量，后续层再通过线性映射（每个输出分量就是权重行与 $\mathbf{x}$ 的点积）把需要的内容“读出”。上面的几何直觉解释了为什么这样可行：只要各模块倾向于写入彼此近似正交的方向，下游就能分别读出，而高维空间能容纳的近似正交方向远多于维度数，所以 residual stream 能同时承载大量信息。
+
+> **限定说明**：
+> 1. 无损读出要求读数方向是**单位向量**且彼此正交（即标准正交）；方向不是单位长度时，需要先归一化（[Problem 6](./06-vector-normalization-unit-length-stabilizing-training.md)），否则读数会被模长缩放。
+> 2. “特征以近似正交的方向叠加存储”对应可解释性研究中的 *superposition* 假说（Elhage et al., 2022, *Toy Models of Superposition*）。它是**常用的几何直觉**，不是已证明的定理；真实模型里的特征方向并不严格正交。
+> 3. 干扰会随同时活跃的特征数累积：若有 $n$ 个特征同时写入且干扰近似独立，总干扰量级约为 $\sqrt{n/d}$。因此这种机制更适合**稀疏**的特征（任一时刻只有少数特征活跃）。
 
 ### 6. 常见误区 (Common Pitfalls)
 
 * **维度不一致不能直接相加**：需要先用线性层对齐，或改用拼接。
 * **求和不等于平均**：求和的幅度随项数增加，平均需要再除以 $n$。本题 $\mathbf{m}/3 \approx [0.667, 1.667, 1.333]$。
 * **残差连接要求同形状**：$F(\mathbf{x})$ 必须与 $\mathbf{x}$ 维度一致。
+* **“相加后还能读出来”不是无条件成立的**：只有各路写入方向正交（或在高维中近似正交）时，点积读数才干净；方向重叠就会产生干扰（见 AI 拓展 §5）。
 * **“数学上无关顺序”不等于“浮点上逐位相同”**：大规模并行求和时，顺序不同可能导致末位差异。
 
 ### 7. 术语加油站 (Terminology Glossary)
