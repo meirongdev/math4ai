@@ -8,7 +8,7 @@ $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots 
 
 > **状态**：编写中。已加入 Problem 16–19，后续文章将陆续加入本目录。
 
-术语、符号与易混淆概念的速查见 [术语表 (Glossary)](../GLOSSARY.md)；全部章节的索引见 [仓库首页](../README.md)。
+本章的术语、符号与易混淆概念见 [第 2 章术语表](./GLOSSARY.md)（全部术语表见 [术语表索引](../GLOSSARY.md)）；全部章节的索引见 [仓库首页](../README.md)。
 
 ---
 
