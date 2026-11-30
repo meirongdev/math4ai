@@ -199,3 +199,15 @@
 | 6. Feature Detection | “aligned to a pattern produce maximum dot products” | 补充：仅当输入（或权重）长度固定时成立，否则长向量可凭模长反超 | 第 2 章小结 #6 |
 | 7. Convolution | “Sliding dot product between filter weights and local pixel patches” | 补充：框架实际算的是不翻转核的互相关（经 `im2col` 转为 GEMM），且非零和滤波器会混入平均亮度直流偏置 | 第 2 章小结 #7 |
 | 9–10. Attention & Multi-Head | “Query-Key dot products... capture different relationship types” | 补充：须经 $1/\sqrt{d_k}$ 缩放、因果掩码与各自独立的 Softmax 对 **Value** 加权聚合，再拼接各头 Value 输出经 $\mathbf{W}_O$ 投影 | 第 2 章小结 #9–#10 |
+
+## Problem 31：2×2 矩阵相乘
+
+文章：[31-multiply-2x2-matrices.md](./chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md)
+
+数值计算（$C_{11} = 19$、$C_{12} = 22$、$C_{21} = 43$、$C_{22} = 50$）完全正确，问题在于“整层同时计算”的表述，以及缺失的示意图。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “This is how an entire layer of neurons computes all its outputs simultaneously.” | 不严谨。一层神经元处理**一个**输入是矩阵乘向量 $\mathbf{W}\mathbf{x}$；矩阵乘矩阵对应一层神经元处理**一批**输入（$\mathbf{A}$ 的行是各神经元的权重，$\mathbf{B}$ 的列是各样本，$C_{ij}$ 是神经元 $i$ 对样本 $j$ 的预激活值）。“同时”应理解为这些点积互不依赖、可以并行，GPU 实际上分块计算 | AI 拓展 §1，核心要点 |
+| 章节引言 | “When you multiply a weight matrix W by an input vector x, you compute every neuron’s dot product simultaneously.” | 不严谨，理由同上：“simultaneously” 指互不依赖、可以并行，而不是字面上在同一时刻完成 | AI 拓展 §1 |
+| Diagram | 空白 | 缺少示意图。文章补充了把 $\mathbf{C}$ 画在 $\mathbf{A}$ 右侧、$\mathbf{B}$ 下方的行列交叉图，以及形状规则示意图 | 计算示意图，概念入门 §3 |

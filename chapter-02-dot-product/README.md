@@ -6,7 +6,7 @@
 
 $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots + a_nb_n = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$$
 
-本章的术语、符号与易混淆概念见 [第 2 章术语表](./GLOSSARY.md)（全部术语表见 [术语表索引](../GLOSSARY.md)）；全部章节的索引见 [仓库首页](../README.md)。下一章将继续深入 **第 3 章：矩阵乘法 (Matrix Multiplication)**。
+本章的术语、符号与易混淆概念见 [第 2 章术语表](./GLOSSARY.md)（全部术语表见 [术语表索引](../GLOSSARY.md)）；全部章节的索引见 [仓库首页](../README.md)。下一章将继续深入 [第 3 章：矩阵乘法 (Matrix Multiplication)](../chapter-03-matrix-multiplication/README.md)。
 
 ---
 

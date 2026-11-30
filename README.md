@@ -82,6 +82,13 @@
 *   **[用点积计算注意力分数](./chapter-02-dot-product/29-compute-attention-score-using-dot-product.md)**: 用 Query 与三个 Key 做点积得到相关性分数，对比未缩放 Softmax 与除以 $\sqrt{d_k}$ 后对权重分布的柔和效应，并完整串起三套投影矩阵的非对称性、因果掩码 $-\infty$、Value 向量的概率单纯形加权聚合以及现代大模型控制模长的 `QK-Norm`。
 *   **[多头点积（简化版）](./chapter-02-dot-product/30-multi-head-dot-product-simplified.md)**: 走一遍简化双头“独立子空间点积 → 拼接分数 → 投影”的计算，揭示没有各头独立 Softmax 时线性组合分数会退化成单头点积的本质，并用具体数值证明真实 MHA 先按头独立 Softmax 与聚合 Value 再由 $\mathbf{W}_O$ 投影为何能让不同头各自聚焦不同词，以及 MQA/GQA 对推理 KV Cache 的压缩。
 
+## 第 3 章：矩阵乘法 (Chapter 3: Matrix Multiplication)
+
+本章的文章位于 [`chapter-03-matrix-multiplication/`](./chapter-03-matrix-multiplication/)，正在陆续加入；章节说明以及前两章中已经用到矩阵乘法的位置见 [第 3 章说明](./chapter-03-matrix-multiplication/README.md)。本章包含以下知识模块：
+
+### 1. 矩阵乘法的定义与计算 (Definition & Computation)
+*   **[2×2 矩阵相乘](./chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md)**: 用“$\mathbf{A}$ 的第 $i$ 行 · $\mathbf{B}$ 的第 $j$ 列”手算 $\mathbf{C} = \mathbf{A}\mathbf{B}$，从“$\mathbf{A}$ 分别乘 $\mathbf{B}$ 的每一列”理解定义的来历与形状规则 $(m \times n)(n \times p) = (m \times p)$，用列视角、行视角、外积之和、校验和与行列式交叉验算，并理解矩阵乘矩阵即一层神经元处理一批输入、四种视角分别对应 $\mathbf{Q}\mathbf{K}^T$、样本独立、Value 聚合与权重梯度，以及非交换性与层的先后、结合律带来的线性坍塌与计算量差异。
+
 ## AI 背景知识 (AI Primers)
 
 位于 [`ai-primers/`](./ai-primers/)，与数学文章分开存放：不编号，专门解释数学文章中提到、但没有展开的 AI 概念。索引见 [AI 背景知识说明](./ai-primers/README.md)。
@@ -90,7 +97,7 @@
 *   **[卷积神经网络入门](./ai-primers/convolutional-neural-networks.md)**: 从“层”“通道”“权重怎么数”讲起，手算卷积核的滑动点积，理解局部连接、权重共享与平移等变，以及步幅、填充、池化、感受野和一个完整 CNN 的形状变化。
 
 ## 参考资料 (Reference)
-*   **[术语表 (Glossary)](./GLOSSARY.md)**: 按章拆分的术语表入口（第 1 章、第 2 章与 AI 背景知识各一份），收录核心术语、符号与易混淆概念，每条一两句定义，中英对照并标注出处；没有合适中文译法的术语（如 building blocks、logit）保留英文。
+*   **[术语表 (Glossary)](./GLOSSARY.md)**: 按章拆分的术语表入口（每章与 AI 背景知识各一份），收录核心术语、符号与易混淆概念，每条一两句定义，中英对照并标注出处；没有合适中文译法的术语（如 building blocks、logit）保留英文。
 
 ---
 *注：本仓库内容持续更新中。*

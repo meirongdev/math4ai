@@ -33,11 +33,11 @@
 | $\odot$ | 逐元素乘法（Hadamard 积） | [P4][p4] |
 | $\operatorname{comp}_{\mathbf{b}}(\mathbf{a}),\ \operatorname{proj}_{\mathbf{b}}(\mathbf{a}),\ \mathbf{r}$ | 标量投影、向量投影、残差向量 | [P11][p11] |
 | $z,\ a,\ \sigma(\cdot)$ | 预激活值、激活值、激活函数 | [P12][p12], [P18][p18] |
-| $\mathbf{x}^T,\ \mathbf{A}^T$ | 转置；向量默认是列向量，$\mathbf{w}\cdot\mathbf{x} = \mathbf{w}^T\mathbf{x}$ | [P12][p12] |
+| $\mathbf{x}^T,\ \mathbf{A}^T$ | 转置；向量默认是列向量，$\mathbf{w}\cdot\mathbf{x} = \mathbf{w}^T\mathbf{x}$ | [P12][p12], [P31][p31] |
 | $\mathbf{W},\ \mathbf{E},\ \mathbf{Q},\ \mathbf{G},\ \mathbf{I}$ | 权重矩阵、嵌入矩阵、基底矩阵、格拉姆矩阵、单位矩阵 | [P12][p12], [P13][p13] |
-| $\mathbf{W}_{:,j},\ \mathbf{E}_{k,:}$ | 矩阵的第 $j$ 列、第 $k$ 行 | [P13][p13] |
+| $\mathbf{W}_{:,j},\ \mathbf{E}_{k,:}$ | 矩阵的第 $j$ 列、第 $k$ 行 | [P13][p13], [P31][p31] |
 | $\delta_{ij}$ | 克罗内克 δ：$i = j$ 时为 $1$，否则为 $0$ | [P13][p13] |
-| $\det(\mathbf{A})$ | 行列式；$2\times 2$ 矩阵（第一行 $a, b$，第二行 $c, d$）为 $ad - bc$ | [P13][p13] |
+| $\det(\mathbf{A})$ | 行列式；$2\times 2$ 矩阵（第一行 $a, b$，第二行 $c, d$）为 $ad - bc$ | [P13][p13], [P31][p31] |
 | $\lambda,\ \eta$ | 正则化强度、学习率（均为超参数） | [P9][p9], [P1][p1] |
 | $\mathbf{g}$ | 梯度向量，与参数同形状 | [P5][p5] |
 | $\epsilon$ | 数值稳定项：防止除以零的极小正数 | [P6][p6] |
@@ -63,7 +63,7 @@
 | 缩放因子 (Scaling Factor) | 与向量相乘的标量 $w$：$\lvert w\rvert > 1$ 时放大，$0 < \lvert w\rvert < 1$ 时缩小。 | [P4][p4] |
 | 翻转 (Flipping) | 负的缩放因子使向量方向反转。 | [P4][p4] |
 | 零向量 (Zero Vector) | 所有分量都为 $0$ 的向量 $\mathbf{0}$：没有方向、无法归一化，与任何向量的点积都是 $0$。 | [P4][p4], [P6][p6] |
-| 逐元素乘法 / Hadamard 积 (Element-wise / Hadamard Product) | $\mathbf{a}\odot\mathbf{b} = [a_1b_1, \dots, a_nb_n]$，一般会改变方向；各分量求和即点积。常用于门控与注意力掩码。 | [P4][p4], [P28][p28] |
+| 逐元素乘法 / Hadamard 积 (Element-wise / Hadamard Product) | $\mathbf{a}\odot\mathbf{b} = [a_1b_1, \dots, a_nb_n]$，一般会改变方向；各分量求和即点积。常用于门控与注意力掩码。 | [P4][p4], [P28][p28], [P31][p31] |
 | 线性组合 (Linear Combination) | 若干向量各乘一个系数后相加 $\sum_i c_i\mathbf{v}_i$；神经元的加权求和是它的一个实例。 | [P12][p12] |
 | 交换律与结合律 (Commutativity & Associativity) | 向量加法满足交换律与结合律，所以多个向量相加与顺序、分组无关（浮点运算可能有微小的舍入差异）。 | [P14][p14] |
 | 特征融合 (Feature Fusion) | 把多个来源的特征合并成一个表示，常用相加、拼接或加权求和。 | [P14][p14] |
@@ -139,12 +139,12 @@
 | 激活函数 (Activation Function) | 对 $z$ 施加的非线性函数 $\sigma(\cdot)$，如 Sigmoid、ReLU、GELU。 | [P12][p12] |
 | 前向传播 (Forward Pass) | 数据从输入逐层流向输出的计算，单个神经元为“点积 → 加偏置 → 激活”。与之相对的反向传播 (Backpropagation) 从输出往回计算梯度。 | [P1][p1], [P18][p18] |
 | 仿射变换 (Affine Transformation) | “线性变换 + 平移”：$\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。线性变换保持原点不动，加上偏置后才能脱离原点。 | [P12][p12] |
-| 线性坍塌 (Linear Collapse) | 不用非线性激活函数时，任意多层线性层的堆叠等价于一层线性（仿射）变换。 | [P12][p12], [神经元][neuron] |
+| 线性坍塌 (Linear Collapse) | 不用非线性激活函数时，任意多层线性层的堆叠等价于一层线性（仿射）变换。 | [P12][p12], [神经元][neuron], [P31][p31] |
 | 超平面 (Hyperplane) | 满足 $\mathbf{w}\cdot\mathbf{x} + b = 0$ 的点集（2D 为直线，3D 为平面），$\mathbf{w}$ 是它的法向量。 | [P12][p12] |
 | 分界线 / 决策边界 (Decision Boundary) | 预激活值 $z = 0$ 的超平面，把输入分成两侧；权重决定它的朝向，偏置决定它的位置。 | [P12][p12], [神经元][neuron] |
 | 点到超平面的有符号距离 (Signed Distance to a Hyperplane) | $d(\mathbf{x}) = (\mathbf{w}\cdot\mathbf{x} + b)/\lVert\mathbf{w}\rVert$；原点到平面的距离为 $\lvert b\rvert/\lVert\mathbf{w}\rVert$。 | [P12][p12] |
-| 矩阵乘向量 (Matrix-Vector Product) | $(m \times n)$ 矩阵乘 $n$ 维向量得到 $m$ 维向量，第 $i$ 个输出是第 $i$ 行与输入的点积。一层 $m$ 个神经元即 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。 | [P12][p12], [P22][p22] |
-| 转置 (Transpose) | 行列互换 $(\mathbf{A}^T)_{ij} = A_{ji}$；列向量 $\mathbf{x}$ 的转置 $\mathbf{x}^T$ 是行向量。 | [P12][p12] |
+| 矩阵乘向量 (Matrix-Vector Product) | $(m \times n)$ 矩阵乘 $n$ 维向量得到 $m$ 维向量，第 $i$ 个输出是第 $i$ 行与输入的点积。一层 $m$ 个神经元即 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。 | [P12][p12], [P22][p22], [P31][p31] |
+| 转置 (Transpose) | 行列互换 $(\mathbf{A}^T)_{ij} = A_{ji}$；列向量 $\mathbf{x}$ 的转置 $\mathbf{x}^T$ 是行向量。 | [P12][p12], [P31][p31] |
 | 通用函数近似定理 (Universal Approximation Theorem) | 在适当条件下，带非线性激活函数的神经网络可以以任意精度逼近一大类连续函数。 | [P12][p12] |
 
 ## 基底与坐标系 (Basis & Coordinate Systems)
@@ -160,10 +160,10 @@
 | 克罗内克 δ (Kronecker Delta) | $i = j$ 时 $\delta_{ij} = 1$，否则 $\delta_{ij} = 0$。 | [P13][p13] |
 | 格拉姆矩阵 (Gram Matrix) | 一组向量两两点积排成的矩阵 $\mathbf{G} = \mathbf{Q}^T\mathbf{Q}$；$\mathbf{G} = \mathbf{I}$ 当且仅当这组向量标准正交。 | [P13][p13] |
 | 正交矩阵 (Orthogonal Matrix) | 各列构成标准正交基的方阵，$\mathbf{Q}^T\mathbf{Q} = \mathbf{I}$，保持向量的长度与夹角。 | [P13][p13] |
-| 列空间 (Column Space) | 矩阵各列的所有线性组合，即 $\mathbf{W}\mathbf{x}$ 所有可能的输出。 | [P13][p13] |
+| 列空间 (Column Space) | 矩阵各列的所有线性组合，即 $\mathbf{W}\mathbf{x}$ 所有可能的输出。 | [P13][p13], [P31][p31] |
 | 秩 (Rank) | 线性无关的列的个数，等于列空间的维数。 | [P13][p13] |
 | 可逆矩阵 (Invertible Matrix) | 每个输出都能唯一还原为输入的方阵，等价于列线性无关、行列式非零。 | [P13][p13] |
-| 行列式 (Determinant) | $2 \times 2$ 矩阵的行列式 $ad - bc$，绝对值是两列张成的平行四边形面积，为 $0$ 当且仅当两列共线。对两个二维向量，$\det(\mathbf{a}, \mathbf{b}) = \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\sin\theta$，与点积成对：点积检测垂直，行列式检测平行。 | [P13][p13], [P17][p17] |
+| 行列式 (Determinant) | $2 \times 2$ 矩阵的行列式 $ad - bc$，绝对值是两列张成的平行四边形面积，为 $0$ 当且仅当两列共线。对两个二维向量，$\det(\mathbf{a}, \mathbf{b}) = \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\sin\theta$，与点积成对：点积检测垂直，行列式检测平行。 | [P13][p13], [P17][p17], [P31][p31] |
 | 嵌入 (Embedding) | 把词等离散对象映射为稠密向量；训练后的相似度反映共现统计与语义关系，而不是拼写。 | [P3][p3], [P13][p13] |
 | 读出 (Readout) | 用点积 $\mathbf{m}\cdot\hat{\mathbf{q}}_j$ 取出合并向量沿某个方向的分量；写入方向标准正交时，读出值恰为原始系数。 | [P14][p14] |
 | 干扰 (Interference) | 写入方向不正交时，读某一方向会混入其他信号，大小为对方强度乘以两方向的余弦相似度。 | [P14][p14] |
@@ -305,5 +305,6 @@
 [p26]: ../chapter-02-dot-product/26-apply-dot-product-to-image-pixel-row.md
 [p28]: ../chapter-02-dot-product/28-dot-product-vs-element-wise-multiplication.md
 [p29]: ../chapter-02-dot-product/29-compute-attention-score-using-dot-product.md
+[p31]: ../chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md
 [cnn]: ../ai-primers/convolutional-neural-networks.md
 [neuron]: ../ai-primers/neuron-forward-pass.md

@@ -6,6 +6,7 @@
 | --- | --- |
 | [第 1 章：向量基石](./chapter-01-vector-foundations/GLOSSARY.md) | 向量运算、范数与距离、点积与余弦相似度、特征空间、投影与正交、神经元、基底、正则化与初始化、注意力与 CNN 中的向量 |
 | [第 2 章：点积](./chapter-02-dot-product/GLOSSARY.md) | 点积的代数与几何性质、有符号夹角、勾股定理、协方差与相关性、Sigmoid 与逻辑回归 |
+| [第 3 章：矩阵乘法](./chapter-03-matrix-multiplication/GLOSSARY.md) | 矩阵与形状规则、矩阵乘法的非交换性与结合律、外积展开、乘积的转置、迹 |
 | [AI 背景知识](./ai-primers/GLOSSARY.md) | 只在 AI 背景知识中讲解的术语：感知机、XOR 问题、卷积神经网络的结构 |
 
 ---

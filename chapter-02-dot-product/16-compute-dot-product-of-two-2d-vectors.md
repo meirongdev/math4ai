@@ -206,7 +206,7 @@ $$(\mathbf{a} - \mathbf{b})\cdot\mathbf{b} = 2 \times 1 + (-1) \times 2 = 0 \;\c
 
 * **一次 $n$ 维点积**需要 $n$ 次乘法和 $n - 1$ 次加法。硬件上通常写成 $n$ 次**乘加 (Multiply-Accumulate, MAC)**：$s \leftarrow s + a_i b_i$。统计算力时，1 次乘加一般计为 2 次浮点运算 (FLOPs)。
 * **矩阵乘向量**（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md)）：输出的每个分量是矩阵的一行与输入向量的点积。
-* **矩阵乘矩阵**：$\mathbf{C} = \mathbf{A}\mathbf{B}$ 的每个元素 $C_{ij}$ 是 $\mathbf{A}$ 的第 $i$ 行与 $\mathbf{B}$ 的第 $j$ 列的点积。$(m \times n)$ 矩阵乘以 $(n \times p)$ 矩阵，要做 $m \cdot p$ 次长度为 $n$ 的点积。
+* **矩阵乘矩阵**：$\mathbf{C} = \mathbf{A}\mathbf{B}$ 的每个元素 $C_{ij}$ 是 $\mathbf{A}$ 的第 $i$ 行与 $\mathbf{B}$ 的第 $j$ 列的点积。$(m \times n)$ 矩阵乘以 $(n \times p)$ 矩阵，要做 $m \cdot p$ 次长度为 $n$ 的点积（手算一个 $2 \times 2$ 的完整例子见 [Problem 31](../chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md)）。
 * **规模感**：在隐藏维度为 $4096$ 的模型中（如 LLaMA-7B），一个 $4096 \times 4096$ 的线性层每处理一个 token，就要做 $4096$ 次 $4096$ 维的点积，共 $4096^2 \approx 1678$ 万次乘加。
 
 大模型在训练与推理中，绝大部分计算都花在这类矩阵乘法上。GPU 的 Tensor Core 等专用单元，就是为大规模并行地执行乘加而设计的。为什么要把很多个样本凑成一批再算，见 [Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §1。本题这次 $2$ 维点积，就是这一切计算的最小单位。

@@ -14,7 +14,7 @@ Guidelines for authoring and reviewing math-for-AI articles in this repository.
 
 1. **Recompute** every value in the source problem and check its claims (see "Source problems and errata"). Use `uv run --with numpy python -I <script>.py` with the script in a scratch directory outside the repo; the system Python has no NumPy.
 2. **Write** `chapter-NN-.../NN-slug.md` following the skeleton below.
-3. **Chapter README**: add a row to the `Problem 索引` table; if the article builds on chapter 1, update the "与第 1 章的衔接" bullets.
+3. **Chapter README**: add a row to the `Problem 索引` table; if the article builds on earlier chapters, update the chapter README's 衔接 bullets ("与第 1 章的衔接" in chapter 2, "与前两章的衔接" in chapter 3).
 4. **Root README**: add a bullet with a relative link (including the chapter directory) and a one-line summary under the right module of the chapter, creating a new `### k.` module if none fits. When a chapter is added, create its `chapter-NN-.../README.md` and a chapter section in the root README.
 5. **Chapter glossary** (`chapter-NN-.../GLOSSARY.md`): add new terms to the matching topic section, symbols to 符号速查, confusing pairs to 易混淆概念对照, and English-only terms to 保留英文的术语. For a term that already exists in this or an earlier chapter's glossary (grep for it), append `[PN][pN]` to its 出处 there instead of adding a row. Add the `[pN]: ./NN-slug.md` definition at the bottom of the chapter glossary, plus one in any other glossary where you appended a citation.
 6. **SOURCE-ERRATA.md**: add a `## Problem N` section if the source has any error or imprecision.
