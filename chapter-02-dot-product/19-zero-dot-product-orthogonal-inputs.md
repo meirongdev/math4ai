@@ -155,7 +155,7 @@ $$\|\mathbf{a}\|^2 + \|\mathbf{b}\|^2 = 16 + 9 = 25 = \|\mathbf{a}+\mathbf{b}\|^
 
 用概念入门 §2 的展开式看，$\|\mathbf{a}+\mathbf{b}\|^2 = 16 + 2 \times 0 + 9 = 25$：等式成立，是因为交叉项为 $0$。三角形 $O$、$\mathbf{a}$、$\mathbf{a}+\mathbf{b}$ 就是边长为 $3$、$4$、$5$ 的直角三角形。
 
-* **相加的是平方，不是长度**：$\|\mathbf{a}+\mathbf{b}\| = 5$，而 $\|\mathbf{a}\| + \|\mathbf{b}\| = 7$。只有两个向量同向时，长度才能直接相加（三角不等式，[Problem 14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md)）。
+* **相加的是平方，不是长度**：$\|\mathbf{a}+\mathbf{b}\| = 5$，而 $\|\mathbf{a}\| + \|\mathbf{b}\| = 7$。只有两个向量同向时，长度才能直接相加（三角不等式，[Problem 14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md)；等号条件的证明见 [Problem 20](./20-maximum-dot-product-parallel-inputs.md) 概念入门 §3）。
 * **两条对角线等长**：$\mathbf{a} - \mathbf{b} = [4, -3]$，$\|\mathbf{a}-\mathbf{b}\|^2 = 16 + 9 = 25 = \|\mathbf{a}+\mathbf{b}\|^2$，符合概念入门 §2 中“点积为 $0$ 当且仅当平行四边形是矩形”。
 * **为什么还要看 Step 5**：本题的两个向量恰好沿坐标轴，$\|[4, 3]\|^2 = 4^2 + 3^2$ 本身就是 L2 范数的定义（概念入门 §1），验证几乎是自动成立的。Step 5 把整个图形旋转，验证就不再显然。
 

@@ -80,7 +80,7 @@ $z = -0.2$ 时线性近似 $0.45$ 与真实值 $0.4502$ 几乎相同；$|z| \ge 
 
 $$\mathbf{w}\cdot\mathbf{x} = \|\mathbf{w}\|\,\|\mathbf{x}\|\cos\theta = \|\mathbf{w}\| \times \operatorname{comp}_{\mathbf{w}}(\mathbf{x})$$
 
-* **权重向量是神经元要找的“模板”**：由柯西-施瓦茨不等式（[Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md)）$|\mathbf{w}\cdot\mathbf{x}| \le \|\mathbf{w}\|\,\|\mathbf{x}\|$，在输入长度固定时，$\mathbf{x}$ 与 $\mathbf{w}$ 同向（$\theta = 0^\circ$）时点积最大，反向（$\theta = 180^\circ$）时最小，垂直时为 $0$。所以 $\cos\theta$ 就是“输入有多像模板”。这种看法叫**模板匹配 (Template Matching)**，CNN 的卷积核就是在图像的每个位置做这样的比对（[CNN 入门](../ai-primers/convolutional-neural-networks.md)）。
+* **权重向量是神经元要找的“模板”**：由柯西-施瓦茨不等式（[Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md)）$|\mathbf{w}\cdot\mathbf{x}| \le \|\mathbf{w}\|\,\|\mathbf{x}\|$，在输入长度固定时，$\mathbf{x}$ 与 $\mathbf{w}$ 同向（$\theta = 0^\circ$）时点积最大，反向（$\theta = 180^\circ$）时最小，垂直时为 $0$（等号条件的证明，以及长度不固定时为什么不成立，见 [Problem 20](./20-maximum-dot-product-parallel-inputs.md)）。所以 $\cos\theta$ 就是“输入有多像模板”。这种看法叫**模板匹配 (Template Matching)**，CNN 的卷积核就是在图像的每个位置做这样的比对（[CNN 入门](../ai-primers/convolutional-neural-networks.md)）。
 * **神经元只看沿 $\mathbf{w}$ 方向的分量**：与 $\mathbf{w}$ 垂直的变化不影响点积（[Problem 16](./16-compute-dot-product-of-two-2d-vectors.md) AI 拓展 §3）。
 * **偏置决定门槛**：
   $$a > 0.5 \iff z > 0 \iff \mathbf{w}\cdot\mathbf{x} > -b \iff \operatorname{comp}_{\mathbf{w}}(\mathbf{x}) > -\frac{b}{\|\mathbf{w}\|}$$
@@ -220,6 +220,8 @@ $$\operatorname{comp}_{\mathbf{w}}(\mathbf{x}) = \frac{-0.7}{0.7\sqrt{2}} = -\fr
 | $x_3w_3$ | $-0.8$ | 负输入 × 正权重：拉低 $z$ |
 | $b$ | $+0.5$ | 抬高基准线 |
 | **合计** $z$ | $-0.2$ | 抑制项 $-1.7$ 比推高项 $+1.5$ 多出 $0.2$ |
+
+这里的“推高”“抑制”只描述每一项对 $z$ 的作用方向：负的贡献既可以来自“正输入 × 负权重”（$x_2w_2$），也可以来自“负输入 × 正权重”（$x_3w_3$）。负权重在什么条件下才真正起“抑制”作用，见 [Problem 21](./21-dot-product-with-negative-weights.md) AI 拓展 §1。
 
 **还差多少才能越过边界？** 要让 $z$ 从 $-0.2$ 升到 $0$，需要 $+0.2$。输入 $x_i$ 变化 $\Delta$ 时，$z$ 变化 $w_i\Delta$，所以权重越大的输入，杠杆越大：
 

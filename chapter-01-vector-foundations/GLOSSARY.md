@@ -90,8 +90,8 @@
 | 夹角 (Angle) | $\theta = \arccos\dfrac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert}$，取值 $[0^\circ, 180^\circ]$。 | [P7][p7] |
 | 余弦相似度 (Cosine Similarity) | $\cos\theta = \dfrac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert} \in [-1, 1]$，只看方向、与长度无关。比较相似的程度时应使用它，而不是原始点积。 | [P7][p7], [P17][p17] |
 | 距离–余弦关系 (Distance–Cosine Identity) | $\lVert\mathbf{a}-\mathbf{b}\rVert^2 = \lVert\mathbf{a}\rVert^2 + \lVert\mathbf{b}\rVert^2 - 2\,\mathbf{a}\cdot\mathbf{b}$，对单位向量为 $2 - 2\cos\theta$。所以归一化之后，按欧氏距离与按余弦排序的结果相同。 | [P7][p7] |
-| 柯西-施瓦茨不等式 (Cauchy–Schwarz Inequality) | $\lvert\mathbf{a}\cdot\mathbf{b}\rvert \le \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert$，等号当且仅当两向量共线；它保证余弦相似度落在 $[-1, 1]$。 | [P7][p7], [P15][p15] |
-| 三角不等式 (Triangle Inequality) | $\lVert\mathbf{a}+\mathbf{b}\rVert \le \lVert\mathbf{a}\rVert + \lVert\mathbf{b}\rVert$，等号仅在两向量同向时成立。 | [P14][p14] |
+| 柯西-施瓦茨不等式 (Cauchy–Schwarz Inequality) | $\lvert\mathbf{a}\cdot\mathbf{b}\rvert \le \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert$，等号当且仅当两向量共线；它保证余弦相似度落在 $[-1, 1]$。 | [P7][p7], [P15][p15], [P20][p20], [P21][p21] |
+| 三角不等式 (Triangle Inequality) | $\lVert\mathbf{a}+\mathbf{b}\rVert \le \lVert\mathbf{a}\rVert + \lVert\mathbf{b}\rVert$，等号仅在两向量同向时成立。 | [P14][p14], [P20][p20] |
 | 交叉项 (Cross Term) | $\lVert\mathbf{a}+\mathbf{b}\rVert^2 = \lVert\mathbf{a}\rVert^2 + 2\,\mathbf{a}\cdot\mathbf{b} + \lVert\mathbf{b}\rVert^2$ 中的 $2\,\mathbf{a}\cdot\mathbf{b}$：锐角为正、钝角为负、正交为 $0$。 | [P14][p14], [P19][p19] |
 
 ## 特征空间与坐标 (Feature Space & Coordinates)
@@ -123,7 +123,7 @@
 | 正交 (Orthogonal) | $\mathbf{u}\cdot\mathbf{v} = 0$，即“垂直”在任意维度中的推广：彼此方向上的投影为 $0$。正交不要求沿坐标轴，如 $[2.4, 3.2] \perp [-2.4, 1.8]$。 | [P11][p11], [P19][p19] |
 | 标量投影 (Scalar Projection / Component) | $\operatorname{comp}_{\mathbf{b}}(\mathbf{a}) = \mathbf{a}\cdot\mathbf{b}/\lVert\mathbf{b}\rVert$，$\mathbf{a}$ 在 $\mathbf{b}$ 方向上的有符号长度。 | [P11][p11] |
 | 向量投影 (Vector Projection) | $\operatorname{proj}_{\mathbf{b}}(\mathbf{a}) = \dfrac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{b}\rVert^2}\,\mathbf{b}$，$\mathbf{a}$ 中沿 $\mathbf{b}$ 方向的那部分。 | [P11][p11] |
-| 残差向量 (Residual Vector) | $\mathbf{r} = \mathbf{a} - \operatorname{proj}_{\mathbf{b}}(\mathbf{a})$，与 $\mathbf{b}$ 正交的剩余部分。 | [P11][p11] |
+| 残差向量 (Residual Vector) | $\mathbf{r} = \mathbf{a} - \operatorname{proj}_{\mathbf{b}}(\mathbf{a})$，与 $\mathbf{b}$ 正交的剩余部分。 | [P11][p11], [P21][p21] |
 | 概念擦除 (Concept Erasure) | 从表征中减去某个属性方向上的投影，只保留与该方向正交的残差。 | [P11][p11] |
 | Gram–Schmidt 正交化 (Gram–Schmidt Orthogonalization) | 把线性无关的向量逐个“减去在已有方向上的投影、再归一化”，得到标准正交基。若某一步残差为 $\mathbf{0}$，说明这组向量线性相关。 | [P11][p11] |
 | QR 分解 (QR Decomposition) | 把矩阵写成正交矩阵 $\mathbf{Q}$ 与上三角矩阵 $\mathbf{R}$ 的乘积，是 Gram–Schmidt 的矩阵形式。 | [P11][p11] |
@@ -297,5 +297,7 @@
 [p17]: ../chapter-02-dot-product/17-interpret-dot-product-as-similarity.md
 [p18]: ../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md
 [p19]: ../chapter-02-dot-product/19-zero-dot-product-orthogonal-inputs.md
+[p20]: ../chapter-02-dot-product/20-maximum-dot-product-parallel-inputs.md
+[p21]: ../chapter-02-dot-product/21-dot-product-with-negative-weights.md
 [cnn]: ../ai-primers/convolutional-neural-networks.md
 [neuron]: ../ai-primers/neuron-forward-pass.md

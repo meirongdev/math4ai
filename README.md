@@ -51,6 +51,12 @@
 ### 4. 正交与勾股定理 (Orthogonality & the Pythagorean Theorem)
 *   **[点积为零：正交的输入](./chapter-02-dot-product/19-zero-dot-product-orthogonal-inputs.md)**: 由 $\lVert\mathbf{a}+\mathbf{b}\rVert^2 = \lVert\mathbf{a}\rVert^2 + 2\,\mathbf{a}\cdot\mathbf{b} + \lVert\mathbf{b}\rVert^2$ 理解“点积为 0 ⟺ 勾股定理成立”，用投影、行列式和旋转后的例子解释正交的几何意义，并理解平方长度与方差按正交方向拆分（PCA 解释方差、初始化中的方差相加）、正交 vs. 不相关 vs. 独立，以及去相关特征让权重互不耦合的确切含义。
 
+### 5. 平行与柯西-施瓦茨不等式 (Parallel Vectors & the Cauchy–Schwarz Inequality)
+*   **[点积最大：平行的输入](./chapter-02-dot-product/20-maximum-dot-product-parallel-inputs.md)**: 只用点积展开式证明柯西-施瓦茨不等式 $\lvert\mathbf{a}\cdot\mathbf{b}\rvert \le \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert$，理解“长度固定时同向点积最大、反向最小”及三角不等式的等号条件，并由“单位球面上 $\mathbf{w}\cdot\mathbf{u}$ 在 $\hat{\mathbf{w}}$ 处最大”理解模板匹配与激活最大化、最速下降与对抗样本、归一化 logit 为何需要温度，以及共线特征带来的冗余与最小范数解。
+
+### 6. 负点积与负权重 (Negative Dot Products & Negative Weights)
+*   **[负权重下的点积](./chapter-02-dot-product/21-dot-product-with-negative-weights.md)**: 逐项分析负权重对点积符号的影响（正部与负部、整体取反与补角），用柯西-施瓦茨下限与投影衡量“离反向有多近”，并理解负权重何时才是“抑制”、点积为负之后偏置与激活函数如何决定输出、负权重与“忽略”（零权重）的区别、零和卷积核为何能检测边缘，以及多任务学习中的梯度冲突与 PCGrad。
+
 ## AI 背景知识 (AI Primers)
 
 位于 [`ai-primers/`](./ai-primers/)，与数学文章分开存放：不编号，专门解释数学文章中提到、但没有展开的 AI 概念。索引见 [AI 背景知识说明](./ai-primers/README.md)。

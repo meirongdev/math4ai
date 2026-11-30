@@ -18,7 +18,7 @@
   * 交换律：$\mathbf{a}\cdot\mathbf{b} = \mathbf{b}\cdot\mathbf{a}$；
   * 对加法的分配律：$\mathbf{a}\cdot(\mathbf{b} + \mathbf{c}) = \mathbf{a}\cdot\mathbf{b} + \mathbf{a}\cdot\mathbf{c}$；
   * 与自身的点积等于长度的平方：$\mathbf{a}\cdot\mathbf{a} = \|\mathbf{a}\|^2$（见 [Problem 5](./05-vector-magnitude-l2-norm-weight-decay.md)）。
-* **为什么 $\cos\theta$ 一定落在 $[-1, 1]$**：柯西-施瓦茨不等式 (Cauchy–Schwarz Inequality) 保证 $|\mathbf{a}\cdot\mathbf{b}| \le \|\mathbf{a}\|\,\|\mathbf{b}\|$（见 [Problem 15](./15-which-vector-is-closer-to-the-origin.md)），所以算出的余弦不会越界，$\arccos$ 总有定义。前提是 $\mathbf{a}$、$\mathbf{b}$ 都不是零向量，否则分母为 $0$，夹角没有定义。
+* **为什么 $\cos\theta$ 一定落在 $[-1, 1]$**：柯西-施瓦茨不等式 (Cauchy–Schwarz Inequality) 保证 $|\mathbf{a}\cdot\mathbf{b}| \le \|\mathbf{a}\|\,\|\mathbf{b}\|$（见 [Problem 15](./15-which-vector-is-closer-to-the-origin.md)；只用点积展开式的证明与等号条件见第 2 章的 [Problem 20](../chapter-02-dot-product/20-maximum-dot-product-parallel-inputs.md)），所以算出的余弦不会越界，$\arccos$ 总有定义。前提是 $\mathbf{a}$、$\mathbf{b}$ 都不是零向量，否则分母为 $0$，夹角没有定义。
 
 ### 2. 距离与夹角的联系
 
