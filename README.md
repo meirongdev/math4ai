@@ -37,7 +37,23 @@
 
 ## 第 2 章：点积 (Chapter 2: Dot Product)
 
-本章位于 [`chapter-02-dot-product/`](./chapter-02-dot-product/)，目前处于筹备阶段，文章将陆续加入。说明见 [第 2 章说明](./chapter-02-dot-product/README.md)。
+本章位于 [`chapter-02-dot-product/`](./chapter-02-dot-product/)，正在编写中，文章将陆续加入。章节说明与 Problem 索引见 [第 2 章说明](./chapter-02-dot-product/README.md)。本章目前包含以下知识模块：
+
+### 1. 点积的定义与计算 (Definition & Computation)
+*   **[两个二维向量的点积](./chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md)**: 手算“对应相乘再求和”，推导代数定义与几何形式 $\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\cos\theta$ 为何相等，并理解点积在神经元、注意力、卷积与矩阵乘法中的角色，以及它同时受方向与长度影响的特点。
+
+### 2. 点积与相似度 (Dot Product as Similarity)
+*   **[把点积理解为相似度](./chapter-02-dot-product/17-interpret-dot-product-as-similarity.md)**: 由点积的符号判断锐角、正交与钝角，用象限法则和“旋转 90° 必正交”目测符号，按余弦相似度给向量对排序，并理解长度对排序的干扰、注意力中 Softmax 的相对性、高维中的近似正交与各向异性，以及“负相似 ≠ 反义”。
+
+### 3. 神经元中的点积 (Dot Product in Neurons)
+*   **[单个神经元中的点积](./chapter-02-dot-product/18-dot-product-in-a-single-neuron.md)**: 完整走一遍“点积 → 加偏置 → Sigmoid 激活”的前向计算，从模板匹配与投影门槛理解点积的作用，并理解 Sigmoid 的饱和与斜率、log-odds 与逻辑回归、bias trick，以及从单个神经元到一批输入、一层神经元的矩阵化计算与数值稳定性。
+
+## AI 背景知识 (AI Primers)
+
+位于 [`ai-primers/`](./ai-primers/)，与数学文章分开存放：不编号，专门解释数学文章中提到、但没有展开的 AI 概念。索引见 [AI 背景知识说明](./ai-primers/README.md)。
+
+*   **[神经元为什么这样计算](./ai-primers/neuron-forward-pass.md)**: 零基础可读。用“判断学生能否通过”和“楼梯灯”两个例子从零设计一个神经元：加权求和选方向，偏置定位置，激活函数在那里折弯；并说明为什么用 Sigmoid 而不用阶跃函数、为什么一个神经元解决不了 XOR。
+*   **[卷积神经网络入门](./ai-primers/convolutional-neural-networks.md)**: 从“层”“通道”“权重怎么数”讲起，手算卷积核的滑动点积，理解局部连接、权重共享与平移等变，以及步幅、填充、池化、感受野和一个完整 CNN 的形状变化。
 
 ## 参考资料 (Reference)
 *   **[术语表 (Glossary)](./GLOSSARY.md)**: 汇总全部章节的核心术语、符号与易混淆概念，中英对照并标注出处；没有合适中文译法的术语（如 building blocks、logit）保留英文。

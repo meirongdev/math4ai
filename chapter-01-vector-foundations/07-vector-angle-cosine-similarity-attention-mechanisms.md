@@ -13,7 +13,7 @@
 * **代数定义**：两个同维度向量 $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ 的点积，是对应分量相乘再求和，结果是一个**标量**：
   $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1 b_1 + a_2 b_2 + \cdots + a_n b_n$$
   维度不同的向量不能做点积。它也常写成 $\mathbf{a}^T\mathbf{b}$（转置记号见 [Problem 12](./12-linear-combination-neuron-input.md)）。
-* **几何形式**：$\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$，$\theta$ 是两向量的夹角。本题的余弦公式就是把它移项得到的；这个等式的推导留到第 2 章（点积）展开。
+* **几何形式**：$\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$，$\theta$ 是两向量的夹角。本题的余弦公式就是把它移项得到的；这个等式的推导（极坐标与余弦定理两种方法）见第 2 章的 [Problem 16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md)。
 * **三条常用性质**：
   * 交换律：$\mathbf{a}\cdot\mathbf{b} = \mathbf{b}\cdot\mathbf{a}$；
   * 对加法的分配律：$\mathbf{a}\cdot(\mathbf{b} + \mathbf{c}) = \mathbf{a}\cdot\mathbf{b} + \mathbf{a}\cdot\mathbf{c}$；
@@ -95,4 +95,6 @@ $$\cos(\theta) = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\| \|\mathbf{b}\
 > *   **$90^\circ$（$\cos\theta = 0$）**：两个向量相互正交 $\rightarrow$ 在该表示空间中**没有线性对齐**，常被直观地称为“无关 (Unrelated)”；但这并不等于两个对象在统计上独立，或在语义上毫无联系。
 > *   **$180^\circ$（$\cos\theta = -1$）**：两个向量方向完全相反 $\rightarrow$ **负相关 (Opposite)**；这是在学到的表示中方向对立，并不一定对应字面上的语义反义（见 [Problem 11](./11-vector-projection-decomposing-signals.md)）。
 > 
+> 用点积的符号给向量对按相似度排序，以及“正交不等于被忽略”“负相似不等于反义”的进一步讨论，见第 2 章的 [Problem 17](../chapter-02-dot-product/17-interpret-dot-product-as-similarity.md)。
+>
 > 分数经过 Softmax 归一化后得到注意力权重，模型据此决定在处理当前 Token 时，应该分配多少“注意力”给序列中的其他 Token。

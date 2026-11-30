@@ -5,6 +5,7 @@ Guidelines for authoring and reviewing math-for-AI articles in this repository.
 ## Repository Conventions
 
 - **File naming**: `NN-kebab-case-english-topic.md` (`09-...`, `10-...`), matching the problem number `Problem N`. Articles live in the directory of their chapter, named `chapter-NN-kebab-case-topic/` (e.g. `chapter-01-vector-foundations/`); only cross-chapter files (`README.md`, `GLOSSARY.md`, `AGENTS.md`) stay at the repo root.
+- **AI primers**: Background explainers for AI concepts that the math articles mention but do not develop (e.g. CNN architecture) live in `ai-primers/`, separate from the chapter directories. They are not numbered as `Problem N`, use plain kebab-case names (e.g. `convolutional-neural-networks.md`), and are listed in `ai-primers/README.md` and the root README's "AI 背景知识" section. They keep the bilingual style, Notation section, worked example with explicit steps, and closing Key Takeaway, but are not bound to the `Problem N` exercise template.
 - **Index sync**: Whenever adding or renaming an article, update [README.md](README.md) under the appropriate chapter and module section with a relative link (including the chapter directory) and one-line summary. When a chapter is added, create its `chapter-NN-.../README.md` summary and add a chapter section to the root README.
 
 ## Article Structure
