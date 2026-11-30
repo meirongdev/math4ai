@@ -79,9 +79,9 @@ $$\mathbf{v} = \begin{bmatrix} 7 \\ -3 \end{bmatrix}, \quad \hat{\mathbf{e}}_1 =
 | “验证正交” | $\hat{\mathbf{e}}_1 \cdot \hat{\mathbf{e}}_2 = 0$ | 算一次点积 |
 | “验证单位长度” | $\lVert\hat{\mathbf{e}}_1\rVert = \lVert\hat{\mathbf{e}}_2\rVert = 1$ | 各算一次范数 |
 | “标准正交” | 正交 **且** 单位长度 | 两项检验同时通过 |
-| Key Takeaway 中的“张成整个空间” | $\mathbb{R}^2$ 中**任意** $[a, b]$ 都等于 $a\hat{\mathbf{e}}_1 + b\hat{\mathbf{e}}_2$ | 见 Step 1 的一般化 |
+| 核心要点中的“张成整个空间” | $\mathbb{R}^2$ 中**任意** $[a, b]$ 都等于 $a\hat{\mathbf{e}}_1 + b\hat{\mathbf{e}}_2$ | 见 Step 1 的一般化 |
 
-原解答的四步写得很精炼，但省略了几处关键逻辑：**为什么系数恰好是 $7$ 和 $-3$**（Step 1）、**“正交”与“垂直”为何等价**（Step 2，需要向量非零）、以及**标准正交到底带来什么好处**（Step 5）。下面的逐步解析把这些补全。
+下面的逐步解析除了完成计算，还会说明三件事：**为什么系数恰好是 $7$ 和 $-3$**（Step 1）、**“正交”与“垂直”为何等价**（Step 2，需要向量非零），以及**标准正交到底带来什么好处**（Step 5）。
 
 #### 分解示意图 (Decomposition Diagram)
 
@@ -212,7 +212,7 @@ $$\cos\theta_1 = \frac{7}{\sqrt{58}} \approx 0.919, \qquad \cos\theta_2 = \frac{
 
 ### 3. 权重矩阵与“新基底”：一个需要加限定词的直觉
 
-原文的 Key Takeaway 提到“权重矩阵学习新的基向量”。精确的数学表述是：把矩阵 $\mathbf{W}$ 乘到标准基向量上，得到的恰好是它的**列**：
+常有一种直观的说法：“权重矩阵学习新的基向量”。精确的数学表述是：把矩阵 $\mathbf{W}$ 乘到标准基向量上，得到的恰好是它的**列**：
 
 $$\mathbf{W}\hat{\mathbf{e}}_j = \mathbf{W}_{:,j} \quad\Longrightarrow\quad \mathbf{W}\mathbf{x} = \sum_j x_j\,\mathbf{W}_{:,j}$$
 

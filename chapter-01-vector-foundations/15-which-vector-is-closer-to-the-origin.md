@@ -59,13 +59,13 @@ $$\mathbf{u} = \begin{bmatrix} 2 \\ -1 \\ 2 \\ 0 \end{bmatrix}, \qquad \mathbf{v
 
 | 题目中的说法 | 数学上在问什么 | 要做的事 |
 | --- | --- | --- |
-| “Two candidate weight vectors” | 两个 $4$ 维权重向量，比较它们的“大小” | 对 $\mathbf{u}$、$\mathbf{v}$ 各算范数 |
-| “closer to the origin” | $d(\mathbf{x}, \mathbf{0}) = \lVert\mathbf{x}\rVert$ 更小者更近 | 数值小者胜出 |
-| “Compute L2 and L1 distances for both” | 在两种度量下各比较一次 | 共 $4$ 个数值：$\lVert\mathbf{u}\rVert_2$、$\lVert\mathbf{v}\rVert_2$、$\lVert\mathbf{u}\rVert_1$、$\lVert\mathbf{v}\rVert_1$ |
-| 原解答 Step 6 “v distributes magnitude evenly; u concentrates it” | $\mathbf{v}$ 四个分量大小相同，$\mathbf{u}$ 的分量大小不一且含 $0$ | 用 L1/L2 比值量化，见 Step 7 |
-| Key Takeaway 中的权重初始化 | 范数决定输出的放大倍数 | 见 AI 拓展 §2–3 |
+| “两个候选权重向量” | 两个 $4$ 维权重向量，比较它们的“大小” | 对 $\mathbf{u}$、$\mathbf{v}$ 各算范数 |
+| “哪一个离原点更近” | $d(\mathbf{x}, \mathbf{0}) = \lVert\mathbf{x}\rVert$ 更小者更近 | 数值小者胜出 |
+| “分别计算 L2 距离与 L1 距离” | 在两种度量下各比较一次 | 共 $4$ 个数值：$\lVert\mathbf{u}\rVert_2$、$\lVert\mathbf{v}\rVert_2$、$\lVert\mathbf{u}\rVert_1$、$\lVert\mathbf{v}\rVert_1$ |
+| Step 6 的“均匀 / 集中” | $\mathbf{v}$ 四个分量大小相同，$\mathbf{u}$ 的分量大小不一且含 $0$ | 用 L1/L2 比值量化，见 Step 7 |
+| 核心要点中的权重初始化 | 范数决定输出的放大倍数 | 见 AI 拓展 §2–3 |
 
-原解答的 Step 1 到 5 是计算与结论；Step 6 给出了定性的观察，但没有说明依据；Key Takeaway 则直接跳到了 Xavier 与 He 初始化。下面补上这两处的数学依据（Step 7、Step 8 与 AI 拓展）。
+Step 1–5 完成计算并得出结论；Step 6 给出数值分布的定性观察，Step 7、Step 8 再给出它的数学依据；AI 拓展说明范数与 Xavier、He 初始化的关系。
 
 #### 各分量大小示意图 (Component Magnitude Diagram)
 
@@ -183,7 +183,7 @@ $$\operatorname{Var}(z) = \operatorname{Var}\Big(\sum_i w_i x_i\Big) = \sum_i w_
 | $1$ | $1$ | 保持稳定 |
 | $0.25$ | $\approx 9.5 \times 10^{-7}$ | 信号消失 |
 
-这就是原文说的“离零太远，激活会爆炸；离零太近，信号会消失”的数学含义。反向传播的梯度也有类似的逐层累乘效应（见 [Problem 5](./05-vector-magnitude-l2-norm-weight-decay.md) 的梯度爆炸）。
+这就是“离零太远，激活会爆炸；离零太近，信号会消失”的数学含义。反向传播的梯度也有类似的逐层累乘效应（见 [Problem 5](./05-vector-magnitude-l2-norm-weight-decay.md) 的梯度爆炸）。
 
 > **限定说明**：这是一个理想化的模型，假设每层输入近似独立、且不考虑激活函数的影响。它的价值在于说明**为什么范数必须被控制在一个合适的量级**，而不是精确预测真实网络的数值。
 
