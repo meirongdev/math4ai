@@ -108,10 +108,11 @@ $$\mathbf{r} = \mathbf{a} - \operatorname{proj}_{\mathbf{b}}(\mathbf{a}) = \begi
 
 1. **正交性验证（点积是否为 $0$）**：
    $$\mathbf{r} \cdot \mathbf{b} = (0 \times 1) + (3 \times 0) = 0 \quad \checkmark$$
-   点积为 $0$ 证明残差向量 $\mathbf{r} = [0, 3]$ **严格垂直（正交）于 $\mathbf{b}$**——它是 $\mathbf{a}$ 中完全没有被 $\mathbf{b}$ 方向所捕捉到的独立部分。
+   点积为 $0$ 证明残差向量 $\mathbf{r} = [0, 3]$ **严格垂直（正交）于 $\mathbf{b}$**——它是 $\mathbf{a}$ 中完全没有被 $\mathbf{b}$ 方向所捕捉到的剩余部分。这里的“互不重叠”是几何意义上的，不是统计意义上的“独立”。
 2. **勾股定理能量守恒验证**：
    $$\|\mathbf{a}\|_2^2 = 4^2 + 3^2 = 25$$
    $$\|\operatorname{proj}_{\mathbf{b}}(\mathbf{a})\|_2^2 + \|\mathbf{r}\|_2^2 = 4^2 + 3^2 = 16 + 9 = 25 \quad \checkmark$$
+   平方长度能直接相加，是因为投影与残差正交：展开 $\|\operatorname{proj} + \mathbf{r}\|^2$ 时，交叉项 $2\,\operatorname{proj}\cdot\mathbf{r}$ 为 $0$。[Problem 19](../chapter-02-dot-product/19-zero-dot-product-orthogonal-inputs.md) 用同样的 $[4, 0]$ 与 $[0, 3]$ 反过来把两部分拼成 $[4, 3]$，并说明不正交时等式为什么不成立。
 
 ---
 
@@ -127,7 +128,7 @@ $$\mathbf{q} \cdot \mathbf{k} = \|\mathbf{k}\|_2 \cdot \operatorname{comp}_{\mat
 * **相关性度量**：给定一个 Key 向量 $\mathbf{k}$，Query 向量 $\mathbf{q}$ 在 $\mathbf{k}$ 方向上的**标量投影越大**，点积得分就越高，经过 Softmax 后分配到的注意力权重就越多。
 * **方向与符号的含义**：
   * **正投影**：Query 与 Key 语义高度对齐，模型会强烈关注该 Token；
-  * **零投影（正交）**：两者互不干扰、毫无关系；
+  * **零投影（正交）**：点积得分为 $0$。这只说明在学到的 Query/Key 空间中二者没有线性对齐，并不等于两个 token 毫无关系（正交与“无关”“独立”的区别见 [Problem 19](../chapter-02-dot-product/19-zero-dot-product-orthogonal-inputs.md) AI 拓展 §2）。得分为 $0$ 也不等于权重为 $0$：Softmax 只看分数之间的相对大小，权重取决于其他 Key 的得分（见 [Problem 17](../chapter-02-dot-product/17-interpret-dot-product-as-similarity.md) AI 拓展 §2）；
   * **负投影**：点积为负、得分很低，在 Softmax 指数归一化下获得的权重相对很小（这里的“对立”指在学到的 Query/Key 空间中方向相反，并不一定对应字面上的语义反义）。
 * **工程稳健性**：在高维注意力中，工程上常通过 **LayerNorm / QK-Norm** 控制 $\mathbf{q}, \mathbf{k}$ 的模长，并乘以缩放因子 $1/\sqrt{d_k}$ 来抑制高维点积的方差膨胀，防止 Softmax 进入梯度饱和区。
 

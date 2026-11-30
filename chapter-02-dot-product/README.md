@@ -6,7 +6,7 @@
 
 $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots + a_nb_n = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$$
 
-> **状态**：编写中。已加入 Problem 16–18，后续文章将陆续加入本目录。
+> **状态**：编写中。已加入 Problem 16–19，后续文章将陆续加入本目录。
 
 术语、符号与易混淆概念的速查见 [术语表 (Glossary)](../GLOSSARY.md)；全部章节的索引见 [仓库首页](../README.md)。
 
@@ -18,9 +18,10 @@ $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots 
 
 * [Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md)：用点积定义夹角与余弦相似度（几何形式的推导见 [Problem 16](./16-compute-dot-product-of-two-2d-vectors.md)，用点积的符号给向量对按相似度排序见 [Problem 17](./17-interpret-dot-product-as-similarity.md)）；
 * [Problem 10](../chapter-01-vector-foundations/10-plotting-3d-input-vectors.md)：CNN 的卷积是点积在图像网格上的滑动计算；
-* [Problem 11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md)：用点积定义标量投影与向量投影；
+* [Problem 11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md)：用点积定义标量投影与向量投影（反过来把两个正交的部分拼起来、验证勾股定理，见 [Problem 19](./19-zero-dot-product-orthogonal-inputs.md)）；
 * [Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md)：把神经元的加权求和写成 $z = \mathbf{w}\cdot\mathbf{x} + b$（加上激活函数的完整前向计算见 [Problem 18](./18-dot-product-in-a-single-neuron.md)）；
-* [Problem 13](../chapter-01-vector-foundations/13-identify-basis-vectors-in-2d-space.md)：在标准正交基下，用点积直接读出坐标。
+* [Problem 13](../chapter-01-vector-foundations/13-identify-basis-vectors-in-2d-space.md)：在标准正交基下，用点积直接读出坐标；
+* [Problem 14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md)、[Problem 15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md)：相加后平方范数中的交叉项、方差的逐项相加（为什么正交或不相关时可以直接相加，见 [Problem 19](./19-zero-dot-product-orthogonal-inputs.md)）。
 
 ---
 
@@ -35,3 +36,4 @@ $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots 
 | [16](./16-compute-dot-product-of-two-2d-vectors.md) | 两个二维向量的点积：对应相乘，再求和 | Beginner |
 | [17](./17-interpret-dot-product-as-similarity.md) | 把点积理解为相似度：由符号判断锐角、正交、钝角，并按余弦给向量对排序 | Beginner |
 | [18](./18-dot-product-in-a-single-neuron.md) | 单个神经元中的点积：点积 → 加偏置 → Sigmoid 激活的完整前向计算 | Beginner |
+| [19](./19-zero-dot-product-orthogonal-inputs.md) | 点积为零：正交、交叉项消失与勾股定理，以及正交、不相关、独立的区别 | Beginner |

@@ -48,6 +48,9 @@
 ### 3. 神经元中的点积 (Dot Product in Neurons)
 *   **[单个神经元中的点积](./chapter-02-dot-product/18-dot-product-in-a-single-neuron.md)**: 完整走一遍“点积 → 加偏置 → Sigmoid 激活”的前向计算，从模板匹配与投影门槛理解点积的作用，并理解 Sigmoid 的饱和与斜率、log-odds 与逻辑回归、bias trick，以及从单个神经元到一批输入、一层神经元的矩阵化计算与数值稳定性。
 
+### 4. 正交与勾股定理 (Orthogonality & the Pythagorean Theorem)
+*   **[点积为零：正交的输入](./chapter-02-dot-product/19-zero-dot-product-orthogonal-inputs.md)**: 由 $\lVert\mathbf{a}+\mathbf{b}\rVert^2 = \lVert\mathbf{a}\rVert^2 + 2\,\mathbf{a}\cdot\mathbf{b} + \lVert\mathbf{b}\rVert^2$ 理解“点积为 0 ⟺ 勾股定理成立”，用投影、行列式和旋转后的例子解释正交的几何意义，并理解平方长度与方差按正交方向拆分（PCA 解释方差、初始化中的方差相加）、正交 vs. 不相关 vs. 独立，以及去相关特征让权重互不耦合的确切含义。
+
 ## AI 背景知识 (AI Primers)
 
 位于 [`ai-primers/`](./ai-primers/)，与数学文章分开存放：不编号，专门解释数学文章中提到、但没有展开的 AI 概念。索引见 [AI 背景知识说明](./ai-primers/README.md)。
