@@ -8,15 +8,19 @@ Checks:
             including #anchors (GitHub heading slugs)
   refs      every [text][label] has a matching [label]: definition;
             in GLOSSARY.md, [PN][pM] uses the same number
-  sections  "Problem N AI 拓展 §k", "概念入门 §k" and "Step k" point to an
-            existing section / step (bare "AI 拓展 §k" refers to the same article)
+  sections  "Problem N AI 拓展 §k", "概念入门 §k" and "Step k" (also after a
+            [Problem N](...) or [PN](...) link) point to an existing section /
+            step; without "Problem N" they mean the same article or AI primer
+            (in the last column of SOURCE-ERRATA.md, the article of that
+            section) and are an error in other files
   source    articles never mention the external source problem (原题 / 原文 / 原解答)
   math      every line has an even number of unescaped "$"
   tables    every table row has as many cells as its header, and no table row
             contains "\\|" (write norms as \\lVert ... \\rVert inside tables)
   glossary  each definition in a GLOSSARY.md is at most two sentences and
             100 characters (math and code not counted); no term appears in
-            two glossaries
+            two glossaries, and each term is in the glossary of the chapter of
+            the earliest Problem it cites (ai-primers/ if it cites none)
   index     each Problem article matches its number, is listed in the root
             README and its chapter README, and has a [pN] definition in its
             chapter's GLOSSARY.md; each chapter and ai-primers/ has a
@@ -104,6 +108,8 @@ for d in chapter_dirs:
         articles[n] = Article(p)
 primers = sorted(p for p in (ROOT / "ai-primers").glob("*.md")
                  if p.name not in ("README.md", "GLOSSARY.md"))
+primer_articles = {p: Article(p) for p in primers}  # for primers' references to their own steps
+ERRATA = ROOT / "SOURCE-ERRATA.md"
 md_files = sorted(p for p in ROOT.rglob("*.md") if not any(part.startswith(".") for part in p.parts))
 anchor_cache: dict[Path, set[str]] = {}
 
@@ -120,11 +126,11 @@ LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]*)\)")
 REF_DEF = re.compile(r"^\[([^\]]+)\]:\s*(\S+)")
 REF_USE = re.compile(r"\]\[([^\]]+)\]")
 SECTION_REF = re.compile(
-    r"(?:\[Problem (\d+)\]\([^)]*\)|Problem (\d+))?\s*(?:的\s*)?"
+    r"(?:\[(?:Problem |P)(\d+)\]\([^)]*\)|Problem (\d+))?\s*(?:的\s*)?"
     r"(AI 拓展|概念入门)\s*§(\d+)((?:\s*[–、和与-]\s*§?\d+)*)"
 )
 STEP_REF = re.compile(
-    r"(?:\[Problem (\d+)\]\([^)]*\)|Problem (\d+))?\s*(?:的\s*)?"
+    r"(?:\[(?:Problem |P)(\d+)\]\([^)]*\)|Problem (\d+))?\s*(?:的\s*)?"
     r"Step (\d+)((?:\s*[–、和与-]\s*\d+)*)"
 )
 SOURCE_WORDS = re.compile(r"原题|原文|原解答")
@@ -151,6 +157,52 @@ def extra_numbers(tail: str) -> list[int]:
 
 def cells(row: str) -> list[str]:
     return [c.strip() for c in re.split(r"(?<!\\)\|", row.strip())[1:-1]]
+
+
+def resolve(path: Path, no: int, n: str | None, current: Article | None,
+            bare_ok: bool, ref: str) -> Article | None:
+    """The article a reference points to: Problem n, or else `current`."""
+    if n:
+        if int(n) not in articles:
+            err(path, no, "sections", f"Problem {n} does not exist")
+        return articles.get(int(n))
+    if current is None and not bare_ok:
+        err(path, no, "sections", f"'{ref.strip()}' needs 'Problem N' outside an article")
+    return current
+
+
+def check_refs(path: Path, no: int, text: str, current: Article | None,
+               bare_ok: bool = False) -> None:
+    """Section and step references in text; bare ones mean `current`."""
+    for m in SECTION_REF.finditer(text):
+        kind = m.group(3)
+        target = resolve(path, no, m.group(1) or m.group(2), current, bare_ok, m.group(0))
+        if target is None:
+            continue
+        have = target.deep_dive if kind == "AI 拓展" else target.bridge
+        for k in [int(m.group(4))] + extra_numbers(m.group(5)):
+            if k not in have:
+                err(path, no, "sections", f"{target.path.name} has no {kind} §{k}")
+    for m in STEP_REF.finditer(text):
+        target = resolve(path, no, m.group(1) or m.group(2), current, bare_ok, m.group(0))
+        if target is None:
+            continue
+        for k in [int(m.group(3))] + extra_numbers(m.group(4)):
+            if k not in target.steps:
+                err(path, no, "sections", f"{target.path.name} has no Step {k}")
+
+
+def check_placement(path: Path, no: int, term: str, sources: str) -> None:
+    """A term lives in the glossary of the chapter of the earliest Problem it
+    cites; a term that cites no Problem lives in ai-primers/GLOSSARY.md."""
+    cited = sorted(int(n) for n in re.findall(r"\[P(\d+)\]\[p\d+\]", sources))
+    known = [n for n in cited if n in articles]
+    if cited and not known:
+        return  # citations of missing Problems are reported by the link checks
+    home = articles[known[0]].path.parent if known else ROOT / "ai-primers"
+    if home != path.parent:
+        why = f"its earliest source is Problem {known[0]}" if known else "it cites no Problem"
+        err(path, no, "glossary", f"'{term}' belongs in {home.name}/GLOSSARY.md ({why})")
 
 
 DEFINITION_HEADERS = ("定义", "含义", "区别")
@@ -190,12 +242,14 @@ def check_tables(path: Path, lines: list[tuple[int, str]]) -> None:
             if term in glossary_terms and glossary_terms[term] != where:
                 err(path, no, "glossary", f"'{term}' is also in {glossary_terms[term]}")
             glossary_terms.setdefault(term, where)
+            check_placement(path, no, term, row[2])
 
 
 for path in md_files:
     text = path.read_text(encoding="utf-8")
     is_article = path.parent in chapter_dirs and re.match(r"\d\d-", path.name)
-    current = articles[int(path.name[:2])] if is_article else None
+    current = articles[int(path.name[:2])] if is_article else primer_articles.get(path)
+    errata_target: Article | None = None  # article of the current SOURCE-ERRATA.md section
     defs = {m.group(1).lower() for _, l in prose_lines(text) if (m := REF_DEF.match(l))}
     check_tables(path, list(prose_lines(text)))
 
@@ -214,26 +268,21 @@ for path in md_files:
                 if a != b:
                     err(path, no, "refs", f"[P{a}][p{b}] numbers differ")
         # section and step cross-references
-        for m in SECTION_REF.finditer(line):
-            n = m.group(1) or m.group(2)
-            target = articles.get(int(n)) if n else current
-            if target is None:
-                if n:
-                    err(path, no, "sections", f"Problem {n} does not exist")
-                continue
-            have = target.deep_dive if m.group(3) == "AI 拓展" else target.bridge
-            for k in [int(m.group(4))] + extra_numbers(m.group(5)):
-                if k not in have:
-                    err(path, no, "sections",
-                        f"{target.path.name} has no {m.group(3)} §{k}")
-        for m in STEP_REF.finditer(line):
-            n = m.group(1) or m.group(2)
-            target = articles.get(int(n)) if n else current
-            if target is None:
-                continue
-            for k in [int(m.group(3))] + extra_numbers(m.group(4)):
-                if k not in target.steps:
-                    err(path, no, "sections", f"{target.path.name} has no Step {k}")
+        if path == ERRATA:
+            if m := re.match(r"## Problem (\d+)", line):
+                errata_target = resolve(path, no, m.group(1), None, True, "")
+            elif line.startswith("## "):
+                errata_target = None
+            row = cells(line) if line.startswith("|") else []
+            if errata_target and row:
+                # The last column locates the fix in this section's article; bare
+                # references in the other columns are the source problem's own steps.
+                check_refs(path, no, " | ".join(row[:-1]), None, bare_ok=True)
+                check_refs(path, no, row[-1], errata_target)
+            else:
+                check_refs(path, no, line, None, bare_ok=True)
+        else:
+            check_refs(path, no, line, current)
         # no mention of the source problem in articles
         if is_article:
             stripped = line
