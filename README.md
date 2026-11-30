@@ -17,8 +17,8 @@
 
 ### 3. 向量的度量与相似度 (Vector Metrics & Similarity)
 *   **[向量模长与 L2 范数](./chapter-01-vector-foundations/05-vector-magnitude-l2-norm-weight-decay.md)**: 掌握衡量向量强度的工具，以及它如何通过 L2 权重衰减约束权重大小。
-*   **[向量归一化](./chapter-01-vector-foundations/06-vector-normalization-unit-length-stabilizing-training.md)**: 理解单位向量与向量归一化的含义，以及它与 Batch Norm、Layer Norm 的联系与区别。
-*   **[向量夹角与余弦相似度](./chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md)**: 探索特征空间中的相似度测量，理解注意力打分中点积与余弦相似度的关系。
+*   **[向量归一化](./chapter-01-vector-foundations/06-vector-normalization-unit-length-stabilizing-training.md)**: 理解单位向量与向量归一化的含义（及零向量的边界情况），以及它与 Batch Norm、Layer Norm、RMSNorm 的联系与区别。
+*   **[向量夹角与余弦相似度](./chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md)**: 从点积的定义出发探索特征空间中的相似度测量，理解距离与余弦的关系（归一化后二者排序一致），以及注意力打分中点积与余弦相似度的关系。
 *   **[比较 L1 与 L2 范数](./chapter-01-vector-foundations/09-comparing-l1-and-l2-norms.md)**: 对比曼哈顿距离与欧几里得距离，理解 L1 稀疏性与 L2 权重衰减对模型解释性与泛化能力的影响。
 *   **[哪个向量离原点更近](./chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md)**: 用 L1/L2 距离比较向量到原点的远近，理解数值分布的“均匀度”，并由 $\operatorname{Var}(\mathbf{w}\cdot\mathbf{x})=\|\mathbf{w}\|_2^2$ 洞察 Xavier / He 权重初始化的原理。
 
