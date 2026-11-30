@@ -63,7 +63,7 @@
 | 缩放因子 (Scaling Factor) | 与向量相乘的标量 $w$：$\lvert w\rvert > 1$ 时放大，$0 < \lvert w\rvert < 1$ 时缩小。 | [P4][p4] |
 | 翻转 (Flipping) | 负的缩放因子使向量方向反转。 | [P4][p4] |
 | 零向量 (Zero Vector) | 所有分量都为 $0$ 的向量 $\mathbf{0}$：没有方向、无法归一化，与任何向量的点积都是 $0$。 | [P4][p4], [P6][p6] |
-| 逐元素乘法 / Hadamard 积 (Element-wise / Hadamard Product) | $\mathbf{a}\odot\mathbf{b} = [a_1b_1, \dots, a_nb_n]$，一般会改变方向；各分量求和即点积。常用于门控与注意力掩码。 | [P4][p4] |
+| 逐元素乘法 / Hadamard 积 (Element-wise / Hadamard Product) | $\mathbf{a}\odot\mathbf{b} = [a_1b_1, \dots, a_nb_n]$，一般会改变方向；各分量求和即点积。常用于门控与注意力掩码。 | [P4][p4], [P28][p28] |
 | 线性组合 (Linear Combination) | 若干向量各乘一个系数后相加 $\sum_i c_i\mathbf{v}_i$；神经元的加权求和是它的一个实例。 | [P12][p12] |
 | 交换律与结合律 (Commutativity & Associativity) | 向量加法满足交换律与结合律，所以多个向量相加与顺序、分组无关（浮点运算可能有微小的舍入差异）。 | [P14][p14] |
 | 特征融合 (Feature Fusion) | 把多个来源的特征合并成一个表示，常用相加、拼接或加权求和。 | [P14][p14] |
@@ -83,12 +83,12 @@
 | 欧几里得距离 (Euclidean Distance) | 两点间的直线距离，即差向量的 L2 范数 $\lVert\mathbf{p}-\mathbf{q}\rVert_2$。 | [P5][p5] |
 | 曼哈顿距离 (Manhattan Distance) | 沿坐标轴折线行走的距离，即差向量的 L1 范数。 | [P9][p9] |
 | 距离度量 (Distance Metric) | 衡量两点远近的函数；范数诱导的距离为 $d(\mathbf{p},\mathbf{q}) = \lVert\mathbf{p}-\mathbf{q}\rVert$。 | [P15][p15] |
-| 单位向量 (Unit Vector) | 模长为 $1$ 的向量，只保留方向信息。 | [P6][p6] |
+| 单位向量 (Unit Vector) | 模长为 $1$ 的向量，只保留方向信息。 | [P6][p6], [P23][p23] |
 | 向量归一化 (Vector Normalization) | $\hat{\mathbf{u}} = \mathbf{x}/\lVert\mathbf{x}\rVert$：方向不变、长度变为 $1$，要求 $\mathbf{x} \ne \mathbf{0}$。 | [P6][p6] |
 | 数值稳定项 (Epsilon, $\epsilon$) | 加在分母上的极小正数，防止除以零，如 $\mathbf{x}/\max(\lVert\mathbf{x}\rVert, \epsilon)$。 | [P6][p6] |
 | 点积 (Dot Product) | $\mathbf{a}\cdot\mathbf{b} = \sum_i a_ib_i = \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\cos\theta$，结果是标量。它同时受方向与长度影响。 | [P7][p7], [P16][p16] |
 | 夹角 (Angle) | $\theta = \arccos\dfrac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert}$，取值 $[0^\circ, 180^\circ]$。 | [P7][p7] |
-| 余弦相似度 (Cosine Similarity) | $\cos\theta = \dfrac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert} \in [-1, 1]$，只看方向、与长度无关。比较相似的程度时应使用它，而不是原始点积。 | [P7][p7], [P17][p17] |
+| 余弦相似度 (Cosine Similarity) | $\cos\theta = \dfrac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert} \in [-1, 1]$，只看方向、与长度无关。比较相似的程度时应使用它，而不是原始点积。 | [P7][p7], [P17][p17], [P25][p25] |
 | 距离–余弦关系 (Distance–Cosine Identity) | $\lVert\mathbf{a}-\mathbf{b}\rVert^2 = \lVert\mathbf{a}\rVert^2 + \lVert\mathbf{b}\rVert^2 - 2\,\mathbf{a}\cdot\mathbf{b}$，对单位向量为 $2 - 2\cos\theta$。所以归一化之后，按欧氏距离与按余弦排序的结果相同。 | [P7][p7] |
 | 柯西-施瓦茨不等式 (Cauchy–Schwarz Inequality) | $\lvert\mathbf{a}\cdot\mathbf{b}\rvert \le \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert$，等号当且仅当两向量共线；它保证余弦相似度落在 $[-1, 1]$。 | [P7][p7], [P15][p15], [P20][p20], [P21][p21] |
 | 三角不等式 (Triangle Inequality) | $\lVert\mathbf{a}+\mathbf{b}\rVert \le \lVert\mathbf{a}\rVert + \lVert\mathbf{b}\rVert$，等号仅在两向量同向时成立。 | [P14][p14], [P20][p20] |
@@ -121,9 +121,9 @@
 | 张成 (Span) | 一组向量所有线性组合构成的集合。 | [P11][p11] |
 | 子空间 (Subspace) | 张成得到的、过原点的向量集合，如 3D 中两个不共线的向量张成的平面。 | [P11][p11] |
 | 正交 (Orthogonal) | $\mathbf{u}\cdot\mathbf{v} = 0$，即“垂直”在任意维度中的推广：彼此方向上的投影为 $0$。正交不要求沿坐标轴，如 $[2.4, 3.2] \perp [-2.4, 1.8]$。 | [P11][p11], [P19][p19] |
-| 标量投影 (Scalar Projection / Component) | $\operatorname{comp}_{\mathbf{b}}(\mathbf{a}) = \mathbf{a}\cdot\mathbf{b}/\lVert\mathbf{b}\rVert$，$\mathbf{a}$ 在 $\mathbf{b}$ 方向上的有符号长度。 | [P11][p11] |
-| 向量投影 (Vector Projection) | $\operatorname{proj}_{\mathbf{b}}(\mathbf{a}) = \dfrac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{b}\rVert^2}\,\mathbf{b}$，$\mathbf{a}$ 中沿 $\mathbf{b}$ 方向的那部分。 | [P11][p11] |
-| 残差向量 (Residual Vector) | $\mathbf{r} = \mathbf{a} - \operatorname{proj}_{\mathbf{b}}(\mathbf{a})$，与 $\mathbf{b}$ 正交的剩余部分。 | [P11][p11], [P21][p21] |
+| 标量投影 (Scalar Projection / Component) | $\operatorname{comp}_{\mathbf{b}}(\mathbf{a}) = \mathbf{a}\cdot\mathbf{b}/\lVert\mathbf{b}\rVert$，$\mathbf{a}$ 在 $\mathbf{b}$ 方向上的有符号长度。 | [P11][p11], [P23][p23] |
+| 向量投影 (Vector Projection) | $\operatorname{proj}_{\mathbf{b}}(\mathbf{a}) = \dfrac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{b}\rVert^2}\,\mathbf{b}$，$\mathbf{a}$ 中沿 $\mathbf{b}$ 方向的那部分。 | [P11][p11], [P23][p23] |
+| 残差向量 (Residual Vector) | $\mathbf{r} = \mathbf{a} - \operatorname{proj}_{\mathbf{b}}(\mathbf{a})$，与 $\mathbf{b}$ 正交的剩余部分。 | [P11][p11], [P21][p21], [P23][p23] |
 | 概念擦除 (Concept Erasure) | 从表征中减去某个属性方向上的投影，只保留与该方向正交的残差。 | [P11][p11] |
 | Gram–Schmidt 正交化 (Gram–Schmidt Orthogonalization) | 把线性无关的向量逐个“减去在已有方向上的投影、再归一化”，得到标准正交基。若某一步残差为 $\mathbf{0}$，说明这组向量线性相关。 | [P11][p11] |
 | QR 分解 (QR Decomposition) | 把矩阵写成正交矩阵 $\mathbf{Q}$ 与上三角矩阵 $\mathbf{R}$ 的乘积，是 Gram–Schmidt 的矩阵形式。 | [P11][p11] |
@@ -143,7 +143,7 @@
 | 超平面 (Hyperplane) | 满足 $\mathbf{w}\cdot\mathbf{x} + b = 0$ 的点集（2D 为直线，3D 为平面），$\mathbf{w}$ 是它的法向量。 | [P12][p12] |
 | 分界线 / 决策边界 (Decision Boundary) | 预激活值 $z = 0$ 的超平面，把输入分成两侧；权重决定它的朝向，偏置决定它的位置。 | [P12][p12], [神经元][neuron] |
 | 点到超平面的有符号距离 (Signed Distance to a Hyperplane) | $d(\mathbf{x}) = (\mathbf{w}\cdot\mathbf{x} + b)/\lVert\mathbf{w}\rVert$；原点到平面的距离为 $\lvert b\rvert/\lVert\mathbf{w}\rVert$。 | [P12][p12] |
-| 矩阵乘向量 (Matrix-Vector Product) | $(m \times n)$ 矩阵乘 $n$ 维向量得到 $m$ 维向量，第 $i$ 个输出是第 $i$ 行与输入的点积。一层 $m$ 个神经元即 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。 | [P12][p12] |
+| 矩阵乘向量 (Matrix-Vector Product) | $(m \times n)$ 矩阵乘 $n$ 维向量得到 $m$ 维向量，第 $i$ 个输出是第 $i$ 行与输入的点积。一层 $m$ 个神经元即 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。 | [P12][p12], [P22][p22] |
 | 转置 (Transpose) | 行列互换 $(\mathbf{A}^T)_{ij} = A_{ji}$；列向量 $\mathbf{x}$ 的转置 $\mathbf{x}^T$ 是行向量。 | [P12][p12] |
 | 通用函数近似定理 (Universal Approximation Theorem) | 在适当条件下，带非线性激活函数的神经网络可以以任意精度逼近一大类连续函数。 | [P12][p12] |
 
@@ -204,11 +204,11 @@
 
 | 术语 | 定义 | 出处 |
 | --- | --- | --- |
-| 注意力机制 (Attention Mechanism) | 用 Query 与 Key 的点积决定对序列中各 token 分配多少注意力。 | [P7][p7] |
-| 缩放点积注意力 (Scaled Dot-Product Attention) | 分数为 $\mathbf{q}\cdot\mathbf{k}/\sqrt{d_k}$。除以 $\sqrt{d_k}$ 抵消点积方差随维度的增长（方差为 $d_k$），避免 Softmax 饱和。 | [P7][p7], [P15][p15] |
+| 注意力机制 (Attention Mechanism) | 用 Query 与 Key 的点积决定对序列中各 token 分配多少注意力。 | [P7][p7], [P29][p29] |
+| 缩放点积注意力 (Scaled Dot-Product Attention) | 分数为 $\mathbf{q}\cdot\mathbf{k}/\sqrt{d_k}$。除以 $\sqrt{d_k}$ 抵消点积方差随维度的增长（方差为 $d_k$），避免 Softmax 饱和。 | [P7][p7], [P15][p15], [P29][p29] |
 | 向量检索 (Vector Search) | 在大量嵌入中查找与查询最相近的向量；常先做 L2 归一化，此时内积等于余弦相似度。 | [P7][p7] |
-| 卷积神经网络 (Convolutional Neural Network, CNN) | 用卷积核在输入网格上滑动、做局部点积的网络，擅长处理图像。 | [P10][p10], [CNN][cnn] |
-| 卷积核 (Convolution Kernel / Filter) | 一组权重，在每个局部窗口上与展开后的像素做一次点积；RGB 图像上的 $3\times3$ 卷积核实际有 $27$ 个权重。 | [P10][p10], [CNN][cnn] |
+| 卷积神经网络 (Convolutional Neural Network, CNN) | 用卷积核在输入网格上滑动、做局部点积的网络，擅长处理图像。 | [P10][p10], [P26][p26], [CNN][cnn] |
+| 卷积核 (Convolution Kernel / Filter) | 一组权重，在每个局部窗口上与展开后的像素做一次点积；RGB 图像上的 $3\times3$ 卷积核实际有 $27$ 个权重。 | [P10][p10], [P26][p26], [CNN][cnn] |
 | 局部连接 (Local Connectivity) | 每次只处理一个小窗口（如 $3\times3$ 邻域）内的像素。 | [P10][p10], [CNN][cnn] |
 | 权重共享 (Weight Sharing) | 同一个卷积核在整张图像上共用一套权重，参数量因此与图片大小无关。 | [P10][p10], [CNN][cnn] |
 | 全连接层 (Fully Connected Layer) | 每个神经元连接上一层的全部输出，即 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$；PyTorch 中为 `nn.Linear`。 | [P12][p12], [CNN][cnn] |
@@ -234,7 +234,7 @@
 | 正交 vs. 无关 | $\cos\theta = 0$ 只说明在该表示空间中没有线性对齐，不等于统计上独立或语义上无关。 | [P7][p7], [P17][p17] |
 | 标量投影 vs. 向量投影 | 前者是一个有符号的数，后者是一个沿目标方向的向量。 | [P11][p11] |
 | 标量乘法 vs. 逐元素乘法 | 标量乘法用一个数缩放整个向量，方向不变或反转；逐元素乘法每个分量有自己的系数，一般会改变方向。 | [P4][p4] |
-| 逐元素乘法 vs. 点积 | $\mathbf{a}\odot\mathbf{b}$ 是向量，点积再把各分量加起来得到标量。NumPy 中 `a * b` 是前者，`a @ b` 是后者。 | [P4][p4], [P16][p16] |
+| 逐元素乘法 vs. 点积 | $\mathbf{a}\odot\mathbf{b}$ 是向量，点积再把各分量加起来得到标量。NumPy 中 `a * b` 是前者，`a @ b` 是后者。 | [P4][p4], [P16][p16], [P28][p28] |
 | 点积 vs. 余弦相似度 | 点积 $= \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\cos\theta$ 同时受长度与方向影响，余弦只看方向。两者只在向量归一化后相等。 | [P7][p7], [P16][p16], [P17][p17] |
 | 欧氏距离 vs. 余弦相似度 | 一般情况下二者可能给出不同的远近排序；对单位向量，$\lVert\hat{\mathbf{a}}-\hat{\mathbf{b}}\rVert^2 = 2 - 2\cos\theta$，排序完全一致。 | [P7][p7] |
 | 负相似 vs. 反义 | $\cos\theta < 0$ 只是在表示空间中方向大致相反；词嵌入里的反义词上下文相似，余弦往往为正。 | [P7][p7], [P17][p17] |
@@ -246,7 +246,7 @@
 | 参数 vs. 超参数 | 参数由训练自动学习；超参数由人在训练前设定。 | [P9][p9] |
 | L1 vs. L2 正则化 | L1 产生稀疏权重，L2 使权重小而分散。 | [P9][p9] |
 | 相加 (Add) vs. 拼接 (Concatenate) | 相加要求同维度、位置语义对齐，来源信息混合在一起；拼接使维度相加，来源信息分开保留。 | [P14][p14] |
-| 卷积 (Convolution) vs. 互相关 (Cross-correlation) | 互相关把核直接盖在窗口上做点积，数学上的卷积要先把核翻转 $180^\circ$。深度学习框架的“卷积层”实际计算的是互相关，因为核是学出来的，两者效果没有区别。 | [P10][p10], [CNN][cnn] |
+| 卷积 (Convolution) vs. 互相关 (Cross-correlation) | 互相关把核直接盖在窗口上做点积，数学上的卷积要先把核翻转 $180^\circ$。深度学习框架的“卷积层”实际计算的是互相关，因为核是学出来的，两者效果没有区别。 | [P10][p10], [P26][p26], [CNN][cnn] |
 
 ## 保留英文的术语 (Terms Kept in English)
 
@@ -257,19 +257,19 @@
 | building blocks | 指基向量 / 基底：用来“拼出”空间中所有向量的基本方向向量，不译作“积木”。 | [P13][p13] |
 | logit | 即预激活值 $z$，尚未送入 Sigmoid 或 Softmax 的原始分数；对 Sigmoid 输出而言，它正是对数几率。 | [P12][p12], [P18][p18] |
 | token | 序列模型处理的最小单位（词或子词片段）。 | [P7][p7] |
-| Query / Key | 注意力机制中的查询向量与键向量，二者的（缩放）点积给出相关性分数。 | [P7][p7] |
+| Query / Key | 注意力机制中的查询向量与键向量，二者的（缩放）点积给出相关性分数。 | [P7][p7], [P29][p29] |
 | Softmax | $\operatorname{softmax}(\mathbf{s})_i = e^{s_i}/\sum_j e^{s_j}$，把一组 logits 转成和为 $1$ 的概率分布。分数差距过大时输出接近 One-Hot（饱和）。 | [P12][p12], [P15][p15] |
 | Sigmoid | $\sigma(z) = 1/(1 + e^{-z})$，把数值压缩到 $(0, 1)$，$\sigma(0) = 0.5$。斜率最大只有 $\tfrac{1}{4}$，$\lvert z\rvert$ 较大时饱和。 | [P12][p12], [P18][p18] |
 | ReLU | $\max(0, z)$：负数截断为 $0$，正数原样通过。 | [P12][p12] |
 | GELU | $z\,\Phi(z)$（$\Phi$ 为标准正态分布的累积分布函数），ReLU 的平滑版本，BERT、GPT 系列采用。 | [P12][p12], [P18][p18] |
 | tanh | 双曲正切 $2\sigma(2z) - 1$，输出在 $(-1, 1)$、以 $0$ 为中心。 | [P15][p15], [P18][p18] |
-| SwiGLU | 门控前馈层 $\mathbf{W}_2\big(\operatorname{SiLU}(\mathbf{W}_1\mathbf{x}) \odot \mathbf{W}_3\mathbf{x}\big)$，LLaMA 等模型采用。 | [P12][p12], [P18][p18] |
-| Batch Normalization | 沿 batch 维度对每个特征通道做标准化，控制激活值的分布与幅度。 | [P6][p6] |
+| SwiGLU | 门控前馈层 $\mathbf{W}_2\big(\operatorname{SiLU}(\mathbf{W}_1\mathbf{x}) \odot \mathbf{W}_3\mathbf{x}\big)$，LLaMA 等模型采用。 | [P12][p12], [P18][p18], [P28][p28] |
+| Batch Normalization | 沿 batch 维度对每个特征通道做标准化，控制激活值的分布与幅度。 | [P6][p6], [P22][p22] |
 | Layer Normalization | 对单个样本的特征维度做标准化（减均值、除以标准差），再施加可学习的缩放与平移。 | [P6][p6] |
 | RMSNorm (Root Mean Square Normalization) | 不减均值，直接除以均方根 $\lVert\mathbf{x}\rVert/\sqrt{d}$，再施加可学习增益；LLaMA 等大模型采用。 | [P6][p6] |
 | One-Hot | 仅一位为 $1$、其余为 $0$ 的向量，即 $\mathbb{R}^V$ 的标准基向量；不同的 One-Hot 向量两两正交。 | [P13][p13] |
 | RoPE (Rotary Position Embedding) | 把 query/key 的维度两两分组、按位置旋转角度，不改变模长；Query 与 Key 的点积只依赖相对位置。 | [P8][p8], [P13][p13] |
-| PCA (Principal Component Analysis) | 以协方差矩阵的标准正交特征向量为新基底，使各坐标互不相关；保留方差最大的前 $k$ 个坐标即可降维。 | [P13][p13] |
+| PCA (Principal Component Analysis) | 以协方差矩阵的标准正交特征向量为新基底，使各坐标互不相关；保留方差最大的前 $k$ 个坐标即可降维。 | [P13][p13], [P23][p23] |
 | residual stream | Transformer 中贯穿各层的主干向量，各子层（注意力、前馈网络）的输出都被加回其中。 | [P14][p14] |
 | superposition | 可解释性研究中的假说：模型用近似正交的方向，在一个向量里存放多于维度数的特征。它是常用直觉，不是已证明的定理。 | [P14][p14] |
 | fan-in | 一个神经元的输入个数 $n_{\text{in}}$；初始化方差通常与 $1/n_{\text{in}}$ 成正比。 | [P15][p15] |
@@ -299,5 +299,11 @@
 [p19]: ../chapter-02-dot-product/19-zero-dot-product-orthogonal-inputs.md
 [p20]: ../chapter-02-dot-product/20-maximum-dot-product-parallel-inputs.md
 [p21]: ../chapter-02-dot-product/21-dot-product-with-negative-weights.md
+[p22]: ../chapter-02-dot-product/22-batch-dot-product-across-four-inputs.md
+[p23]: ../chapter-02-dot-product/23-reconstruct-input-signal-using-dot-product.md
+[p25]: ../chapter-02-dot-product/25-dot-product-in-cosine-similarity-formula.md
+[p26]: ../chapter-02-dot-product/26-apply-dot-product-to-image-pixel-row.md
+[p28]: ../chapter-02-dot-product/28-dot-product-vs-element-wise-multiplication.md
+[p29]: ../chapter-02-dot-product/29-compute-attention-score-using-dot-product.md
 [cnn]: ../ai-primers/convolutional-neural-networks.md
 [neuron]: ../ai-primers/neuron-forward-pass.md

@@ -37,7 +37,7 @@
 
 ## 第 2 章：点积 (Chapter 2: Dot Product)
 
-本章位于 [`chapter-02-dot-product/`](./chapter-02-dot-product/)，正在编写中，文章将陆续加入。章节说明与 Problem 索引见 [第 2 章说明](./chapter-02-dot-product/README.md)。本章目前包含以下知识模块：
+本章的 15 篇文章位于 [`chapter-02-dot-product/`](./chapter-02-dot-product/)，章节小结、知识图谱与学习路径见 [第 2 章小结](./chapter-02-dot-product/README.md)。本章包含以下知识模块：
 
 ### 1. 点积的定义与计算 (Definition & Computation)
 *   **[两个二维向量的点积](./chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md)**: 手算“对应相乘再求和”，推导代数定义与几何形式 $\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\cos\theta$ 为何相等，并理解点积在神经元、注意力、卷积与矩阵乘法中的角色，以及它同时受方向与长度影响的特点。
@@ -56,6 +56,31 @@
 
 ### 6. 负点积与负权重 (Negative Dot Products & Negative Weights)
 *   **[负权重下的点积](./chapter-02-dot-product/21-dot-product-with-negative-weights.md)**: 逐项分析负权重对点积符号的影响（正部与负部、整体取反与补角），用柯西-施瓦茨下限与投影衡量“离反向有多近”，并理解负权重何时才是“抑制”、点积为负之后偏置与激活函数如何决定输出、负权重与“忽略”（零权重）的区别、零和卷积核为何能检测边缘，以及多任务学习中的梯度冲突与 PCGrad。
+
+### 7. 批量点积与矩阵乘向量 (Batched Dot Products & Matrix-Vector Products)
+*   **[对一批输入计算点积](./chapter-02-dot-product/22-batch-dot-product-across-four-inputs.md)**: 把同一个权重向量与一批输入的点积写成 $\mathbf{z} = \mathbf{X}\mathbf{w}$，用行视角、列视角与列和校验三种方式核对结果，并理解点积排序与余弦排序为何不同、前向中样本互不影响而梯度 $\frac{1}{N}\mathbf{X}^T\mathbf{e}$ 汇总整批、训练模式的 Batch Normalization 如何耦合样本，以及批量在 GPU 上快的真正原因（权重复用与算术强度）和浮点结果的批量不变性。
+
+### 8. 投影与信号重构 (Projection & Signal Reconstruction)
+*   **[用点积重构输入信号](./chapter-02-dot-product/23-reconstruct-input-signal-using-dot-product.md)**: 用点积把输入编码为标量投影并沿单位方向重构 $\hat{\mathbf{x}} = (\mathbf{x}\cdot\hat{\mathbf{u}})\hat{\mathbf{u}}$，证明它为何让重构误差最小（最佳逼近定理），推广到 $k$ 维标准正交子空间的投影矩阵 $\mathbf{P} = \mathbf{U}_k\mathbf{U}_k^T$，并理解 PCA 中“方差最大 $\iff$ 重构误差最小”与必须先中心化的原因、线性自编码器与非正交字典/SAE 的区别，以及截断 SVD、LoRA 等低秩近似的边界。
+
+### 9. 比较多个点积：一个输入，多个神经元 (Comparing Dot Products: One Input, Many Neurons)
+*   **[比较两个点积，选出较大者](./chapter-02-dot-product/24-compare-two-dot-products-choose-larger.md)**: 同一个输入送进两个神经元（$\mathbf{z} = \mathbf{W}\mathbf{x}$），用差向量 $\mathbf{d} = \mathbf{w}_B - \mathbf{w}_A$ 把“比较两个点积”化为一次点积与一条分界线，看清点积更大不等于方向更一致（权重长度的影响、归一化后赢家易主），并理解偏置与激活如何改变结论、两类 Softmax 与逻辑回归的关系、长尾分类与余弦分类器、交叉熵梯度如何让神经元专门化，以及间隔与扰动。
+
+### 10. 余弦相似度：用范数归一化点积 (Cosine Similarity: Normalizing Dot Product by Norms)
+*   **[余弦相似度公式中的点积](./chapter-02-dot-product/25-dot-product-in-cosine-similarity-formula.md)**: 用点积除以模长之积求余弦相似度 $\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert}$，几何上等价于投影到单位超球面上算点积，理解尺度不变性对消除文档长度差异的作用，以及向量库预先 L2 归一化（MIPS）的工程实践、模长承载的特异性信息和数值稳定性（clip 与 $\epsilon$）。
+
+### 11. 局部点积与卷积滤波 (Local Dot Products & Convolutional Filtering)
+*   **[对图像像素行计算点积](./chapter-02-dot-product/26-apply-dot-product-to-image-pixel-row.md)**: 把 5 个灰度像素与局部卷积滤波器做成点积，将响应拆解为“平均亮度直流项 $\bar{x}\sum w_i$”与“对比度对齐项 $\tilde{\mathbf{x}}\cdot\mathbf{w}$”，看清正响应为什么不一定代表纹理匹配，并理解框架里的滑动互相关与翻转卷积的区别，以及 `im2col` 如何把卷积转化为高算术强度的 GEMM 矩阵乘法。
+
+### 12. 加权投票与凸组合 (Weighted Voting & Convex Combinations)
+*   **[加权投票：三个输入与三个权重](./chapter-02-dot-product/27-weighted-voting-3-inputs-3-weights.md)**: 用概率单纯形上的权重（$w_i \ge 0,\ \sum w_i = 1$）将三个专家打分合成为凸组合加权投票 $z = \mathbf{x}\cdot\mathbf{w}$，分辨“权重 $w_i$”与“实际选票 $x_i w_i$”的差异（为什么低权重+未校准极端输入能反超）、偏置阈值对判决的翻转作用，以及模型集成中 Logit 投票与概率投票、与一般神经元及 Attention/MoE 动态投票的本质区别。
+
+### 13. 点积 vs. 逐元素乘法 (Dot Product vs. Element-wise Multiplication)
+*   **[点积 vs. 逐元素乘法](./chapter-02-dot-product/28-dot-product-vs-element-wise-multiplication.md)**: 并排计算 Hadamard 积 $\mathbf{a}\odot\mathbf{b}$ 与点积 $\mathbf{a}\cdot\mathbf{b}$，理解点积等于 Hadamard 积之和但会坍缩维度（且正交向量 $\mathbf{a}\cdot\mathbf{b}=0$ 的 Hadamard 积仍可处处非零），掌握对角矩阵表示与坐标系不变性差异，以及 LSTM/SwiGLU 中“先点积投影、再 Hadamard 门控”的搭档结构与 `(N, 1) * (1, N)` 广播成外积的陷阱。
+
+### 14. 注意力机制中的点积 (Dot Product in Attention Mechanisms)
+*   **[用点积计算注意力分数](./chapter-02-dot-product/29-compute-attention-score-using-dot-product.md)**: 用 Query 与三个 Key 做点积得到相关性分数，对比未缩放 Softmax 与除以 $\sqrt{d_k}$ 后对权重分布的柔和效应，并完整串起三套投影矩阵的非对称性、因果掩码 $-\infty$、Value 向量的概率单纯形加权聚合以及现代大模型控制模长的 `QK-Norm`。
+*   **[多头点积（简化版）](./chapter-02-dot-product/30-multi-head-dot-product-simplified.md)**: 走一遍简化双头“独立子空间点积 → 拼接分数 → 投影”的计算，揭示没有各头独立 Softmax 时线性组合分数会退化成单头点积的本质，并用具体数值证明真实 MHA 先按头独立 Softmax 与聚合 Value 再由 $\mathbf{W}_O$ 投影为何能让不同头各自聚焦不同词，以及 MQA/GQA 对推理 KV Cache 的压缩。
 
 ## AI 背景知识 (AI Primers)
 

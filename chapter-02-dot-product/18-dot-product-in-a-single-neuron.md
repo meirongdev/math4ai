@@ -306,7 +306,7 @@ $$\tilde{\mathbf{x}} = \begin{bmatrix} 2 \\ 3 \\ -1 \\ 1 \end{bmatrix}, \quad \t
 
 ### 6. 从一个神经元到一批输入、一层神经元
 
-**一批输入 (Batch)**：把 $N$ 个输入样本按行叠成矩阵 $\mathbf{X} \in \mathbb{R}^{N \times n}$，一次矩阵乘向量就算出全部 $N$ 个点积（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 的“每一行与向量做点积”）：
+**一批输入 (Batch)**：把 $N$ 个输入样本按行叠成矩阵 $\mathbf{X} \in \mathbb{R}^{N \times n}$，一次矩阵乘向量就算出全部 $N$ 个点积（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 的“每一行与向量做点积”；用同一个权重处理 $4$ 个输入的完整例子，以及批中样本在什么意义上互不影响，见 [Problem 22](./22-batch-dot-product-across-four-inputs.md)）：
 
 $$\mathbf{X} = \begin{bmatrix} 2 & 3 & -1 \\ 2 & -1 & 3 \\ 0 & 0 & 0 \end{bmatrix}, \quad \mathbf{z} = \mathbf{X}\mathbf{w} + b = \begin{bmatrix} -0.7 \\ 3.7 \\ 0 \end{bmatrix} + 0.5 = \begin{bmatrix} -0.2 \\ 4.2 \\ 0.5 \end{bmatrix}, \quad \mathbf{a} = \sigma(\mathbf{z}) \approx \begin{bmatrix} 0.4502 \\ 0.9852 \\ 0.6225 \end{bmatrix}$$
 
