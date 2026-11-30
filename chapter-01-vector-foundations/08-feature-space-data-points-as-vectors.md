@@ -153,6 +153,23 @@ $$\cos(\theta) = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\| \|\mathbf{b}\
 | **样本级 L2 归一化**<br>*([Problem 6](./06-vector-normalization-unit-length-stabilizing-training.md) / [Problem 10](./10-plotting-3d-input-vectors.md))* | **单个样本向量** $\mathbf{x}$ | $\mathbf{\hat{u}} = \mathbf{x} / \|\mathbf{x}\|_2$，强制模长为 $1$ | 投射到单位超球面，剥离绝对强度/亮度干扰，使点积直接等价于余弦相似度 |
 | **L2 权重衰减**<br>*([Problem 5](./05-vector-magnitude-l2-norm-weight-decay.md) / [Problem 9](./09-comparing-l1-and-l2-norms.md))* | 模型**权重参数** $\mathbf{w}$ | 在损失函数中对 $\|\mathbf{w}\|_2^2$ 施加惩罚 | 限制模型复杂度，抑制过拟合（同时有助于控制权重尺度） |
 
+**按列特征缩放的公式（补充）**：设第 $j$ 列特征在 $N$ 个样本上的取值为 $x_{1j}, \ldots, x_{Nj}$。
+
+* **均值 (Mean)**：$\mu_j = \frac{1}{N}\sum_{i=1}^{N} x_{ij}$，即这一列的平均水平；
+* **方差与标准差 (Variance & Standard Deviation)**：$\sigma_j^2 = \frac{1}{N}\sum_{i=1}^{N}(x_{ij} - \mu_j)^2$，$\sigma_j = \sqrt{\sigma_j^2}$，衡量这一列数值的分散程度（这里除以 $N$，与 scikit-learn 的 `StandardScaler` 一致；统计学中估计总体方差时常除以 $N - 1$）；
+* **Z-score 标准化 (Standardization)**：$x'_{ij} = \dfrac{x_{ij} - \mu_j}{\sigma_j}$，处理后该列均值为 $0$、标准差为 $1$；
+* **Min-Max 缩放 (Min-Max Scaling)**：$x'_{ij} = \dfrac{x_{ij} - \min_j}{\max_j - \min_j}$，处理后该列落在 $[0, 1]$ 区间。
+
+用前文的三样本表格计算（身高列 $[5.8, 4.1, 6.5]$，体重列 $[3.2, 2.5, 4.8]$）：
+
+| 列 | $\mu_j$ | $\sigma_j$ | Z-score 结果 | Min-Max 结果 |
+| --- | --- | --- | --- | --- |
+| 身高 | $5.467$ | $1.008$ | $[0.331,\ -1.356,\ 1.025]$ | $[0.708,\ 0,\ 1]$ |
+| 体重 | $3.500$ | $0.963$ | $[-0.312,\ -1.039,\ 1.350]$ | $[0.304,\ 0,\ 1]$ |
+
+* 每一列用的都是**它自己的** $\mu_j$、$\sigma_j$（或 $\min_j$、$\max_j$），这就是“按列”的含义；样本级 L2 归一化则是让每一**行**除以该行自己的模长。
+* **工程注意：数据泄漏 (Data Leakage)**。$\mu_j$、$\sigma_j$、$\min_j$、$\max_j$ 只能在**训练集**上统计，再用同一组数值去变换验证集和测试集。如果用全部数据来统计，测试集的信息就会提前泄漏进训练过程，导致评估结果偏乐观。
+
 #### ③ 象限 —— 教学意义远大于实用意义
 在 2D 平面里看象限直观清晰，但 $n$ 维空间共有 $2^n$ 个“超象限 (Orthant)”，高维下无法人工枚举，其主要价值是帮你完成从“数字列表”到“空间点位”的思维转换。
 

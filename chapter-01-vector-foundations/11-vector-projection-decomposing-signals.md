@@ -136,7 +136,24 @@ $$\mathbf{q} \cdot \mathbf{k} = \|\mathbf{k}\|_2 \cdot \operatorname{comp}_{\mat
 * **ResNet 与 Transformer 的残差连接 (Residual Connection)**：层与层之间的跳跃连接 $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$，让网络把主信号 $\mathbf{x}$ 保留下来，只去学习修正或补充的**残差 $F(\mathbf{x})$**。反向传播求导时，其导数形式变为 $\mathbf{I} + \mathbf{J}_F$（标量情形即 $1 + F'(x)$）——即使支路的梯度 $\mathbf{J}_F$ 很小，恒定的单位矩阵项依然像一条直通通道，让误差信号可以不经过 $F$ 直接流回浅层，从而大幅缓解了梯度消失（详见 [Problem 14](./14-add-three-input-feature-vectors.md)）。
 * **主成分分析 (PCA)**：面对高维数据，方差越大意味着数据在该方向上铺得越开、保留的个体差异与信息越多（反之若从头顶垂直看人群，所有人高度压缩为一个点，方差极小、信息丢失）。PCA 正是寻找方差最大的几个正交方向（主成分），将样本投影上去完成压缩降维，而丢弃的残差常被视为噪声或次要信息（但低方差方向并不总是无用）。
 
-### 3. 术语加油站 (Terminology Glossary)
+### 3. 从投影到标准正交基：Gram–Schmidt 正交化 (Gram–Schmidt Orthogonalization)
+
+本题“减去投影、留下残差”的操作不只用来分解信号，还能把**任意一组线性无关的向量**改造成标准正交基。[Problem 13](./13-identify-basis-vectors-in-2d-space.md) 会看到：在斜交（非正交）基下，不能用点积直接读出坐标。Gram–Schmidt（格拉姆-施密特）正交化就是把斜交基“扶正”的标准方法。
+
+以 $\{\mathbf{b}_1, \mathbf{b}_2\} = \{[1, 1],\ [1, 0]\}$ 为例（与 Problem 13 中的斜交基是同一组向量，只是顺序不同）：
+
+1. **第一个向量直接归一化**：$\mathbf{q}_1 = \mathbf{b}_1/\|\mathbf{b}_1\|_2 = [1, 1]/\sqrt{2} \approx [0.7071,\ 0.7071]$。
+2. **第二个向量减去它在 $\mathbf{q}_1$ 上的投影**（即本题的残差公式）：$\mathbf{b}_2\cdot\mathbf{q}_1 = 1/\sqrt{2}$，投影为 $(1/\sqrt{2})\,\mathbf{q}_1 = [0.5,\ 0.5]$，残差 $\mathbf{r}_2 = [1, 0] - [0.5, 0.5] = [0.5,\ -0.5]$。验证：$\mathbf{r}_2\cdot\mathbf{q}_1 \approx 0.3536 - 0.3536 = 0$ ✓。
+3. **把残差归一化**：$\|\mathbf{r}_2\|_2 = \sqrt{0.5} \approx 0.7071$，$\mathbf{q}_2 = \mathbf{r}_2/\|\mathbf{r}_2\|_2 \approx [0.7071,\ -0.7071]$。
+
+得到的 $\{\mathbf{q}_1, \mathbf{q}_2\}$ 两两正交、各自单位长度，正是 Problem 13 中旋转 $45^\circ$ 的那组标准正交基（$\mathbf{q}_2$ 与那里的 $\mathbf{u}_2$ 只差一个符号）。
+
+* **一般规则**：对第 $k$ 个向量，先减去它在前面所有 $\mathbf{q}_j$ 上的投影，再归一化：
+  $$\mathbf{r}_k = \mathbf{b}_k - \sum_{j<k}(\mathbf{b}_k\cdot\mathbf{q}_j)\,\mathbf{q}_j,\qquad \mathbf{q}_k = \frac{\mathbf{r}_k}{\|\mathbf{r}_k\|_2}$$
+  若某个 $\mathbf{r}_k = \mathbf{0}$，说明 $\mathbf{b}_k$ 能由前面的向量组合出来，即这组向量线性相关（见 Problem 13），零向量也无法归一化（见 [Problem 6](./06-vector-normalization-unit-length-stabilizing-training.md)）。
+* **工程对应**：这一过程对应矩阵的 **QR 分解 (QR Decomposition)**；数值计算中常用更稳定的变体（如修正 Gram–Schmidt 或 Householder 变换）。PyTorch 的正交初始化 `torch.nn.init.orthogonal_` 就是对随机矩阵做 QR 分解来得到正交矩阵（见 Problem 13 AI 拓展 §4）。
+
+### 4. 术语加油站 (Terminology Glossary)
 * **张成与子空间 (Span & Subspace)**：将几个向量做各种线性组合（伸长、缩短、相加）所能拼出的所有点的集合，称为这组向量**张成 (Span)** 的**子空间 (Subspace)**。例如两个不共线的 3D 向量，能张成三维空间中的一整张二维平面。
 * **正交 (Orthogonal) vs. 垂直 (Perpendicular)**：在 2D/3D 空间我们习惯说“垂直（夹角 $90°$）”，推广到 $n$ 维抽象特征空间时无法画直角，数学上统一以 $\mathbf{u} \cdot \mathbf{v} = 0$ 定义为**正交**。
 * **用残差消除大模型偏见 / 概念擦除 (Concept Erasure)**：假设在大语言模型的隐藏层表征中，某向量 $\mathbf{a}$ 同时混合了核心语义和某种不需要的特定属性方向 $\mathbf{b}$（例如性别偏见或特定风格方向）。如果我们想保留纯粹语义而抹除属性 $\mathbf{b}$，工程上只需减去投影、保留正交残差：

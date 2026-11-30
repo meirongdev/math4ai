@@ -163,6 +163,11 @@ $$\mathbf{u}\cdot\mathbf{v} = 2\cdot 1 + (-1)\cdot 1 + 2\cdot 1 + 0\cdot 1 = 3, 
 
 ### 2. $\|\mathbf{w}\|_2^2$ 恰好是信号方差的放大倍数
 
+**预备：期望与方差 (Expectation & Variance)**。把输入的每个分量看作随机变量 $X$：**期望** $\mathbb{E}[X]$ 是它的理论平均值（[Problem 8](./08-feature-space-data-points-as-vectors.md) 中的样本均值就是它的估计）；**方差** $\operatorname{Var}(X) = \mathbb{E}\big[(X - \mathbb{E}[X])^2\big]$ 衡量它偏离平均值的程度。下面的推导只用到两条性质：
+
+* **常数倍**：$\operatorname{Var}(cX) = c^2\operatorname{Var}(X)$；
+* **独立可加**：若 $X$、$Y$ 相互独立（更一般地，只要不相关），则 $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$。
+
 设输入 $\mathbf{x}$ 的各分量相互独立、均值为 $0$、方差为 $1$，则对固定的 $\mathbf{w}$：
 
 $$\operatorname{Var}(z) = \operatorname{Var}\Big(\sum_i w_i x_i\Big) = \sum_i w_i^2 \operatorname{Var}(x_i) = \|\mathbf{w}\|_2^2$$
@@ -181,6 +186,12 @@ $$\operatorname{Var}(z) = \operatorname{Var}\Big(\sum_i w_i x_i\Big) = \sum_i w_
 这就是原文说的“离零太远，激活会爆炸；离零太近，信号会消失”的数学含义。反向传播的梯度也有类似的逐层累乘效应（见 [Problem 5](./05-vector-magnitude-l2-norm-weight-decay.md) 的梯度爆炸）。
 
 > **限定说明**：这是一个理想化的模型，假设每层输入近似独立、且不考虑激活函数的影响。它的价值在于说明**为什么范数必须被控制在一个合适的量级**，而不是精确预测真实网络的数值。
+
+**同一个公式解释注意力中的 $1/\sqrt{d_k}$。** [Problem 7](./07-vector-angle-cosine-similarity-attention-mechanisms.md)、[Problem 8](./08-feature-space-data-points-as-vectors.md)、[Problem 11](./11-vector-projection-decomposing-signals.md) 都提到注意力分数要除以 $\sqrt{d_k}$，现在可以说明原因。设 Query、Key 的各分量相互独立、均值为 $0$、方差为 $1$，则每一项 $q_i k_i$ 的均值为 $0$、方差为 $\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1$，于是
+
+$$\operatorname{Var}(\mathbf{q}\cdot\mathbf{k}) = \sum_{i=1}^{d_k}\operatorname{Var}(q_i k_i) = d_k$$
+
+点积的标准差随 $\sqrt{d_k}$ 增长：$d_k = 64$ 时标准差为 $8$。而 Softmax（$\operatorname{softmax}(\mathbf{s})_i = e^{s_i}/\sum_j e^{s_j}$）对分数的差距非常敏感：两个分数为 $[8, 0]$ 时，输出约为 $[0.99966,\ 0.00034]$，几乎是 One-Hot，进入梯度极小的饱和区；除以 $\sqrt{64} = 8$ 后变为 $[1, 0]$，输出约为 $[0.731,\ 0.269]$，分布平滑得多。所以缩放点积 $\mathbf{q}\cdot\mathbf{k}/\sqrt{d_k}$ 的作用，就是把分数的方差拉回 $1$，防止 Softmax 饱和（Vaswani et al., 2017）。
 
 ### 3. Xavier 与 He 初始化：让权重落在“合适的距离”上
 

@@ -46,5 +46,20 @@ $\mathbf{a} = [2, 5, -1], \quad \mathbf{b} = [4, -3, 6]$
 
 ---
 
+### 补充：加法的几何意义 (Geometric Meaning of Addition)
+
+逐元素相加是“怎么算”，几何上它回答“结果在哪里”。用一个便于画图的二维例子：$\mathbf{a} = [2, 1]$，$\mathbf{b} = [1, 3]$，$\mathbf{a} + \mathbf{b} = [3, 4]$。
+
+```text
+  路径 1：先走 a，再走 b              路径 2：先走 b，再走 a
+  O ──a──► [2, 1] ──b──► [3, 4]       O ──b──► [1, 3] ──a──► [3, 4]
+```
+
+* **首尾相接法则 (Head-to-Tail Rule)**：把 $\mathbf{b}$ 的起点平移到 $\mathbf{a}$ 的终点，从原点 $O$ 指向 $\mathbf{b}$ 终点的箭头就是 $\mathbf{a} + \mathbf{b}$。可以把向量理解为“位移”：先走 $\mathbf{a}$、再走 $\mathbf{b}$，总位移就是二者之和。
+* **平行四边形法则 (Parallelogram Rule)**：上面两条路径恰好是以 $\mathbf{a}$、$\mathbf{b}$ 为邻边的平行四边形的两组边，它们终点相同，对角线就是 $\mathbf{a} + \mathbf{b}$。这也直观地说明了 $\mathbf{a} + \mathbf{b} = \mathbf{b} + \mathbf{a}$（交换律，见 [Problem 14](./14-add-three-input-feature-vectors.md)）。
+* 这两条法则在任意维度都成立，只是高维时无法画出来；后文 [Problem 13](./13-identify-basis-vectors-in-2d-space.md) 把向量拆成“沿各坐标轴走几步”，用的就是首尾相接。
+
+---
+
 > **核心要点 (Key Takeaway)**:  
 > 当多路同维度的信号（如多个传感器通道、残差连接、嵌入相加）汇聚到一起时，它们是通过**向量加法**合并的。这种**逐元素求和 (Element-wise summing)** 是神经网络中最基础的操作之一，它允许模型将来自不同特征或不同来源的信号在同一个维度上进行累加。注意：神经元内部对输入的“加权求和”是带权重的线性组合（见 [Problem 12](./12-linear-combination-neuron-input.md)）。

@@ -54,6 +54,24 @@ $\mathbf{p} = [7, 3], \quad \mathbf{q} = [2, 8]$
 **3. 观察规律 (Observation)**:
 注意到 $\mathbf{d}' = -\mathbf{d}$。这两个向量具有相同的模长 (Magnitude)，但方向相反 (Opposite directions)。
 
+**4. 几何意义（补充）：终点减起点**
+
+$\mathbf{d} = \mathbf{p} - \mathbf{q}$ 是**从 $\mathbf{q}$ 的终点指向 $\mathbf{p}$ 的终点**的箭头，记法是“终点减起点”。用 [Problem 2](./02-vector-addition-combining-signals.md) 的首尾相接法则验证：从 B 出发，再走 $\mathbf{d}$，就到达 A：
+
+$$\mathbf{q} + \mathbf{d} = [2, 8] + [5, -5] = [7, 3] = \mathbf{p} \checkmark$$
+
+```text
+  B (2, 8)
+     ●
+      ╲
+       ╲  d = p − q = [5, −5]
+        ╲
+         ▼
+          ● A (7, 3)
+```
+
+这个箭头的长度就是 A、B 两点之间的距离：$\|\mathbf{d}\| = \sqrt{5^2 + (-5)^2} = \sqrt{50} \approx 7.071$（L2 范数见 [Problem 5](./05-vector-magnitude-l2-norm-weight-decay.md)，“距离 = 差向量的范数”见 [Problem 15](./15-which-vector-is-closer-to-the-origin.md)）。
+
 ---
 
 > **核心要点 (Key Takeaway)**:  

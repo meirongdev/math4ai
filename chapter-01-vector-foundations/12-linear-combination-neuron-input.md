@@ -120,7 +120,12 @@ $$\mathbf{y} = \mathbf{W}_2(\mathbf{W}_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}
 #### ① 几何视角：超平面切割器与法向量
 在三维特征空间中，令预激活值为零的方程 $\mathbf{w} \cdot \mathbf{x} + b = 0$ 正好定义了空间中的一张**超平面 (Hyperplane)**（2D 下是一条直线，3D 下是一个平面）：
 * **为什么 $\mathbf{w}$ 一定是平面的“法向量”？** 在平面上任取两点 $\mathbf{x}_A$ 和 $\mathbf{x}_B$，两式相减得到 $\mathbf{w} \cdot (\mathbf{x}_A - \mathbf{x}_B) = 0$。由于 $\mathbf{x}_A - \mathbf{x}_B$ 是平面的任意切向线段，点积为 $0$ 证明 $\mathbf{w}$ 垂直于平面内的每一条线，像一根垂直插在玻璃板上的棍子决定了整块平面的朝向；
-* 偏置 $b$ 决定这张平面**距离原点的平移位置**；
+* 偏置 $b$ 决定这张平面**平移到哪里**。更精确地，点 $\mathbf{x}$ 到超平面的**有符号距离 (Signed Distance)** 为
+  $$d(\mathbf{x}) = \frac{\mathbf{w}\cdot\mathbf{x} + b}{\|\mathbf{w}\|}$$
+  推导用的正是 [Problem 11](./11-vector-projection-decomposing-signals.md) 的标量投影：在平面上任取一点 $\mathbf{x}_0$（满足 $\mathbf{w}\cdot\mathbf{x}_0 = -b$），$\mathbf{x}$ 到平面的距离就是 $\mathbf{x} - \mathbf{x}_0$ 在法向量 $\mathbf{w}$ 方向上的投影长度：$\dfrac{\mathbf{w}\cdot(\mathbf{x} - \mathbf{x}_0)}{\|\mathbf{w}\|} = \dfrac{\mathbf{w}\cdot\mathbf{x} + b}{\|\mathbf{w}\|}$。
+  * 原点到平面的距离是 $|b|/\|\mathbf{w}\|$，所以 $b$ 本身并不是距离，还要除以 $\|\mathbf{w}\|$；
+  * 本题 $\|\mathbf{w}\| = \sqrt{0.25 + 0.64 + 0.09} = \sqrt{0.98} \approx 0.990$：输入点的有符号距离为 $-0.3/0.990 \approx -0.303$（位于 $z < 0$ 一侧），原点到平面的距离为 $0.4/0.990 \approx 0.404$；
+  * 预激活值 $z$ 只有在 $\|\mathbf{w}\| = 1$ 时才等于几何距离。把 $\mathbf{w}$、$b$ 同时乘以 $2$，$z$ 翻倍，但平面和距离都不变。这也是支持向量机 (SVM) 要用 $\|\mathbf{w}\|$ 来定义间隔 (Margin) 的原因。
 * 它将空间划为两半：一侧满足 $z > 0$，另一侧满足 $z < 0$，这就是分类模型切分样本的几何原理（呼应 [Problem 8](./08-feature-space-data-points-as-vectors.md)）。
 
 #### ② 工程视角：从向量点积升级为矩阵乘法
@@ -128,6 +133,10 @@ $$\mathbf{y} = \mathbf{W}_2(\mathbf{W}_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}
 * **一整层（$m$ 个神经元）**：只需把 $m$ 个神经元的权重向量按行叠成一个二维权重矩阵 $\mathbf{W} \in \mathbb{R}^{m \times n}$，整层网络对输入的并行计算就浓缩成了深度学习中最经典的公式：
   $$\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$$
   甚至我们在 [Problem 10](./10-plotting-3d-input-vectors.md) 中见过的 **CNN 卷积核滑动点积**，本质上也是将局部像素展开成向量后进行的线性组合计算！
+* **矩阵乘向量的规则（补充）**：输出的第 $i$ 个分量，就是 $\mathbf{W}$ 的第 $i$ **行**与 $\mathbf{x}$ 的点积：$z_i = \mathbf{W}_{i,:}\cdot\mathbf{x} + b_i$。形状必须对齐：$(m \times n)$ 的矩阵乘以 $n$ 维向量，得到 $m$ 维向量（中间的 $n$ 必须相等）。例如在本题的神经元之外，再加一个权重为 $[1, 0, 1]$、偏置为 $-1$ 的神经元：
+  $$\mathbf{W} = \begin{bmatrix} 0.5 & 0.8 & -0.3 \\ 1 & 0 & 1 \end{bmatrix},\quad \mathbf{x} = \begin{bmatrix} 2 \\ -1 \\ 3 \end{bmatrix},\quad \mathbf{b} = \begin{bmatrix} 0.4 \\ -1 \end{bmatrix} \;\Rightarrow\; \mathbf{z} = \begin{bmatrix} 0.5\cdot 2 + 0.8\cdot(-1) + (-0.3)\cdot 3 + 0.4 \\ 1\cdot 2 + 0\cdot(-1) + 1\cdot 3 - 1 \end{bmatrix} = \begin{bmatrix} -0.3 \\ 4 \end{bmatrix}$$
+  第一行算出的 $-0.3$ 正是本题的结果；$2 \times 3$ 的矩阵把 $3$ 维输入变成了 $2$ 维输出。
+* **转置 (Transpose)**：$\mathbf{A}^T$ 把矩阵的行与列互换，即 $(\mathbf{A}^T)_{ij} = A_{ji}$。本仓库默认向量是**列向量**（$n \times 1$），$\mathbf{x}^T$ 则是行向量（$1 \times n$），因此点积也可以写成矩阵乘法：$\mathbf{w}\cdot\mathbf{x} = \mathbf{w}^T\mathbf{x}$。矩阵的更多运算规则（矩阵乘矩阵、逆矩阵等）将在后续章节系统讲解。
 
 ### 4. 术语加油站 (Terminology Glossary)
 * **预激活值 / Logit (Pre-activation / Logit)**：在 PyTorch 或大语言模型文档中高频出现的 `logits`，本质上就是神经元经过线性组合加偏置后、**尚未送入 Sigmoid 或 Softmax 转成概率之前的原始未归一化分数 $z = \mathbf{w}\cdot\mathbf{x} + b$**（取值范围为 $(-\infty, +\infty)$）。

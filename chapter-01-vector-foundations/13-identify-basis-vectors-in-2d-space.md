@@ -230,6 +230,7 @@ $$\mathbf{W}\hat{\mathbf{e}}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \quad \ma
 * **列空间 (Column Space)**：所有可能的输出 $\mathbf{W}\mathbf{x}$ 构成的集合，也就是 $\mathbf{W}$ 的各列所张成的空间。
 * **秩 (Rank)**：线性无关的列的个数，也等于列空间的维数。
 * **可逆 (Invertible)**：对方阵 $\mathbf{W}$，若每个输出都能唯一地还原回它的输入，则称 $\mathbf{W}$ 可逆。它等价于“列线性无关”“秩等于 $n$”“行列式 $\ne 0$”。
+* **行列式 (Determinant)**：对 $2 \times 2$ 矩阵 $\begin{bmatrix} a & b \\ c & d \end{bmatrix}$，$\det = ad - bc$。几何上 $|\det|$ 是两列所张成的平行四边形的面积；$\det = 0$ 说明两列共线、面积塌缩为 $0$，这正是不可逆的情形。可逆时，$2 \times 2$ 矩阵的逆为 $\dfrac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$（下文的 $\mathbf{A}^{-1}$ 就是这样算出来的）。更一般的行列式与逆矩阵留到后续的矩阵章节。
 
 用两个 $2 \times 2$ 矩阵对比（左边是上例中的 $\mathbf{A}$）：
 
@@ -270,7 +271,7 @@ $$\mathbf{W}\hat{\mathbf{e}}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \quad \ma
 * **维度上限**：$\mathbb{R}^n$ 中最多只能有 $n$ 个两两正交的非零向量，因此 $\mathbb{R}^2$ 里的标准基恰好是 $2$ 个；
 * **高维的“近似正交”**：在高维空间里随机取两个单位向量，它们的点积均值为 $0$、标准差约为 $1/\sqrt{d}$。$d = 768$ 时 $1/\sqrt{768} \approx 0.036$，夹角几乎总是非常接近 $90^\circ$（**近似正交**）；而 $d = 2$ 时标准差高达 $0.71$，完全谈不上近似正交。
   * **为什么是 $1/\sqrt{d}$？** 固定单位向量 $\mathbf{a}$，让 $\mathbf{b}$ 在单位球面上均匀随机取值。球面关于旋转对称，所以不妨把坐标轴转到 $\mathbf{a} = \hat{\mathbf{e}}_1$，此时 $\mathbf{a}\cdot\mathbf{b} = b_1$——正是 $\mathbf{b}$ 的第一个坐标（本章“点积读坐标”的用法）。由对称性 $\mathbb{E}[b_1] = 0$；又因 $\sum_i b_i^2 = 1$ 且 $d$ 个坐标地位平等，每个 $b_i^2$ 的期望都是 $1/d$，故方差为 $1/d$，标准差为 $1/\sqrt{d}$。
-  * **意义**：嵌入空间因此可以容纳远多于 $d$ 个“彼此几乎不干扰”的方向；但严格两两正交的非零方向数仍不会超过 $d$。
+  * **意义**：嵌入空间因此可以容纳远多于 $d$ 个“彼此几乎不干扰”的方向；但严格两两正交的非零方向数仍不会超过 $d$。[Problem 14](./14-add-three-input-feature-vectors.md) AI 拓展 §5 会用这一性质解释：多个模块的输出相加之后，为什么仍能被分别读出（residual stream）。
 
 ### 6. 术语加油站 (Terminology Glossary)
 
