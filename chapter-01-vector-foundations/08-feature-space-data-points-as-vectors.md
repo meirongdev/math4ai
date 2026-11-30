@@ -150,8 +150,8 @@ $$\cos(\theta) = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\| \|\mathbf{b}\
 | 机制名称 | 操作对象 | 数学实质 | 解决的核心痛点 |
 | :--- | :--- | :--- | :--- |
 | **按列特征缩放**<br>*(Z-score / Min-Max)* | 数据集的**某一列特征** | 对同一特征跨样本做平移与缩放 | 消除量纲差异（如 `[身高=5.8, 年收入=120000]` 若不按列缩放，身高会被彻底淹没；此时不能用单样本除以模长） |
-| **样本级 L2 归一化**<br>*([Problem 6](./06-vector-normalization-unit-length-stabilizing-training.md) / [Problem 10](./10-plotting-3d-input-vectors.md))* | **单个样本向量** $\mathbf{x}$ | $\mathbf{\hat{u}} = \mathbf{x} / \|\mathbf{x}\|_2$，强制模长为 $1$ | 投射到单位超球面，剥离绝对强度/亮度干扰，使点积直接等价于余弦相似度 |
-| **L2 权重衰减**<br>*([Problem 5](./05-vector-magnitude-l2-norm-weight-decay.md) / [Problem 9](./09-comparing-l1-and-l2-norms.md))* | 模型**权重参数** $\mathbf{w}$ | 在损失函数中对 $\|\mathbf{w}\|_2^2$ 施加惩罚 | 限制模型复杂度，抑制过拟合（同时有助于控制权重尺度） |
+| **样本级 L2 归一化**<br>*([Problem 6](./06-vector-normalization-unit-length-stabilizing-training.md) / [Problem 10](./10-plotting-3d-input-vectors.md))* | **单个样本向量** $\mathbf{x}$ | $\mathbf{\hat{u}} = \mathbf{x} / \lVert\mathbf{x}\rVert_2$，强制模长为 $1$ | 投射到单位超球面，剥离绝对强度/亮度干扰，使点积直接等价于余弦相似度 |
+| **L2 权重衰减**<br>*([Problem 5](./05-vector-magnitude-l2-norm-weight-decay.md) / [Problem 9](./09-comparing-l1-and-l2-norms.md))* | 模型**权重参数** $\mathbf{w}$ | 在损失函数中对 $\lVert\mathbf{w}\rVert_2^2$ 施加惩罚 | 限制模型复杂度，抑制过拟合（同时有助于控制权重尺度） |
 
 **按列特征缩放的公式（补充）**：设第 $j$ 列特征在 $N$ 个样本上的取值为 $x_{1j}, \ldots, x_{Nj}$。
 
