@@ -33,23 +33,26 @@
 | 形状相容 (Shape Compatibility) | $\mathbf{A}$ 的列数等于 $\mathbf{B}$ 的行数时 $\mathbf{A}\mathbf{B}$ 才有定义：$(m \times n)(n \times p)$ 得 $m \times p$，内侧维度在求和中消掉。 | [P31][p31], [P32][p32], [P33][p33] |
 | 非交换性 (Non-commutativity) | 一般 $\mathbf{A}\mathbf{B} \ne \mathbf{B}\mathbf{A}$，交换后形状可能改变，甚至无法相乘。乘法的顺序对应线性变换（层）的先后。 | [P31][p31], [P32][p32] |
 | 矩阵乘法结合律 (Associativity of Matrix Multiplication) | $(\mathbf{A}\mathbf{B})\mathbf{C} = \mathbf{A}(\mathbf{B}\mathbf{C})$，结果相同，但两种计算顺序的代价可能相差很大。 | [P31][p31], [P42][p42] |
-| 外积展开 (Outer-Product Expansion) | $\mathbf{A}\mathbf{B} = \sum_k \mathbf{A}_{:,k}\mathbf{B}_{k,:}$，把矩阵乘积写成 $n$ 个秩 $1$ 外积之和。 | [P31][p31], [P32][p32], [P45][p45] |
+| 外积展开 (Outer-Product Expansion) | $\mathbf{A}\mathbf{B} = \sum_k \mathbf{A}_{:,k}\mathbf{B}_{k,:}$，把矩阵乘积写成 $n$ 个秩不超过 $1$ 的外积之和。 | [P31][p31], [P32][p32], [P45][p45] |
 | 秩的上界 / 信息瓶颈 (Rank Bottleneck) | $\operatorname{rank}(\mathbf{A}\mathbf{B}) \le \min(m, n, p)$；内侧维度 $n$ 较小会把输出矩阵限制在至多 $n$ 维的子空间内。 | [P32][p32], [P34][p34] |
 | 零空间 (Nullspace / Kernel) | 满足 $\mathbf{W}\mathbf{n} = \mathbf{0}$ 的输入向量集合 $\ker(\mathbf{W})$；$\mathbf{x}$ 沿零空间偏移，输出 $\mathbf{W}\mathbf{x}$ 不变。 | [P34][p34] |
 | 秩-零度定理 (Rank-Nullity Theorem) | $\operatorname{rank}(\mathbf{W}) + \dim\ker(\mathbf{W}) = n_{\text{in}}$；输入维度等于有效输出维数加上被压缩丢失的维数。 | [P34][p34] |
+| 有损压缩 / 多对一 (Lossy Compression / Many-to-One) | $\dim\ker(\mathbf{W}) > 0$ 时不同输入映射到同一输出，无法由输出唯一还原输入。 | [P34][p34] |
 | 乘积的转置 (Transpose of a Product) | $(\mathbf{A}\mathbf{B})^T = \mathbf{B}^T\mathbf{A}^T$，顺序必须反过来。`nn.Linear` 的 $\mathbf{X}\mathbf{W}^T$ 就是 $(\mathbf{W}\mathbf{X}^T)^T$。 | [P31][p31], [P32][p32], [P35][p35] |
 | 转置的对合性 (Involution of Transpose) | $(\mathbf{W}^T)^T = \mathbf{W}$：连续转置两次还原成原矩阵。 | [P35][p35] |
 | 对称矩阵 (Symmetric Matrix) | 满足 $\mathbf{A}^T = \mathbf{A}$ 的方阵，如格拉姆矩阵 $\mathbf{X}^T\mathbf{X}$ 或 $\mathbf{W}\mathbf{W}^T$。 | [P35][p35] |
 | 迹 (Trace) | 方阵主对角线元素之和。即使 $\mathbf{A}\mathbf{B} \ne \mathbf{B}\mathbf{A}$，也有 $\operatorname{tr}(\mathbf{A}\mathbf{B}) = \operatorname{tr}(\mathbf{B}\mathbf{A})$。 | [P31][p31] |
 | 行列式的乘法性 (Multiplicativity of the Determinant) | $\det(\mathbf{A}\mathbf{B}) = \det(\mathbf{A})\det(\mathbf{B})$：先后两次变换，面积的放大倍数相乘。 | [P31][p31] |
 | 单位矩阵 (Identity Matrix) | 主对角线为 $1$、其余为 $0$ 的 $n \times n$ 方阵 $\mathbf{I}_n$，保持任何相容向量或矩阵不变。 | [P36][p36] |
+| 单位元 (Identity Element) | 与任何元素运算都不改变它的元素：加法的 $0$、乘法的 $1$、矩阵乘法的 $\mathbf{I}_n$。 | [P36][p36] |
 | 主对角线 (Main Diagonal) | 矩阵中行号等于列号（$i = j$）的元素位置，如 $A_{11}, A_{22}, \dots, A_{nn}$。 | [P36][p36] |
 | 置换矩阵 (Permutation Matrix) | 每行每列恰有一个 $1$、其余为 $0$ 的方阵，只重排分量顺序；单位矩阵是不移动任何位置的特例。 | [P36][p36] |
-| 投影捷径 (Projection Shortcut) | 残差块在输入输出形状不同时，将跳连支路换成线性投影 $\mathbf{W}_s\mathbf{x}$ 以对齐维度。 | [P36][p36] |
 | 零矩阵 (Zero Matrix) | 所有元素都为 $0$ 的矩阵；任何矩阵左乘或右乘零矩阵都只得到零矩阵，且无法还原原矩阵。 | [P37][p37] |
 | 信息湮灭 (Information Collapse) | 如 $\mathbf{W}\mathbf{0} = \mathbf{0}$ 将不同权重矩阵一律压成同一个零向量，使输出彻底丢失权重信息。 | [P37][p37] |
 | 完全二分图 (Complete Bipartite Graph) | 两节点集之间每对节点皆有边相连的图；$n$ 输入、$m$ 输出的全连接层含 $nm$ 条权重边。 | [P39][p39] |
 | 特征混合 / 通道混合 (Feature Mixing / Channel Mixing) | 通过矩阵乘法把同一位置内部的多个特征分量线性加权重组，生成新特征表示的操作。 | [P41][p41] |
+| 一阶泰勒近似 (First-Order Taylor Approximation) | 在基准点附近用切平面 $f(\mathbf{x}_0) + \nabla f \cdot \Delta\mathbf{x}$ 局部近似非线性函数；离基准点越远误差越大。 | [P41][p41] |
+| 分块矩阵乘法 (Block Matrix Multiplication) | 把矩阵切成子块，把子块当作元素做行乘列：$\mathbf{C}_{IJ} = \sum_K \mathbf{A}_{IK}\mathbf{B}_{KJ}$；要求相容分块。 | [P43][p43] |
 | 相容分块 (Compatible Partitioning) | 对 $\mathbf{A}\mathbf{B}$ 分块时要求 $\mathbf{A}$ 的列划分宽度与 $\mathbf{B}$ 的行划分高度一一相等，才能按子矩阵行乘列相乘。 | [P43][p43] |
 | 秩 1 矩阵 (Rank-1 Matrix) | 所有非零行（或非零列）彼此成比例的矩阵，总可写成单个外积 $\mathbf{a}\mathbf{b}^T$；存 $m\times n$ 矩阵仅需 $m+n$ 个数。 | [P45][p45] |
 | 奇异值分解 (Singular Value Decomposition, SVD) | 把矩阵分解为按奇异值 $\sigma_k$ 加权的正交外积之和 $\sum_k \sigma_k \mathbf{u}_k \mathbf{v}_k^T$，截断保留前 $r$ 项即最佳低秩近似。 | [P45][p45] |
@@ -63,13 +66,19 @@
 | 内存步幅 (Stride) | 多维数组沿各维度跳一格需跨过的字节数；`.T` 只交换步幅、不复制数据，常得到非连续视图。 | [P35][p35] |
 | 分块转置 (Tiled Transpose) | 把大矩阵切进 L1 Cache 或共享内存小块连续读写、片上换位再写回的物理转置算法。 | [P35][p35] |
 | 权重绑定 (Weight Tying) | 语言模型把输入词嵌入矩阵 $\mathbf{E}$ 转置为 $\mathbf{E}^T$ 直接用作输出层权重以大幅省参的架构技巧。 | [P35][p35] |
-| 分块矩阵乘法 (Tiled GEMM) | 将大矩阵切入 GPU 共享内存与寄存器反复读写计算，减少慢速显存访问以提升算术强度。 | [P38][p38], [P43][p43] |
-| 梯度累积 (Gradient Accumulation) | 显存受限时把大批量拆成微批次依次反传并累加梯度，待全部微批次完成后再更新参数。 | [P38][p38] |
+| 分块 GEMM (Tiled GEMM) | GPU 上的分块矩阵乘法实现：把子块装入共享内存与寄存器反复复用，减少 HBM 访问、提高算术强度。 | [P38][p38], [P43][p43] |
+| 拐点 (Ridge Point) | 峰值算力除以显存带宽；算术强度低于它为内存受限、高于它为计算受限（A100 FP16 约 $156$ FLOP/byte）。 | [P38][p38] |
+| 梯度累积 (Gradient Accumulation) | 显存受限时把大批量拆成微批次依次反传并累加梯度后再更新；损失按样本求和或按微批次数缩放时才等于整批梯度。 | [P38][p38] |
+| 临界批大小 (Critical Batch Size) | 超过它后再加大批大小，收敛所需步数几乎不再减少，只带来边际收益。 | [P38][p38] |
+| 填充浪费 (Padding Waste) | 同批变长序列补齐到最长长度后，填充位置不进损失，却照样参与矩阵乘法并占用显存。 | [P38][p38] |
+| Kernel 启动开销 (Kernel Launch Overhead) | 每在 GPU 上发起一次算子的固定耗时（约数微秒），小矩阵时可能超过计算本身。 | [P38][p38] |
 | 计算图 (Computational Graph) | 将计算拆解为变量节点与数据依赖有向边的有向无环图，反向传播沿图逆序自动求导。 | [P40][p40] |
+| 信用分配 (Credit Assignment) | 确定每个参数对损失应负多大责任；线性层中 $\partial L/\partial W_{ij} = \delta_i x_j$ 把误差分给对应的连接边。 | [P40][p40] |
 | 结构化剪枝 (Structured Pruning) | 直接移除权重矩阵整行（神经元）或整列（输入通道）以缩减维度、真实加速推理的压缩方法。 | [P40][p40], [P44][p44] |
-| 权重合并 / 结构重参数化 (Weight Merging / Reparameterization) | 推理部署前利用结合律把相邻无非线性阻隔的矩阵运算（如 LoRA 的 $\mathbf{W}_0 + \mathbf{B}\mathbf{A}$ 或 $\mathbf{W}_2\mathbf{W}_1$）离线合成为单矩阵以消去额外延迟。 | [P42][p42] |
+| 张量并行 (Tensor Parallelism) | 把一层权重按列或按行切到多张 GPU 上分别相乘；按行切时各卡的部分积须再用 all-reduce 求和。 | [P43][p43] |
+| 权重合并 / 结构重参数化 (Weight Merging / Reparameterization) | 部署前把相邻、中间没有非线性的矩阵运算（如 LoRA 的 $\mathbf{W}_0 + \mathbf{B}\mathbf{A}$）离线合成一个矩阵；两层 $\mathbf{W}_2\mathbf{W}_1$ 只在 $mn < k(n+m)$ 时更省。 | [P42][p42] |
 | CSR 格式 (Compressed Sparse Row) | 用 `values`、`col_indices` 与 `row_ptr` 仅存非零元素的稀疏格式，稀疏度不够高时反而比稠密更占空间。 | [P44][p44] |
-| 2:4 半结构化稀疏 (2:4 Semi-Structured Sparsity) | 每连续 $4$ 个权重至多保留 $2$ 个非零值（固定 $50\%$ 稀疏度）的硬件友好稀疏约束，可被 Tensor Core 原生加速。 | [P44][p44] |
+| 2:4 半结构化稀疏 (2:4 Semi-Structured Sparsity) | 每连续 $4$ 个权重恰好保留 $2$ 个（固定 $50\%$ 稀疏），每个保留值配 $2$ bit 位置索引，可被稀疏 Tensor Core 加速。 | [P44][p44] |
 
 ## 易混淆概念对照 (Commonly Confused Pairs)
 
@@ -100,7 +109,7 @@
 | 单位矩阵 $\mathbf{I}_n$ vs. 置换矩阵 $\mathbf{P}$ | 两者每行每列都只有一个 $1$；但 $\mathbf{I}_n$ 的 $1$ 严格在主对角线上，$\mathbf{P}$ 会打乱分量位置。 | [P36][p36] |
 | `np.eye(n)` vs. `np.ones((n, n))` vs. `np.eye(m, n)` | `eye(n)` 是单位矩阵；`ones` 全为 $1$（算总和）；非方阵 `eye(m, n)` 会截断或补零，不是恒等变换。 | [P36][p36] |
 | 概念上的 $\mathbf{I}\mathbf{x}$ vs. 残差实现 `+ x` | 数学把跳连写成 $\mathbf{I}\mathbf{x}$ 以得到雅可比 $\mathbf{I} + \mathbf{J}_F$；代码只做 $O(d)$ 加法，不存也不乘 $\mathbf{I}$。 | [P36][p36] |
-| 隐藏层权重 $\mathbf{W}=0$ vs. 偏置 $\mathbf{b}=0$ / LoRA $\mathbf{B}=0$ | 隐藏层 $\mathbf{W}=0$ 破坏对称性破缺并截断上游梯度；$\mathbf{b}=0$ 与 LoRA $\mathbf{B}=0$（上游非零）可正常学习。 | [P37][p37] |
+| 隐藏层权重 $\mathbf{W}=0$ vs. 偏置 $\mathbf{b}=0$ / LoRA $\mathbf{B}=0$ | 全网用同一常数（含 $0$）初始化时无法打破对称性，$\mathbf{W}=0$ 还会截断上游梯度；只把 $\mathbf{b}$ 或 LoRA 的 $\mathbf{B}$ 置零可正常学习。 | [P37][p37] |
 | 零输入卡住权重梯度 vs. 穿透梯度 | $\mathbf{x}=\mathbf{0}$ 使本层权重梯度 $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T=\mathbf{0}$；但若 $\mathbf{W}\ne\mathbf{0}$ 且 $\sigma'(0)\ne 0$，梯度仍可穿回 $\mathbf{x}$。 | [P37][p37] |
 | Prefill vs. Decode | Prefill 一次处理整段提示词形成长矩阵 GEMM（计算受限）；Decode 逐词生成每次每请求只算 1 个 token，需凑批提速。 | [P38][p38] |
 
@@ -111,9 +120,9 @@
 | `@` / matmul | Python 的矩阵乘法运算符；`1D @ 1D` 为点积，`2D` 为矩阵乘法，`3D+` 为批量矩阵乘法，勿与逐元素 `*` 混淆。 | [P31][p31], [P33][p33] |
 | einops / jaxtyping | 显式声明和变换具名张量维度（如 `rearrange`、`Float[Tensor, "B T D"]`）的工程工具，帮助尽早捕获轴错位。 | [P33][p33] |
 | Tensor Core | GPU 上专为小矩阵块乘加设计的硬件单元，需足够大的批维度与矩阵尺寸才能发挥峰值算力。 | [P38][p38] |
-| Continuous Batching | 在大模型 Decode 阶段将多个并发请求的新 token 动态拼成同一步矩阵乘法以恢复算术强度的调度技术。 | [P38][p38] |
+| Continuous Batching | 按生成步调度请求：完成的请求随时退出、新请求随时加入，让 Decode 阶段的批次保持满载。 | [P38][p38] |
 | Online Softmax | 沿 Key 分块逐块维护局部最大值与指数和缩放因子，一次遍历即可精确算出 Softmax 的分块归约算法。 | [P43][p43] |
-| FlashAttention | 将分块矩阵乘法与 Online Softmax 融合在 GPU SRAM 中的注意力算法，避免在显存中物化 $O(T^2)$ 注意力矩阵。 | [P43][p43] |
+| FlashAttention | 将分块矩阵乘法与 Online Softmax 融合在 GPU SRAM 中的注意力算法，避免在显存中物化 $O(T^2)$ 注意力矩阵；省的是 HBM 读写而非 FLOPs。 | [P43][p43] |
 
 [p31]: ./31-multiply-2x2-matrices.md
 [p32]: ./32-multiply-3x2-by-2x4-weight-matrix.md

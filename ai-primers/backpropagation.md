@@ -16,9 +16,9 @@
 1. 保持其他不动，把 $w_1$ 加 $0.001$，重跑一遍整个网络，看误差变大了还是变小了；
 2. 复原 $w_1$，再把 $w_2$ 加 $0.001$，再重跑一遍……
 
-如果模型有 $10$ 亿个参数（如常见大模型），每走一步就要重跑 $10$ 亿零 $1$ 遍网络，地球毁灭也训不完。
+如果模型有 $10$ 亿个参数（如常见大模型），每走一步就要重跑 $10$ 亿零 $1$ 遍网络，根本训不完。
 
-**反向传播的妙处在于**：它按**从后往前**的顺序，利用微积分里的**链式法则 (Chain Rule)** 把中间算好的下游误差缓存并逐层复用，**只需从输出倒推走 $1$ 遍，就能一次性算出所有 $10$ 亿个参数的梯度**！
+**反向传播的妙处在于**：它按**从后往前**的顺序，利用微积分里的**链式法则 (Chain Rule)** 把中间算好的下游误差缓存并逐层复用，**只需从输出倒推走 $1$ 遍，就能一次性算出所有 $10$ 亿个参数的梯度**，代价与一次前向传播同一量级。
 
 ---
 
@@ -39,15 +39,15 @@
 
 把微积分里的链式法则翻译成大白话，只有一句话：**“接力传话的放大倍数相乘”**。
 
-假设一条三步流水线：
-* 你把 $w_1$ 调大一点，中间结果 $h$ 会跟着变成 $2$ 倍（$\frac{\partial h}{\partial w_1} = 2$）；
-* 中间结果 $h$ 每变大 $1$ 份，最终损失 $L$ 会减少 $1$ 份（$\frac{\partial L}{\partial h} = -1$）。
+假设一个两步的接力：
+* 把 $w_1$ 调大一点，中间结果 $h$ 的增加量是 $w_1$ 增加量的 $2$ 倍（$\frac{\partial h}{\partial w_1} = 2$）；
+* 中间结果 $h$ 每增加一点，最终损失 $L$ 就减少同样多（$\frac{\partial L}{\partial h} = -1$）。
 
 那么把 $w_1$ 调大一点，最终损失 $L$ 会变多少？直接把两步的倍数乘起来：
 
 $$\frac{\partial L}{\partial w_1} = \underbrace{\frac{\partial L}{\partial h}}_{\text{下游传回的误差}} \times \underbrace{\frac{\partial h}{\partial w_1}}_{\text{本层局部变化率}} = (-1) \times 2 = -2$$
 
-这里最关键的设计是：**$\frac{\partial L}{\partial h}$ 在算后面那一层时就已经算好了，往前一层传时直接拿来乘，不需要从头再算一遍**。这就是“反向传播”省掉亿万次重复计算的秘密。
+关键在于：**$\frac{\partial L}{\partial h}$ 在算后面那一层时就已经算好了，往前一层传时直接拿来乘，不需要从头再算**。§0 说的“只倒推 $1$ 遍”就靠这种复用。
 
 ---
 
@@ -57,8 +57,8 @@ $$\frac{\partial L}{\partial w_1} = \underbrace{\frac{\partial L}{\partial h}}_{
 
 ```text
 Forward :  x = 2  --(* w1=3)-->  h = 6  --(* w2=0.5)-->  y_hat = 3  -->  L = 2
-Backward:         dL/dw1 = -2 <-- dL/dh = -1         <-- dL/dy_hat = -2
-                                          dL/dw2 = -12
+Backward:        dL/dw1 = -2 <-- dL/dh = -1          <-- dL/dy_hat = -2
+                                             dL/dw2 = -12
 ```
 
 ### 第 1 步：前向传播——算出预测值与损失
@@ -87,7 +87,7 @@ Backward:         dL/dw1 = -2 <-- dL/dh = -1         <-- dL/dy_hat = -2
    * **$w_1$ 该负的责任（用来改 $w_1$）**：
      $$\frac{\partial L}{\partial w_1} = \frac{\partial L}{\partial h} \cdot \frac{\partial h}{\partial w_1} = (-1) \times x = (-1) \times 2 = -2$$
 
-注意：**到这一步为止，$w_1$ 和 $w_2$ 的值都还没有变！** 反向传播的唯一任务就是把梯度算出来。
+注意：**到这一步为止，$w_1$ 和 $w_2$ 的值都还没有变。** 反向传播的唯一任务就是把梯度算出来。
 
 ### 第 3 步：参数更新（梯度下降）——验证损失真的变小了
 
@@ -106,13 +106,13 @@ $$h^{\text{new}} = 3.04 \times 2 = 6.08, \qquad \hat{y}^{\text{new}} = 0.74 \tim
 
 $$L^{\text{new}} = \frac{1}{2}(4.4992 - 5)^2 \approx 0.1254 \ll 2$$
 
-仅仅更新 $1$ 步，损失就从 $2$ 暴跌到 $0.1254$！
+仅仅更新 $1$ 步，损失就从 $2$ 降到了 $0.1254$。
 
 ---
 
 ## 3. 升级到真实神经网络：ReLU 阀门与矩阵转置 $\mathbf{W}^T$
 
-真实神经网络不是一个接一个的标量乘法，而是**线性矩阵乘法 + 非线性激活函数**交替堆叠。下面用 [Problem 35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md) 的权重矩阵 $\mathbf{W} = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix}$ 走一遍，立刻看清激活函数和矩阵转置在反向传播中分别扮演什么角色。
+真实神经网络不是一个接一个的标量乘法，而是**线性矩阵乘法 + 非线性激活函数**交替堆叠。下面用 [Problem 35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md) 的权重矩阵 $\mathbf{W} = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix}$ 走一遍，看激活函数和矩阵转置在反向传播中各起什么作用。
 
 设输入 $\mathbf{x} = [1, 0, -0.5]^T$，隐藏层先做 $\mathbf{z} = \mathbf{W}\mathbf{x}$ 再过 $\operatorname{ReLU}(u) = \max(0, u)$ 得到 $\mathbf{a}$，最后用输出权重 $\mathbf{v} = [2, -1]$ 算出 $\hat{y} = \mathbf{v}\cdot\mathbf{a}$，目标 $y = 1$：
 
@@ -121,10 +121,11 @@ $$L^{\text{new}} = \frac{1}{2}(4.4992 - 5)^2 \approx 0.1254 \ll 2$$
 
 2. **穿过输出层与 ReLU（“开关阀门”）**：
    * $\dfrac{\partial L}{\partial \hat{y}} = -1 - 1 = -2$，传回给 $\mathbf{a}$ 的梯度是 $\dfrac{\partial L}{\partial \mathbf{a}} = (-2)\mathbf{v} = [-4,\ 2]^T$。
-   * **经过 ReLU**：$\operatorname{ReLU}(z)$ 在 $z > 0$ 时斜率为 $1$，在 $z < 0$ 时斜率为 $0$。前向时 $z_1 = -0.5 < 0$ 被关掉了，所以反向经过这一步，第 $1$ 路梯度直接乘 $0$ 截断（这正是 [Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md) 中的“死亡 ReLU”成因）：
-     $$\boldsymbol{\delta}_{\mathbf{z}} = \frac{\partial L}{\partial \mathbf{a}} \odot \begin{bmatrix} 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}$$
+   * **经过 ReLU**：$\operatorname{ReLU}(z)$ 在 $z > 0$ 时斜率为 $1$，在 $z < 0$ 时斜率为 $0$。前向时 $z_1 = -0.5 < 0$ 被关掉了，所以反向经过这一步，第 $1$ 路梯度直接乘 $0$ 截断。把每一路的斜率排成向量 $[0, 1]^T$，与传回的梯度逐个位置相乘：
+     $$\boldsymbol{\delta}_{\mathbf{z}} = \frac{\partial L}{\partial \mathbf{a}} \odot \begin{bmatrix} 0 \\ 1 \end{bmatrix} = \begin{bmatrix} -4 \times 0 \\ 2 \times 1 \end{bmatrix} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}$$
+     符号 $\odot$ 表示**逐元素乘法 (Element-wise Multiplication)**：两个同样长的向量对应位置相乘，结果仍是同样长的向量（[Problem 28](../chapter-02-dot-product/28-dot-product-vs-element-wise-multiplication.md)）。注意这只说明**这个样本**不会更新第 $1$ 个神经元；只有当某个 ReLU 神经元对**所有**样本都有 $z < 0$ 时，它才永远收不到梯度，这叫“死亡 ReLU”（[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md) AI 拓展 §2）。
 
-3. **穿过线性层 $\mathbf{z} = \mathbf{W}\mathbf{x}$（矩阵转置 $\mathbf{W}^T$ 登场！）**：
+3. **穿过线性层 $\mathbf{z} = \mathbf{W}\mathbf{x}$（这里要用到矩阵转置 $\mathbf{W}^T$）**：
    * **算本层权重 $\mathbf{W}$ 的梯度**（用外积 $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T$）：
      $$\frac{\partial L}{\partial \mathbf{W}} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}\begin{bmatrix} 1 & 0 & -0.5 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 0 \\ 2 & 0 & -1 \end{bmatrix}$$
      被 ReLU 关掉的第 $1$ 个神经元梯度全为 $0$，不更新；只有激活的第 $2$ 个神经元按输入 $\mathbf{x}$ 的比例更新。
@@ -139,10 +140,11 @@ $$L^{\text{new}} = \frac{1}{2}(4.4992 - 5)^2 \approx 0.1254 \ll 2$$
 
 在 PyTorch 里，代码几乎永远长这样：
 
+<!-- verify: skip -->
 ```python
 optimizer.zero_grad()   # 4. 清空上一轮残余的梯度（PyTorch 默认累加梯度）
 loss = criterion(model(x), y)  # 1. 前向传播：构建计算图并缓存中间激活
-loss.backward()         # 2. 反向传播：只计算梯度，不修改权重！
+loss.backward()         # 2. 反向传播：只计算梯度，不修改权重
 optimizer.step()        # 3. 优化器（SGD / AdamW）根据梯度真正更新权重
 ```
 
@@ -160,18 +162,17 @@ optimizer.step()        # 3. 优化器（SGD / AdamW）根据梯度真正更新�
 
 反向传播是一路把各层的局部导数连乘回去：
 * 如果每层都把信号缩小成 $0.5$ 倍，乘过 $20$ 层就变成 $0.5^{20} \approx 10^{-6}$——浅层几乎收不到任何更新信号，称为**梯度消失 (Vanishing Gradients)**；
-* 如果每层放大 $2$ 倍，乘过 $20$ 层就变成 $2^{20} \approx 10^6$——权重瞬间炸成 `NaN`，称为**梯度爆炸 (Exploding Gradients)**（[Problem 5](../chapter-01-vector-foundations/05-vector-magnitude-l2-norm-weight-decay.md) 用梯度裁剪限制步幅）。
-* **ResNet 和 Transformer 的解决办法**：引入残差连接 $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$。反向求导时多了一个恒等项 $\mathbf{I} + \mathbf{J}_F$，就像在层层关卡旁边修了一条直通高速路，让深层误差可以直接传回浅层（[Problem 14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md)）。
+* 如果每层放大 $2$ 倍，乘过 $20$ 层就变成 $2^{20} \approx 10^6$，称为**梯度爆炸 (Exploding Gradients)**。用这样的梯度更新，一步就可能把权重推得很远、让损失骤增；如此反复，数值会超出浮点数的范围（fp16 最大约为 $6.5 \times 10^4$）变成 `inf`，再参与运算（如 $\infty - \infty$）就得到 `NaN`。常用的对策之一是梯度裁剪（[Problem 5](../chapter-01-vector-foundations/05-vector-magnitude-l2-norm-weight-decay.md)）。
+* **残差连接 (Residual Connection)**：ResNet 和 Transformer 让每一块的输出等于输入加上这一块的计算结果，$\mathbf{y} = \mathbf{x} + F(\mathbf{x})$。反向传播时，误差可以沿着“$+\,\mathbf{x}$”这条支路原样传回，不必穿过 $F$ 的连乘，深层的误差因此能直接到达浅层。推导与数值例子见 [Problem 14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md) AI 拓展 §1。
 
 ### 4.4 常见误区
 
-* **把反向传播等同于梯度下降**：反向传播是“高效算梯度的算法”，梯度下降 / AdamW 才是“拿梯度去改参数的优化规则”。
-* **忘记 `zero_grad()`**：PyTorch 的 `.backward()` 会把新梯度**加到**原有 `.grad` 上（方便做梯度累加模拟大批量），常规每步更新前忘了清零会导致梯度越滚越大。
-* **在 `ReLU` 死区或 Sigmoid 饱和区指望学习**：Sigmoid 两端导数趋近 $0$、ReLU 负半轴导数为 $0$，误差传到这里就会熄火（[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md)）。
+* **忘记 `zero_grad()`**：PyTorch 的 `.backward()` 会把新梯度**加到**原有 `.grad` 上（方便做梯度累加模拟大批量），每步更新前忘了清零，梯度就会越积越大。
+* **忽略激活函数的平坦区**：Sigmoid 两端导数趋近 $0$、ReLU 负半轴导数为 $0$，落在这些区域的样本几乎传不回梯度（§3 的 ReLU 阀门）。
 
 ---
 
-> **核心要点 (Key Takeaway)**:
+> **核心要点 (Key Takeaway)**:  
 > **反向传播是用链式法则沿计算图从后往前复用中间梯度、只需一遍倒推就同时算出全部参数梯度的算法。**
 >
-> 在神经网络训练中，前向传播把输入层层算成损失 $L$ 并暂存中间激活；反向传播沿着原路把误差传回每一层（在线性层中用 $\mathbf{W}^T$ 将误差送回输入、用 $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T$ 计算本层权重梯度，经过激活函数则乘上局部斜率），最后才由优化器根据梯度更新参数。
+> 训练时，前向传播把输入层层算成损失 $L$ 并暂存中间激活；反向传播沿原路把误差传回每一层（线性层用 $\mathbf{W}^T$ 送回误差、用 $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T$ 算权重梯度，激活函数处乘上局部斜率）；最后由优化器根据梯度更新参数。

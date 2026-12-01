@@ -50,12 +50,12 @@
 | 指数函数 (Exponential Function) | $e^t$（$e \approx 2.71828$）恒为正、单调递增，$e^0 = 1$，$e^{-t} = 1/e^t$。Sigmoid 与 Softmax 都建立在它之上。 | [P18][p18] |
 | 自然对数 (Natural Logarithm) | 指数函数的反函数 $\ln$，满足 $\ln(e^t) = t$。 | [P18][p18] |
 | 正部与负部 (Positive & Negative Part) | $\mathbf{w}^{+} = \max(\mathbf{w}, 0)$、$\mathbf{w}^{-} = \max(-\mathbf{w}, 0)$，两者都非负且 $\mathbf{w} = \mathbf{w}^{+} - \mathbf{w}^{-}$。输入非负时，点积等于推高的总量减去拉低的总量。 | [P21][p21] |
-| 外积 (Outer Product) | 列向量乘行向量 $\mathbf{a}\mathbf{b}^T$，得到第 $(i,j)$ 个元素为 $a_ib_j$ 的矩阵；非零向量的外积秩恒为 $1$。 | [P23][p23], [P31][p31], [P32][p32], [P45][p45] |
+| 外积 (Outer Product) | 列向量乘行向量 $\mathbf{a}\mathbf{b}^T$，得到第 $(i,j)$ 个元素为 $a_ib_j$ 的矩阵；非零向量的外积秩恒为 $1$。 | [P23][p23], [P31][p31], [P32][p32], [P33][p33], [P45][p45] |
 | Frobenius 范数 (Frobenius Norm) | $\lVert\mathbf{A}\rVert_F = \sqrt{\sum_{i,j} A_{ij}^2}$，把矩阵所有元素拉平计算的 L2 范数，其平方等于各行平方模长之和。 | [P23][p23] |
 | 凸组合 (Convex Combination) | 权重非负且之和为 $1$ 的线性组合 $\sum w_i x_i$，即加权平均；结果必落在输入最小与最大值之间。 | [P27][p27] |
 | 概率单纯形 (Probability Simplex) | 所有分量非负且之和等于 $1$ 的向量集合 $\Delta^{n-1}$，是合法权重分布或概率分布的空间。 | [P27][p27] |
 | 对角矩阵表示 (Diagonal Matrix Representation) | 把向量 $\mathbf{a}$ 排成对角阵 $\operatorname{diag}(\mathbf{a})$ 后，$\mathbf{a}\odot\mathbf{b} = \operatorname{diag}(\mathbf{a})\mathbf{b}$，从而用矩阵乘法统一表达逐元素乘法。 | [P28][p28] |
-| 坐标系不变性 (Basis Invariance) | 正交变换不改变点积 $\mathbf{a}\cdot\mathbf{b}$ 的值，但会彻底改变 Hadamard 积 $\mathbf{a}\odot\mathbf{b}$ 的分量与模长。 | [P28][p28] |
+| 坐标系不变性 (Basis Invariance) | 正交变换不改变点积 $\mathbf{a}\cdot\mathbf{b}$；Hadamard 积只在坐标轴置换时随之置换，一般的旋转会改变它。 | [P28][p28] |
 
 ## 点积、夹角与长度 (Dot Product, Angles & Lengths)
 
@@ -69,11 +69,11 @@
 | 补角 (Supplementary Angle) | 相加等于 $180^\circ$ 的两个角，$\cos(180^\circ - \theta) = -\cos\theta$。所以 $\mathbf{w}$ 整体取反后，点积变号，夹角变为补角。 | [P21][p21] |
 | 旋转 $90^\circ$ 必正交 (Rotation by $90^\circ$) | $(a, b)$ 逆时针旋转 $90^\circ$ 为 $(-b, a)$，两者点积恒为 $0$，如 $(1, 3) \perp (-3, 1)$。 | [P17][p17] |
 | 有符号夹角 (Signed Angle) | 从 $\mathbf{a}$ 转到 $\mathbf{b}$ 的角度，逆时针为正：$\theta = \operatorname{atan2}(\det(\mathbf{a}, \mathbf{b}),\ \mathbf{a}\cdot\mathbf{b})$。小夹角时它比 $\arccos$ 数值上更可靠。 | [P17][p17] |
-| 叉积 (Cross Product) | 三维中 $\mathbf{a}\times\mathbf{b}$ 是同时垂直于两者的向量，长度为 $\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\sin\theta$，即两者张成的平行四边形面积。 | [P17][p17] |
-| 两两余弦的下限 (Lower Bound on Pairwise Cosine) | $k$ 个单位向量两两余弦都等于 $c$ 时，$c \ge -1/(k-1)$。所以很多向量无法两两“对立”，最多接近两两正交。 | [P17][p17] |
+| 叉积 (Cross Product) | 三维中 $\mathbf{a}\times\mathbf{b}$ 是同时垂直于两者的向量，长度为 $\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\sin\theta$，即两者张成的平行四边形面积。 | [P17][p17], [P34][p34] |
+| 两两余弦的下限 (Lower Bound on Pairwise Cosine) | $k$ 个单位向量两两余弦的平均值至少是 $-1/(k-1)$（各对相等时每对都满足）。所以很多向量无法两两“对立”。 | [P17][p17], [P20][p20] |
 | 勾股定理 (Pythagorean Theorem) | $\mathbf{a}\perp\mathbf{b}$ 时 $\lVert\mathbf{a}+\mathbf{b}\rVert^2 = \lVert\mathbf{a}\rVert^2 + \lVert\mathbf{b}\rVert^2$，对两个向量这是充要条件。相加的是平方长度，长度本身不相加（$5$ 而不是 $7$）。 | [P19][p19] |
 | 极化恒等式 (Polarization Identity) | $\mathbf{a}\cdot\mathbf{b} = \tfrac{1}{4}(\lVert\mathbf{a}+\mathbf{b}\rVert^2 - \lVert\mathbf{a}-\mathbf{b}\rVert^2)$：只用长度就能算出点积。点积为 $0$ 当且仅当平行四边形的两条对角线等长。 | [P19][p19] |
-| 共线 / 同向 / 反向 (Collinear / Same / Opposite Direction) | $\mathbf{b} = c\,\mathbf{a}$（$c \ne 0$）；$c > 0$ 为同向（$\theta = 0^\circ$），$c < 0$ 为反向（$\theta = 180^\circ$）。“平行”可能只指同向，也可能两者都算。 | [P20][p20] |
+| 共线 / 同向 / 反向 (Collinear / Same / Opposite Direction) | 其中一个是另一个的数乘；非零时 $\mathbf{b} = c\,\mathbf{a}$，$c > 0$ 为同向（$\theta = 0^\circ$），$c < 0$ 为反向（$\theta = 180^\circ$）。“平行”可能只指同向，也可能两者都算。 | [P20][p20] |
 | 稳健夹角公式 (Robust Angle Formula) | $\theta = 2\operatorname{atan2}(\lVert\hat{\mathbf{u}} - \hat{\mathbf{v}}\rVert,\ \lVert\hat{\mathbf{u}} + \hat{\mathbf{v}}\rVert)$，适用于任意维度；小夹角时比 $\arccos$ 精确得多。 | [P20][p20] |
 | 弦长与半角公式 (Chord Length & Half-Angle Formula) | 夹角为 $\theta$ 的单位向量满足 $\lVert\hat{\mathbf{u}} - \hat{\mathbf{v}}\rVert = 2\sin(\theta/2)$，由此 $1 - \cos\theta = 2\sin^2(\theta/2)$。 | [P20][p20] |
 | 小角度近似 (Small-Angle Approximation) | $\theta$（弧度）很小时 $1 - \cos\theta \approx \theta^2/2$，所以余弦分辨不出很小的夹角。 | [P20][p20] |
@@ -116,18 +116,20 @@
 | 等值线 (Level Set) | 使 $\mathbf{w}\cdot\mathbf{x}$ 取同一个值的所有输入，是一个与 $\mathbf{w}$ 垂直的超平面；同一条等值线上的输入对神经元来说无法区分。 | [P16][p16], [神经元][neuron] |
 | 模板匹配 (Template Matching) | 把权重向量看作神经元要寻找的模式：输入长度固定时，与 $\mathbf{w}$ 越同向，点积越大。 | [P18][p18], [P20][p20] |
 | 归一化互相关 (Normalized Cross-Correlation, NCC) | 模板匹配时把图像块与模板都除以各自的长度再做点积，即改用余弦，消除对比度的影响。 | [P20][p20], [P26][p26] |
+| 零均值归一化互相关 (Zero-mean NCC, ZNCC) | 先减去各自的均值再算余弦，等于皮尔逊相关系数；对亮度偏移与对比度缩放都不变。 | [P26][p26] |
 | 激活最大化 (Activation Maximization) | 在限定输入长度等条件下寻找使某个单元输出最大的输入；对第一层单元，答案与权重向量同向。 | [P20][p20] |
 | 多义神经元 (Polysemantic Neuron) | 对多种互不相关的输入都有强响应的神经元，所以“一个神经元检测一种特征”只是理想化。 | [P20][p20] |
 | 兴奋性 / 抑制性连接 (Excitatory / Inhibitory Connection) | 使下游神经元更容易 / 更难被激活的连接。在人工网络中，正 / 负权重只在输入非负时才总是起这种作用。 | [P21][p21] |
 | 戴尔原则 (Dale's Principle) | 生物神经元在所有突触上释放相同的递质，对下游的作用大体全是兴奋性或全是抑制性；人工神经元不受此限。 | [P21][p21] |
 | 零和卷积核 (Zero-Sum Kernel) | 权重之和为 $0$，即 $\mathbf{w}\perp\mathbf{1}$：对整体亮度不敏感、只对变化敏感，如 $[-1, 0, 1]$ 与 Sobel 算子。 | [P21][p21], [P26][p26] |
+| 特征图 (Feature Map) | 一个卷积核在所有位置的输出排成的二维图，标出“这种图案在哪里”。 | [P26][p26], [CNN][cnn] |
 | 中心-周边感受野 (Center-Surround Receptive Field) | 中心兴奋、周边抑制的感受野，对均匀的光照几乎没有反应，与零和卷积核思路相同。 | [P21][p21] |
 | 激活门槛 (Activation Threshold) | 输入在 $\mathbf{w}$ 方向上的投影越过 $-b/\lVert\mathbf{w}\rVert$ 时，Sigmoid 输出才大于 $0.5$。 | [P18][p18] |
 | 逻辑回归 (Logistic Regression) | 单个 Sigmoid 神经元构成的二分类模型，$a = \sigma(\mathbf{w}\cdot\mathbf{x} + b)$ 被解释为属于正类的概率。 | [P18][p18] |
 | 几率 / 对数几率 (Odds / Log-odds) | 几率 $a/(1 - a)$ 是正负两类的可能性之比，对 Sigmoid 输出恒等于 $e^{z}$；所以对数几率恰好等于 $z$。 | [P18][p18] |
 | 批 / 小批量 (Batch / Mini-batch) | 一次前向计算中一起处理的一组样本；训练时每一步只取数据集中的一小批来计算梯度。 | [P18][p18], [P22][p22], [P38][p38] |
-| 行视角 / 列视角 (Row View / Column View) | 矩阵乘向量的两种读法：$z_i$ 是第 $i$ 行与 $\mathbf{w}$ 的点积；$\mathbf{X}\mathbf{w}$ 是以 $w_j$ 为系数、对各列的线性组合。 | [P22][p22], [P31][p31] |
-| 置换等变 (Permutation Equivariance) | 输入的行重新排列，输出按同样方式重新排列。线性层、逐元素激活和 LayerNorm 沿批维度都满足它。 | [P22][p22] |
+| 行视角 / 列视角 (Row View / Column View) | 矩阵乘向量的两种读法：$z_i$ 是第 $i$ 行与 $\mathbf{w}$ 的点积；$\mathbf{X}\mathbf{w}$ 是以 $w_j$ 为系数、对各列的线性组合。 | [P22][p22], [P31][p31], [P34][p34] |
+| 置换等变 (Permutation Equivariance) | 输入的行重新排列，输出按同样方式重新排列。线性层、逐元素激活和 LayerNorm 沿批维度都满足它。 | [P22][p22], [P38][p38] |
 | 差向量 (Difference Vector) | 两神经元权重之差 $\mathbf{d} = \mathbf{w}_B - \mathbf{w}_A$；输入与 $\mathbf{d}$ 的点积符号直接决定哪方响应更强。 | [P24][p24] |
 | 赢者通吃 (Winner-Take-All) | 只保留响应最大（点积最大）的单元、其余置零或抑制的机制，如 MoE 的路由。 | [P24][p24] |
 
@@ -141,7 +143,6 @@
 | 最速下降 (Steepest Descent) | 长度相同的小步中，沿 $-\nabla L$ 走损失下降最快（柯西-施瓦茨的等号情形），这是梯度下降的依据。 | [P20][p20] |
 | 对抗样本 (Adversarial Example) | 对输入施加难以察觉、但与权重或梯度方向对齐的扰动，使模型输出出错。 | [P20][p20] |
 | 利普希茨常数 (Lipschitz Constant) | 输出变化与输入变化之比的上限；对 $\mathbf{w}\cdot\mathbf{x}$ 而言就是 $\lVert\mathbf{w}\rVert$。 | [P20][p20] |
-| 谱归一化 (Spectral Normalization) | 把权重矩阵除以它对向量长度的最大放大倍数（谱范数），以限制网络对输入扰动的敏感度。 | [P20][p20] |
 | 交叉熵损失 (Cross-Entropy Loss) | 分类训练常用的损失，对一个样本等于 $-\ln p$（$p$ 为正确类的概率）；$p$ 越接近 $1$，损失越接近 $0$。 | [P20][p20] |
 | 多任务学习 (Multi-Task Learning) | 用同一组共享参数同时优化多个任务的损失。 | [P21][p21] |
 | 梯度冲突 (Gradient Conflict) | 两个任务的梯度点积为负：沿一个任务的负梯度走一小步，另一个任务的损失就会上升。 | [P21][p21] |
@@ -154,12 +155,12 @@
 | 术语 | 定义 | 出处 |
 | --- | --- | --- |
 | 最大内积搜索 (Maximum Inner Product Search, MIPS) | 不归一化，按原始内积检索；模型用内积训练、长度本身带有信息时使用。 | [P17][p17], [P25][p25] |
-| 各向异性 (Anisotropy) | 嵌入集中在较窄的锥形区域内，使无关样本的余弦相似度也明显大于 $0$。所以相似度阈值不能跨模型照搬。 | [P17][p17] |
+| 各向异性 (Anisotropy) | 嵌入集中在较窄的锥形区域内，使无关样本的余弦相似度也明显大于 $0$。所以相似度阈值不能跨模型照搬。 | [P17][p17], [P25][p25] |
 | 分布假说 (Distributional Hypothesis) | 出现在相似上下文中的词含义相近；所以反义词的嵌入余弦往往较高，而不是负数。 | [P17][p17] |
 | 对比学习 (Contrastive Learning) | 把匹配的样本对拉近、把不匹配的样本对推远的训练方法。 | [P17][p17] |
 | 温度 (Temperature) | Softmax 之前把 logit 除以 $\tau$。余弦 logit 只在 $[-1, 1]$ 中，需除以较小的 $\tau$ 才能给出有把握的概率。 | [P20][p20] |
-| 乘加 (Multiply-Accumulate, MAC) | $s \leftarrow s + a_ib_i$，点积与矩阵乘法在硬件中的基本操作；一次 $n$ 维点积需要 $n$ 次乘加。 | [P16][p16], [P31][p31], [P32][p32] |
-| 广播 (Broadcasting) | 把标量或较小的数组自动扩展成与较大数组同形状再逐元素运算，如 `X @ w + b`。 | [P18][p18], [P22][p22], [P32][p32], [P33][p33] |
+| 乘加 (Multiply-Accumulate, MAC) | $s \leftarrow s + a_ib_i$，点积与矩阵乘法在硬件中的基本操作；一次 $n$ 维点积需要 $n$ 次乘加。 | [P16][p16], [P31][p31], [P32][p32], [P38][p38] |
+| 广播 (Broadcasting) | 把标量或较小的数组自动扩展成与较大数组同形状再逐元素运算，如 `X @ w + b`。 | [P18][p18], [P22][p22], [P28][p28], [P32][p32], [P33][p33] |
 | 算术强度 (Arithmetic Intensity) | 每从内存读取 $1$ 字节所做的浮点运算次数。共享权重的批量计算让它随批大小增长。 | [P22][p22], [P32][p32], [P38][p38] |
 | 内存受限 / 计算受限 (Memory-Bound / Compute-Bound) | 耗时主要由读写数据决定 / 由计算量决定。屋顶线模型 (Roofline Model) 用算术强度区分两者。 | [P22][p22], [P38][p38] |
 | 批量不变性 (Batch Invariance) | 同一样本的结果不随批大小与同批样本改变。数学上的线性层满足它，浮点实现因求和顺序不同而不一定满足。 | [P22][p22], [P38][p38] |
@@ -167,7 +168,7 @@
 | 余弦分类器 (Cosine Classifier) | 把特征和各类别权重都归一化后再计算点积作 logit，消除权重长度对分类决策的干扰。 | [P24][p24] |
 | 线性自编码器 (Linear Autoencoder) | 不加非线性激活的编码器–解码器 $\hat{\mathbf{x}} = \mathbf{W}_{\text{dec}}\mathbf{W}_{\text{enc}}\mathbf{x}$；最小化均方误差时学到与前 $k$ 个主成分相同的子空间。 | [P23][p23] |
 | 低秩近似 (Low-Rank Approximation) | 用秩不超过 $k$ 的矩阵（如截断 SVD $\mathbf{W}_k$）逼近原矩阵，以更少参数或存储保留主要结构。 | [P23][p23], [P45][p45] |
-| 语义特异性 (Semantic Specificity) | 概念在语义空间中的精确度与信息密度；在很多嵌入中往往与向量范数正相关。 | [P25][p25] |
+| 语义特异性 (Semantic Specificity) | 概念的含义有多具体、使用的上下文有多固定；在 word2vec 类词向量中，出现次数相近的词里它往往与模长正相关。 | [P25][p25] |
 | 直流分量 (DC Component) | 局部图像块的平均亮度 $\bar{x}\mathbf{1}$；当滤波器权重和不为 $0$ 时，它直接贡献 $\bar{x}\sum w_i$ 的偏置响应。 | [P26][p26] |
 | 软投票 (Soft Voting) | 模型集成中按权重加权平均各模型输出的连续概率或置信度，再做最终决策。 | [P27][p27] |
 | 置信度校准 (Confidence Calibration) | 调整模型输出分数或概率使其真实反映准确可能性并统一刻度，防止集成投票被过度自信模型劫持。 | [P27][p27] |
@@ -177,6 +178,8 @@
 | 多头注意力 (Multi-Head Attention, MHA) | 把 Q、K、V 拆成多个低维子空间并行做缩放点积与 Softmax，再把各头 Value 输出拼接并经 $\mathbf{W}_O$ 投影融合。 | [P29][p29], [P30][p30] |
 | 输出投影矩阵 ($\mathbf{W}_O$) | 多头注意力末尾的线性矩阵，把各头拼接后的 Value 输出混合回统一的隐藏维度，而非投影原始分数。 | [P30][p30] |
 | 分组查询注意力 (Grouped-Query Attention, GQA) | 让多个 Query 头共享同一组 Key 和 Value 头，以在不显著降质的前提下大幅压缩推理时的 KV Cache 显存。 | [P30][p30] |
+| 多查询注意力 (Multi-Query Attention, MQA) | 所有 Query 头共享同一组 Key 和 Value 头，`KV Cache` 缩为 MHA 的 $1/H$，质量略降。 | [P30][p30] |
+| Logit 软截断 (Logit Soft-Capping) | 用 $c\tanh(s/c)$ 代替 logit $s$，把它的绝对值限制在 $c$ 以内。 | [P29][p29] |
 
 ## 易混淆概念对照 (Commonly Confused Pairs)
 
@@ -225,13 +228,13 @@
 | all-reduce | 多个设备各持有一个数组，运算后每个设备都得到所有数组之和；数据并行用它汇总梯度。 | [P22][p22] |
 | SyncBatchNorm | 跨多块 GPU 统一计算批统计量的 Batch Normalization；默认的 BN 只用本卡的子批次。 | [P22][p22] |
 | SAE | Sparse Autoencoder（稀疏自编码器）：把激活映射到更宽的稀疏表示再线性重构，常用于可解释性中拆解特征。 | [P23][p23], [P42][p42] |
-| LoRA | Low-Rank Adaptation：用低秩矩阵乘积 $\mathbf{B}\mathbf{A}$ 表示权重增量 $\Delta\mathbf{W}$，以极少可训练参数微调大模型。 | [P23][p23], [P31][p31], [P45][p45] |
+| LoRA | Low-Rank Adaptation：用低秩矩阵乘积 $\mathbf{B}\mathbf{A}$ 表示权重增量 $\Delta\mathbf{W}$，以极少可训练参数微调大模型。 | [P23][p23], [P31][p31], [P37][p37], [P42][p42], [P45][p45] |
 | argmax | 取最大值所在的索引；分类网络通常用它把 logits 转为离散预测类别。 | [P24][p24] |
-| MoE | Mixture of Experts（混合专家架构）：用路由器根据 token 与各专家的点积得分分发计算。 | [P24][p24] |
+| MoE | Mixture of Experts（混合专家架构）：用路由器根据 token 与各专家的点积得分分发计算。 | [P24][p24], [P27][p27] |
 | im2col | 把卷积层的所有滑动局部窗口展开为矩阵的行，从而把卷积转化为一次高算术强度的 GEMM 矩阵乘法。 | [P26][p26] |
+| Implicit GEMM | 不显式写出 im2col 矩阵、在矩阵乘法内部按需读取窗口的卷积实现。 | [P26][p26] |
 | Dropout | 训练时随机生成 $0/1$ 掩码向量 $\mathbf{m}$ 并计算 $\mathbf{m}\odot\mathbf{x}/(1-p)$，随机屏蔽部分神经元以防止过拟合。 | [P28][p28] |
 | LSTM | Long Short-Term Memory（长短期记忆网络）：用遗忘门、输入门和输出门三组 Hadamard 门控维护长程记忆的循环网络。 | [P28][p28] |
-| QK-Norm | 在计算点积前对 Query 与 Key 施加 LayerNorm 或 RMSNorm，抑制模长过大导致的 Softmax 饱和与训练不稳定。 | [P29][p29] |
 | KV Cache | 自回归生成时把历史 token 算好的 Key 与 Value 向量缓存在显存中，每生成新词只算当前词的 Query 与其做点积。 | [P30][p30] |
 
 ---
@@ -254,9 +257,11 @@
 [p31]: ../chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md
 [p32]: ../chapter-03-matrix-multiplication/32-multiply-3x2-by-2x4-weight-matrix.md
 [p33]: ../chapter-03-matrix-multiplication/33-identify-valid-vs-invalid-matrix-shapes.md
+[p34]: ../chapter-03-matrix-multiplication/34-layer-wise-matrix-transform-of-input.md
 [p37]: ../chapter-03-matrix-multiplication/37-matrix-times-a-zero-vector.md
 [p38]: ../chapter-03-matrix-multiplication/38-multiply-batch-of-4-inputs-by-weight-matrix.md
 [p39]: ../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md
 [p42]: ../chapter-03-matrix-multiplication/42-compute-output-shape-after-two-layer-multiplications.md
 [p45]: ../chapter-03-matrix-multiplication/45-reconstruct-matrix-from-outer-product.md
+[cnn]: ../ai-primers/convolutional-neural-networks.md
 [neuron]: ../ai-primers/neuron-forward-pass.md

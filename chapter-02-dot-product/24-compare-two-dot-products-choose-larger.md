@@ -2,7 +2,7 @@
 
 [Problem 22](./22-batch-dot-product-across-four-inputs.md) 让**同一个权重向量**与一批输入分别做点积，并发现：给输入排序时，共享的 $\mathbf{w}$ 的长度不影响排序，输入自己的长度会。本篇把角色反过来：**同一个输入**送进两个神经元，各自与自己的权重向量做点积，再比较哪个更大。这正是一层神经元的计算 $\mathbf{z} = \mathbf{W}\mathbf{x}$（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md)），也是分类器“选出得分最高的类别”时做的事。
 
-数值很简单：$3.8$ 对 $3.9$，神经元 B 以 $0.1$ 的微弱优势胜出。但这个结果背后有三个值得说清楚的问题。第一，B 胜出，是因为它的方向与输入更一致，还是因为它的权重更长？算一下余弦就会发现，**方向更一致的其实是 A**。第二，比较两个点积，等价于计算**一次**点积：输入与两个权重之差的点积，这决定了哪些输入归 A、哪些归 B。第三，原始点积只是预激活值的一部分，加上偏置、激活函数之后，“谁响应更强”的结论可能改变。
+数值很简单：$3.8$ 对 $3.9$，神经元 B 以 $0.1$ 的微弱优势胜出。值得说清楚的是三件事：B 胜出是因为方向更一致还是权重更长（算一下余弦，**方向更一致的其实是 A**）；比较两个点积等价于**一次**点积，即输入与两个权重之差的点积，它决定哪些输入归 A、哪些归 B；加上偏置与激活函数之后，“谁响应更强”的结论可能改变。
 
 ---
 
@@ -47,7 +47,7 @@ $$\mathbf{w}_B\cdot\mathbf{x} - \mathbf{w}_A\cdot\mathbf{x} = (\mathbf{w}_B - \m
 | --- | --- | --- | --- |
 | 原始点积 | $z_j = \mathbf{w}_j\cdot\mathbf{x}$ | 预激活值谁大 | 方向与 $\lVert\mathbf{w}_j\rVert$ 都起作用 |
 | 余弦相似度 | $\cos\theta_j = \dfrac{\mathbf{w}_j\cdot\mathbf{x}}{\lVert\mathbf{w}_j\rVert\,\lVert\mathbf{x}\rVert}$ | 谁的权重方向与输入更一致 | 只看方向 |
-| 激活后的输出 | $a_j = \sigma(\mathbf{w}_j\cdot\mathbf{x} + b_j)$ | 神经元最终输出什么 | 还取决于偏置 $b_j$ 与激活函数 $\sigma$ |
+| 激活后的输出 | $a_j = f(\mathbf{w}_j\cdot\mathbf{x} + b_j)$ | 神经元最终输出什么 | 还取决于偏置 $b_j$ 与激活函数 $f$ |
 
 前两者的关系可以这样看：把 $z_j = \|\mathbf{x}\|\,\big(\|\mathbf{w}_j\|\cos\theta_j\big)$ 中共享的 $\|\mathbf{x}\|$ 提出来，剩下的 $\|\mathbf{w}_j\|\cos\theta_j$ 正是**权重向量 $\mathbf{w}_j$ 在输入方向 $\hat{\mathbf{x}}$ 上的标量投影**（[Problem 11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md)）。所以：
 
@@ -65,7 +65,7 @@ $$\mathbf{w}_B\cdot\mathbf{x} - \mathbf{w}_A\cdot\mathbf{x} = (\mathbf{w}_B - \m
 - **模长、夹角与余弦**: $\|\mathbf{w}_j\|$，$\theta_j$ 为 $\mathbf{w}_j$ 与 $\mathbf{x}$ 的夹角，$\cos\theta_j = z_j/(\|\mathbf{w}_j\|\,\|\mathbf{x}\|)$（[Problem 17](./17-interpret-dot-product-as-similarity.md)）
 - **单位向量 (Unit Vectors)**: $\hat{\mathbf{x}} = \mathbf{x}/\|\mathbf{x}\|$，$\hat{\mathbf{w}}_j = \mathbf{w}_j/\|\mathbf{w}_j\|$（[Problem 6](../chapter-01-vector-foundations/06-vector-normalization-unit-length-stabilizing-training.md)）
 - **方向角 (Direction Angle)**: $\alpha = \operatorname{atan2}(v_2, v_1)$，向量与 $x$ 轴正方向的夹角（[Problem 8](../chapter-01-vector-foundations/08-feature-space-data-points-as-vectors.md)）
-- **Sigmoid 与 Softmax（Step 7、AI 拓展）**: $\sigma(z) = 1/(1 + e^{-z})$（[Problem 18](./18-dot-product-in-a-single-neuron.md)）；$p_j = e^{z_j}/\sum_k e^{z_k}$，温度 $\tau$ 时为 $e^{z_j/\tau}/\sum_k e^{z_k/\tau}$（[Problem 20](./20-maximum-dot-product-parallel-inputs.md)）
+- **激活函数、Sigmoid 与 Softmax（Step 7、AI 拓展）**: 一般的激活函数记为 $f$；$\sigma$ 专指 Sigmoid，$\sigma(z) = 1/(1 + e^{-z})$（[Problem 18](./18-dot-product-in-a-single-neuron.md)）；$p_j = e^{z_j}/\sum_k e^{z_k}$，温度 $\tau$ 时为 $e^{z_j/\tau}/\sum_k e^{z_k/\tau}$（[Problem 20](./20-maximum-dot-product-parallel-inputs.md)）
 
 ---
 
@@ -88,9 +88,7 @@ $$\mathbf{x} = \begin{bmatrix} 3 \\ 5 \end{bmatrix}, \qquad \mathbf{w}_A = \begi
 
 | 题目中的说法 | 数学上在问什么 | 要做的事 |
 | --- | --- | --- |
-| “同一个输入送进两个神经元” | 一层两个神经元：$\mathbf{z} = \mathbf{W}\mathbf{x}$ | 分别做两次点积（Step 1–2） |
-| “哪个神经元响应更强” | 这里指预激活值 $z_A$ 与 $z_B$ 谁大 | 比较大小，或看 $\mathbf{d}\cdot\mathbf{x}$ 的符号（Step 3） |
-| “为什么是它” | 每一项对差距的贡献 | 逐项对比两个点积（Step 4） |
+| “哪个神经元响应更强” | 这里指预激活值 $z_A$ 与 $z_B$ 谁大 | 比较大小，或看 $\mathbf{d}\cdot\mathbf{x}$ 的符号（Step 3），再逐项看差距来自哪里（Step 4） |
 | 题目没有问、但容易混淆的 | “点积更大”是否等于“方向更一致”；加上偏置与激活后是否还成立 | 余弦对比（Step 5）、分界线（Step 6）、偏置与激活（Step 7） |
 
 #### 计算示意图 (Computation Diagram)
@@ -105,16 +103,18 @@ $$\mathbf{x} = \begin{bmatrix} 3 \\ 5 \end{bmatrix}, \qquad \mathbf{w}_A = \begi
 
 #### 方向角示意图 (Direction Angles)
 
-各向量与 $x$ 轴正方向的夹角（逆时针为正）：
+各向量与 $x$ 轴正方向的夹角（逆时针为正），按比例绘制，每个字符约 $3^\circ$：
 
 ```text
-  0 deg        33.69 deg         57.99  59.04            102.53 deg        180 deg
-  |---------------*------------------|-----*------------------*-----------------|
-                 w_A           boundary    x                 w_B
+                      x = 59.04 deg
+                      v
+  |----------A-------|x-------------B-------------------------|
+  0          33.69   57.99          102.53                    180 deg
+             w_A     boundary       w_B
 ```
 
 * $\mathbf{x}$ 的方向角 $59.04^\circ$ 离 $\mathbf{w}_A$（$33.69^\circ$）只差 $25.35^\circ$，离 $\mathbf{w}_B$（$102.53^\circ$）差 $43.49^\circ$：**从方向上看，$\mathbf{x}$ 更靠近 A**（Step 5）。
-* `boundary` 是 A、B 两个神经元的分界线 $x_2 = 1.6\,x_1$，方向角 $57.99^\circ$。方向角大于它的输入（直到 $237.99^\circ$）归 B，小于它的归 A。$\mathbf{x}$ 只比分界线多出 $1.05^\circ$，勉强落在 B 的一侧（Step 6）。
+* `boundary` 是 A、B 两个神经元的分界线 $x_2 = 1.6\,x_1$，方向角 $57.99^\circ$。方向角大于它的输入（直到 $237.99^\circ$）归 B，小于它的归 A。$\mathbf{x}$ 只比分界线多出约 $1.04^\circ$（$59.036^\circ - 57.995^\circ$），在图上与分界线只隔一格，勉强落在 B 的一侧（Step 6）。
 
 ---
 
@@ -145,8 +145,8 @@ $$\mathbf{d} = \mathbf{w}_B - \mathbf{w}_A = [-0.2 - 0.6,\ 0.9 - 0.4] = [-0.8,\ 
 | B 减 A | $-2.4$ | $+2.5$ | $+0.1$ |
 
 * **第 1 个特征上 A 领先 $2.4$**：B 的第一个权重为负，$x_1 = 3$ 为正，这一项把 $z_B$ 拉低（[Problem 21](./21-dot-product-with-negative-weights.md) 概念入门 §1）。
-* **第 2 个特征上 B 领先 $2.5$**：B 对 $x_2$ 的权重 $0.9$ 是 A 的 $0.4$ 的两倍多。权重就是灵敏度：$x_2$ 每增加 $1$，$z_B$ 增加 $0.9$，$z_A$ 只增加 $0.4$。
-* **净结果**：$2.5$ 只比 $2.4$ 多一点，B 以 $0.1$ 胜出。两者几乎抵消，说明这次胜负很“险”：只要 $x_2$ 小一点，或 $x_1$ 大一点，A 就会反超（Step 6）。
+* **第 2 个特征上 B 领先 $2.5$**：权重就是灵敏度，$x_2$ 每增加 $1$，$z_B$ 增加 $0.9$，$z_A$ 只增加 $0.4$。
+* **净结果**：两者几乎抵消，B 以 $0.1$ 险胜：只要 $x_2$ 小一点，或 $x_1$ 大一点，A 就会反超（Step 6）。
 
 **Step 5（补充）: 谁的方向与 $\mathbf{x}$ 更一致？**
 
@@ -162,8 +162,8 @@ $$\|\mathbf{x}\| = \sqrt{9 + 25} = \sqrt{34} \approx 5.831, \qquad \|\mathbf{w}_
 以 A 为例：$\cos\theta_A = 3.8/(5.831 \times 0.7211) = 3.8/4.205 \approx 0.9037$。
 
 * **方向上 A 明显更一致**：$\cos\theta_A = 0.904 > \cos\theta_B = 0.725$，夹角 $25.35^\circ$ 对 $43.49^\circ$。
-* **B 胜出靠的是权重更长**：$\|\mathbf{w}_B\|^2 = 0.85$，比 $\|\mathbf{w}_A\|^2 = 0.52$ 大约 $63\%$。按概念入门 §3，比较点积就是比较投影 $\|\mathbf{w}_j\|\cos\theta_j$：A 是 $0.7211 \times 0.9037 \approx 0.652$，B 是 $0.9220 \times 0.7255 \approx 0.669$。B 的方向差一些，但长度弥补了回来。
-* **把权重归一化，赢家就换了**：两个权重都缩放到长度 $1$ 后，$\hat{\mathbf{w}}_A\cdot\mathbf{x} \approx 5.270$，$\hat{\mathbf{w}}_B\cdot\mathbf{x} \approx 4.230$，A 以明显优势胜出。所以“点积最大的神经元，就是权重与输入最匹配的神经元”这句话，只在各个权重长度相同时才成立。
+* **B 胜出靠的是权重更长**：$\|\mathbf{w}_B\|^2 = 0.85$，比 $\|\mathbf{w}_A\|^2 = 0.52$ 大约 $63\%$。按概念入门 §3，比较点积就是比较投影 $\|\mathbf{w}_j\|\cos\theta_j$：A 是 $0.7211 \times 0.9037 \approx 0.652$，B 是 $0.9220 \times 0.7255 \approx 0.669$，长度弥补了方向。
+* **把权重归一化，赢家就换了**：$\hat{\mathbf{w}}_A\cdot\mathbf{x} \approx 5.270 > \hat{\mathbf{w}}_B\cdot\mathbf{x} \approx 4.230$。“点积最大的神经元，就是权重与输入最匹配的神经元”只在各个权重长度相同时才成立。
 
 **Step 6（补充）: 赢家取决于输入的方向——分界线 $x_2 = 1.6\,x_1$**
 
@@ -180,16 +180,14 @@ $$\|\mathbf{x}\| = \sqrt{9 + 25} = \sqrt{34} \approx 5.831, \qquad \|\mathbf{w}_
 | $[6, 10]$ | $7.6$ | $7.8$ | $0.2$ | B | $\mathbf{x}$ 放大 $2$ 倍：赢家不变，差距也翻倍 |
 | $[-3, -5]$ | $-3.8$ | $-3.9$ | $-0.1$ | A | $\mathbf{x}$ 取反：赢家对调 |
 
-* **赢家只由方向决定**：$[3, 5]$ 与 $[6, 10]$ 方向相同，赢家相同；$[3, 5]$ 与 $[-3, -5]$ 方向相反，赢家对调。
-* **离分界线很近**：$\mathbf{x}$ 到分界线的距离为 $\mathbf{d}\cdot\mathbf{x}/\|\mathbf{d}\| = 0.1/\sqrt{0.64 + 0.25} = 0.1/0.9434 \approx 0.106$，而 $\mathbf{x}$ 本身长约 $5.83$。
+最后两行验证了概念入门 §2：赢家只由输入的方向决定。$\mathbf{x}$ 离分界线很近，距离为 $\mathbf{d}\cdot\mathbf{x}/\|\mathbf{d}\| = 0.1/\sqrt{0.64 + 0.25} = 0.1/0.9434 \approx 0.106$，而 $\mathbf{x}$ 本身长约 $5.83$。
 
 **Step 7（补充）: 加上偏置与激活函数，结论还成立吗？**
 
-题目只比较了点积。真实的神经元还有偏置和激活函数（[Problem 18](./18-dot-product-in-a-single-neuron.md)）：
+真实的神经元还有偏置和激活函数（[Problem 18](./18-dot-product-in-a-single-neuron.md)）：
 
-* **偏置可以直接改变赢家**：若 $b_A = 0.5$、$b_B = 0$，则 $z_A = 3.8 + 0.5 = 4.3 > z_B = 3.9$，A 反超。一般地，有偏置时 B 赢的条件是 $\mathbf{d}\cdot\mathbf{x} + (b_B - b_A) > 0$；本题只要 $b_A - b_B > 0.1$，A 就会胜出。分界线也不再过原点，而是平移成 $\mathbf{d}\cdot\mathbf{x} = b_A - b_B$。
-* **Sigmoid 把差距压得更小**：$\sigma(3.8) \approx 0.9781$，$\sigma(3.9) \approx 0.9802$，只差 $0.0020$。两个输出都已进入饱和区（[Problem 18](./18-dot-product-in-a-single-neuron.md) AI 拓展 §2），几乎分不出高下。单调递增的激活函数不会改变谁大谁小，但会改变“大多少”。
-* **ReLU 保持原样**：两个点积都为正，$\operatorname{ReLU}(3.8) = 3.8$，$\operatorname{ReLU}(3.9) = 3.9$。
+* **偏置可以直接改变赢家**：若 $b_A = 0.5$、$b_B = 0$，则 $z_A = 3.8 + 0.5 = 4.3 > z_B = 3.9$，A 反超。有偏置时 B 赢的条件是 $\mathbf{d}\cdot\mathbf{x} + (b_B - b_A) > 0$，本题只要 $b_A - b_B > 0.1$，A 就会胜出；分界线也平移成 $\mathbf{d}\cdot\mathbf{x} = b_A - b_B$，不再过原点。
+* **Sigmoid 把差距压得更小**：$\sigma(3.8) \approx 0.9781$，$\sigma(3.9) \approx 0.9802$，只差 $0.0020$，两个输出都已进入饱和区（[Problem 18](./18-dot-product-in-a-single-neuron.md) AI 拓展 §2）。同一个**严格**单调递增的激活函数（Sigmoid、tanh）不改变谁大谁小，只改变“大多少”；ReLU 只是单调不减，两个点积都为负时会打成平手（本题都为正，保持 $3.8$、$3.9$）；GELU 在负半轴不单调，可能改变先后。
 * **当作两类的 logit 送进 Softmax**：$p_B = e^{3.9}/(e^{3.8} + e^{3.9}) = 1/(1 + e^{-0.1}) \approx 0.525$，$p_A \approx 0.475$，几乎是五五开。若温度降到 $\tau = 0.1$（分数除以 $0.1$），$p_B \approx 0.731$。
 
 ---
@@ -198,25 +196,28 @@ $$\|\mathbf{x}\| = \sqrt{9 + 25} = \sqrt{34} \approx 5.831, \qquad \|\mathbf{w}_
 
 ### 1. 一层神经元、分类器与 argmax：比较的永远是差值
 
-本题的“选出点积较大的神经元”在网络中随处可见：
+本题“选出点积较大的神经元”的做法在网络中随处可见：
 
-* **分类器的输出层**：每个类别 $j$ 有一个权重向量 $\mathbf{w}_j$，logit 为 $z_j = \mathbf{w}_j\cdot\mathbf{h} + b_j$（$\mathbf{h}$ 是最后的隐藏向量），预测类别是 **argmax**，即 logit 最大的那一个。语言模型从 unembedding 矩阵中选下一个词，做的也是这件事（[Problem 16](./16-compute-dot-product-of-two-2d-vectors.md) AI 拓展 §1）。
-* **只有差值起作用**：给每个 $\mathbf{w}_j$ 都加上同一个向量 $\mathbf{v}$，每个 logit 都加上同一个 $\mathbf{v}\cdot\mathbf{x}$，argmax 和 Softmax 概率都不变（Softmax 只看分数之间的差，[Problem 17](./17-interpret-dot-product-as-similarity.md) AI 拓展 §2）。所以两类情形下，真正起作用的只有 $\mathbf{d} = \mathbf{w}_B - \mathbf{w}_A$ 与 $b_B - b_A$。
+* **分类器的输出层**：每个类别 $j$ 有一个权重向量 $\mathbf{w}_j$，logit 为 $z_j = \mathbf{w}_j\cdot\mathbf{h} + b_j$（$\mathbf{h}$ 是最后的隐藏向量），预测类别是 **argmax**，即 logit 最大的那一个。语言模型的输出层用 unembedding 矩阵的每一行与 $\mathbf{h}$ 做点积，得到每个词的 logit（[Problem 16](./16-compute-dot-product-of-two-2d-vectors.md) AI 拓展 §1）；贪心解码 (Greedy Decoding) 取 argmax，采样解码则按 Softmax 概率抽取下一个词。
+* **只有差值起作用**：给每个 $\mathbf{w}_j$ 都加上同一个向量 $\mathbf{v}$，每个 logit 都加上同一个 $\mathbf{v}\cdot\mathbf{h}$，argmax 和 Softmax 概率都不变（Softmax 只看分数之间的差，[Problem 17](./17-interpret-dot-product-as-similarity.md) AI 拓展 §2）。所以两类情形下，真正起作用的只有 $\mathbf{d} = \mathbf{w}_B - \mathbf{w}_A$ 与 $b_B - b_A$。
 * **两类 Softmax 就是逻辑回归**：$p_B = \dfrac{e^{z_B}}{e^{z_A} + e^{z_B}} = \dfrac{1}{1 + e^{-(z_B - z_A)}} = \sigma(\mathbf{d}\cdot\mathbf{x} + b_B - b_A)$。本题 $\sigma(0.1) \approx 0.525$，与 Step 7 一致。这正是 [Problem 18](./18-dot-product-in-a-single-neuron.md) 的单个 Sigmoid 神经元，权重为差向量 $\mathbf{d}$。
-* **赢者通吃 (Winner-Take-All)**：只保留响应最大的单元、把其余单元置零的机制，见于混合专家模型的 Top-$k$ 路由（只把 token 交给得分最高的 $k$ 个专家）和经典的竞争学习 (Competitive Learning)。只要得分用点积计算，它们的第一步就是本题的“比较若干个点积”。
+* **赢者通吃 (Winner-Take-All)**：只保留响应最大的单元、把其余单元置零，见于混合专家模型的 Top-$k$ 路由（只把 token 交给得分最高的 $k$ 个专家）和经典的竞争学习 (Competitive Learning)；得分用点积计算时，第一步就是本题的“比较若干个点积”。
 
 ### 2. 权重长度会“偷偷”影响谁赢：长尾分类与余弦分类器
 
-Step 5 说明，长度更大的权重向量在比较中天然占便宜。这在实际模型中会造成可观察的偏差：
+Step 5 说明，长度更大的权重向量在比较中天然占便宜，这在实际模型中会造成可观察的偏差：
 
-* **类别不平衡时，常见类的权重更长**：Kang 等人 (2020) 在长尾分类（少数类别样本很多、多数类别样本很少）中观察到，联合训练得到的分类器中，各类权重向量的长度与该类的训练样本数明显正相关。于是 argmax 偏向常见类，哪怕输入在方向上更接近某个罕见类。他们提出的 $\tau$-normalization 就是在训练后把各类权重按长度重新缩放，直接针对本题揭示的这个效应。
-* **余弦分类器 (Cosine Classifier)**：把隐藏向量和每个类别的权重都归一化，用 $s\cos\theta_j$ 作 logit（如 NormFace、CosFace、ArcFace 等人脸识别方法）。这样排序只看方向，相当于 Step 5 的最后一列；代价是余弦只在 $[-1, 1]$ 中，需要乘以缩放系数 $s$（或除以温度 $\tau$）才能给出有把握的概率（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) AI 拓展 §3）。
-* **混合专家 (Mixture of Experts, MoE) 的路由**：路由器为每个专家 $e$ 学一个向量 $\mathbf{w}_e$，token 的隐藏向量 $\mathbf{h}$ 与各个 $\mathbf{w}_e$ 做点积，选出得分最高的专家。某个专家的路由向量变长，就会在比较中占优、吸走更多 token，这是负载不均衡的来源之一；常见对策是加入负载均衡损失，也有工作改用归一化后的余弦打分。
-* **这不等于点积“错了”**：权重的长度可以携带有用的信息，例如常见类的先验概率本来就更高。要不要归一化，取决于你希望比较的是“方向是否匹配”，还是“方向与幅度共同决定的得分”。
+* **类别不平衡时，常见类的权重更长**：Kang 等人 (2020) 在长尾分类 (Long-Tailed Classification) 任务（少数类别样本很多、多数类别样本很少）中观察到，各类权重向量的长度与该类的训练样本数明显正相关，argmax 因而偏向常见类，哪怕输入在方向上更接近某个罕见类。他们的 $\tau$-normalization 在训练后把各类权重按长度重新缩放，直接针对这个效应。
+* **余弦分类器 (Cosine Classifier)**：把隐藏向量和每个类别的权重都归一化，用 $s\cos\theta_j$ 作 logit（如人脸识别中的 CosFace、ArcFace），排序只看方向，相当于 Step 5 的最后一列；余弦只在 $[-1, 1]$ 中，需要乘以缩放系数 $s$ 才能给出有把握的概率（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) AI 拓展 §3）。
+* **混合专家 (Mixture of Experts, MoE) 的路由**：token 的隐藏向量 $\mathbf{h}$ 与各专家的路由向量 $\mathbf{w}_e$ 做点积，选出得分最高的专家。某个路由向量变长，就会在比较中占优、吸走更多 token，这是负载不均衡的来源之一；常见对策是加入负载均衡损失，也有工作改用余弦打分。
+* **这不等于点积“错了”**：权重的长度可以携带有用的信息，例如常见类的先验概率本来就更高。要不要归一化，取决于要比较的是“方向是否匹配”，还是“方向与幅度共同决定的得分”。
 
 ### 3. “专门化的特征检测器”是怎么学出来的
 
-不同的权重会对同一个输入给出不同的响应，这是线性代数的事实；但神经元**变得**专门化，靠的是训练。以本题为例，把 $z_A, z_B$ 当作两类的 logit，假设正确类别是 A，用交叉熵损失 $L = -\ln p_A$（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) AI 拓展 §3）。可以证明，它对每个权重向量的梯度为
+不同的权重对同一个输入给出不同的响应，这是线性代数的事实；神经元**变得**专门化，靠的是训练。以本题为例，把 $z_A, z_B$ 当作两类的 logit，假设正确类别是 A，用交叉熵损失 $L = -\ln p_A$（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) AI 拓展 §3）。它对每个权重向量的梯度可以分两步求出：
+
+* **先对 logit 求导**：$L = -\ln\dfrac{e^{z_A}}{e^{z_A} + e^{z_B}} = -z_A + \ln\big(e^{z_A} + e^{z_B}\big)$。对 $z_j$ 求导，第一项给出 $-y_j$（$y_A = 1$，$y_B = 0$），第二项给出 $\dfrac{e^{z_j}}{e^{z_A} + e^{z_B}} = p_j$，所以 $\dfrac{\partial L}{\partial z_j} = p_j - y_j$。
+* **再看 logit 对权重的依赖**：$z_j = \mathbf{w}_j\cdot\mathbf{x}$，$\mathbf{w}_j$ 的第 $i$ 个分量增加 $\delta$，$z_j$ 就增加 $x_i\delta$（[Problem 18](./18-dot-product-in-a-single-neuron.md) AI 拓展 §1 的灵敏度，只是把 $\mathbf{w}$ 与 $\mathbf{x}$ 的角色对调），$L$ 随之约变化 $(p_j - y_j)\,x_i\delta$。把各个分量合起来：
 
 $$\nabla_{\mathbf{w}_j}L = (p_j - y_j)\,\mathbf{x}, \qquad y_A = 1,\ y_B = 0$$
 
@@ -231,8 +232,8 @@ $$\mathbf{w}_A \leftarrow [0.6, 0.4] + 0.1 \times [1.575, 2.625] \approx [0.7575
 新的点积为 $z_A \approx 5.585$、$z_B \approx 2.115$，A 以很大优势胜出。
 
 * **正确类的权重被拉向输入，其他类被推离输入**：$\mathbf{w}_A$ 沿 $+\mathbf{x}$ 方向移动，$\mathbf{w}_B$ 沿 $-\mathbf{x}$ 方向移动。每个点积的变化量恰好是 $\eta \times 0.525 \times \|\mathbf{x}\|^2 = 0.1 \times 0.525 \times 34 \approx 1.785$：$3.8 + 1.785 = 5.585$，$3.9 - 1.785 = 2.115$。
-* **专门化来自“竞争 + 梯度”**：Softmax 让各个类别争夺同一份概率，梯度把每个权重向量拉向“它应当赢下的那些输入”的方向。经过大量样本，每个 $\mathbf{w}_j$ 逐渐对准自己负责的一类模式，这才是“特征检测器”的由来。
-* **隐藏层的神经元不一定这么“专一”**：没有类别标签直接监督时，深层神经元常常是多义的，对多种互不相关的输入都有强响应（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) AI 拓展 §1）。“一个神经元检测一种特征”是有用的直觉，不是普遍事实。
+* **专门化来自“竞争 + 梯度”**：Softmax 让各个类别争夺同一份概率，梯度把每个权重向量拉向“它应当赢下的那些输入”。经过大量样本，每个 $\mathbf{w}_j$ 逐渐对准自己负责的一类模式。
+* **隐藏层的神经元不一定这么“专一”**：没有类别标签直接监督时，深层神经元常常是多义的（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) AI 拓展 §1）；“一个神经元检测一种特征”是有用的直觉，不是普遍事实。
 
 ### 4. 胜负有多稳：间隔与扰动
 
@@ -240,8 +241,8 @@ Step 6 算出 $\mathbf{x}$ 离分界线只有约 $0.106$。这个距离称为**�
 
 * **小扰动就可能翻转**：给 $\mathbf{x}$ 的每个分量加上标准差为 $0.1$ 的独立高斯噪声，差值 $\mathbf{d}\cdot\mathbf{x}$ 的标准差为 $0.1 \times \|\mathbf{d}\| \approx 0.0943$，而均值只有 $0.1$。按正态分布计算，约 $14.5\%$ 的情况下 A 会反超；用 $10^5$ 次模拟得到 $14.6\%$。
 * **最坏情况的扰动**：沿 $-\hat{\mathbf{d}}$ 方向移动 $0.106$，就恰好落在分界线上（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) AI 拓展 §2 中“与系数向量对齐的扰动最有效”）。对抗样本 (Adversarial Example) 利用的正是这种小间隔。
-* **大间隔的思想**：支持向量机 (Support Vector Machine, SVM) 在所有能分开数据的边界中选间隔最大的一个；上文的 CosFace、ArcFace 则在余弦 logit 上额外减去一个间隔，逼迫正确类在方向上明显领先，而不是险胜。
-* **0.1 在浮点数中**：`3.9 - 3.8` 得到 `0.10000000000000009`，`x @ d` 得到 `0.09999999999999964`。差值越接近 $0$，舍入误差占的比例越大；分数几乎相等时，不同的实现可能选出不同的赢家（[Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §5）。
+* **大间隔的思想**：支持向量机 (Support Vector Machine, SVM) 在所有能分开数据的边界中选间隔最大的一个。AI 拓展 §2 的余弦分类器也有加间隔的版本，训练时只改正确类 $y$ 的 logit：CosFace 用 $s(\cos\theta_y - m)$，ArcFace 用 $s\cos(\theta_y + m)$，逼迫正确类在方向上明显领先，而不是险胜。
+* **0.1 在浮点数中**：`3.9 - 3.8` 得到 `0.10000000000000009`，`x @ d` 得到 `0.09999999999999964`。分数几乎相等时，舍入误差可能让不同的实现选出不同的赢家（[Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §5）。
 
 ### 5. 代码实现与数值细节
 
@@ -277,34 +278,21 @@ b = np.array([0.5, 0.0])
 print(W @ x + b, (W @ x + b).argmax()) # [4.3 3.9] 0：偏置让 A 反超
 ```
 
-* **`W @ x` 与 `x @ W` 不同**：`W` 按行存放神经元时，`W @ x` 才是每个神经元的点积。`x @ W` 计算的是 $\mathbf{x}^T\mathbf{W}$，即 $\mathbf{x}$ 与 `W` 的每一**列**做点积，得到 $[3 \times 0.6 + 5 \times (-0.2),\ 3 \times 0.4 + 5 \times 0.9] = [0.8, 5.7]$，没有意义。$2 \times 2$ 的方阵不会报错（[Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §5）。PyTorch 的 `nn.Linear` 把权重存成 `(out_features, in_features)`，每行一个神经元，内部计算的是 `x @ W.T`。
-* **`argmax` 遇到相等时返回第一个**：`np.argmax([3.72, 3.72])` 返回 `0`。分数相等或差值处于浮点误差量级时，“谁赢”取决于实现细节，不应当被解读为模型的真实偏好。
+* **`W @ x` 与 `x @ W` 不同**：`W` 按行存放神经元时，`W @ x` 才是每个神经元的点积。`x @ W` 是 $\mathbf{x}$ 与 `W` 的每一**列**做点积，得到 $[0.8, 5.7]$，没有意义，而 $2 \times 2$ 的方阵不会报错（[Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §5）。PyTorch 的 `nn.Linear` 把权重存成 `(out_features, in_features)`，每行一个神经元，内部计算 `x @ W.T`。
+* **`argmax` 遇到相等时返回第一个**：`np.argmax([3.72, 3.72])` 返回 `0`。分数相等或差值处于浮点误差量级时，“谁赢”取决于实现细节，不是模型的真实偏好。
 * **Softmax 先减最大值**：数学上结果不变（只有差值起作用，§1），但能避免 logit 很大时 `np.exp` 溢出。
 
 ### 6. 常见误区 (Common Pitfalls)
 
-* **以为点积最大的神经元，权重方向与输入最一致**：本题按点积 B 胜，按余弦 A 胜（$0.904 > 0.725$）。点积比较的是 $\|\mathbf{w}_j\|\cos\theta_j$，只有权重长度相同时才等于比较方向（Step 5）。
-* **以为输入的长度会影响哪个神经元胜出**：所有点积按同一比例缩放，赢家只由输入方向决定；会影响胜负的是各个**权重**的长度（概念入门 §1–§2，Step 6）。
-* **以为有负权重的神经元一定吃亏**：负权重只拉低它自己那一项；B 在第二项上的优势足以弥补（Step 4）。
-* **把预激活值的比较当成神经元输出的比较**：偏置可以直接改变赢家，Sigmoid 会把 $0.1$ 的差距压缩到 $0.002$（Step 7）。
-* **把 $0.1$ 的领先当作明确的偏好**：$\mathbf{x}$ 离分界线只有 $0.106$，约 $14.5\%$ 的小噪声就能让结果翻转（§4）。
-* **以为“不同权重给出不同响应”就足以产生专门化的特征检测器**：专门化来自训练中的竞争与梯度更新，深层神经元也常常是多义的（§3）。
-* **写成 `x @ W`**：按行存放神经元时应写 `W @ x`（或对批量写 `X @ W.T`）（§5）。
-
-### 7. 术语加油站 (Terminology Glossary)
-
-* **差向量 (Difference Vector)**：$\mathbf{d} = \mathbf{w}_B - \mathbf{w}_A$；$z_B - z_A = \mathbf{d}\cdot\mathbf{x}$，比较两个点积只需这一次点积。
-* **决策边界 (Decision Boundary)**：两个神经元得分相等的输入集合 $\mathbf{d}\cdot\mathbf{x} = b_A - b_B$，本题为直线 $x_2 = 1.6\,x_1$。
-* **argmax**：返回一组数中最大值所在的下标；分类时取 logit 最大的类别作为预测。
-* **赢者通吃 (Winner-Take-All)**：只保留响应最大的单元，其余置零或抑制，如 MoE 的 Top-$k$ 路由。
-* **间隔 (Margin)**：两个得分之差，或输入到决策边界的有符号距离 $\mathbf{d}\cdot\mathbf{x}/\|\mathbf{d}\|$；间隔越小，预测越容易被扰动翻转。
-* **余弦分类器 (Cosine Classifier)**：把特征和各类权重都归一化，以 $s\cos\theta_j$ 作 logit，消除权重长度对排序的影响。
-* **混合专家 (Mixture of Experts, MoE)**：由路由器按 token 与各专家路由向量的点积，只选出少数几个专家来处理该 token。
-* **长尾分类 (Long-Tailed Classification)**：少数类别样本很多、多数类别样本很少的分类问题；常见类的权重往往更长，argmax 因而偏向它们。
+* **以为点积最大的神经元，权重方向与输入最一致**：只有权重长度相同时才成立（Step 5）。
+* **以为输入的长度会影响哪个神经元胜出**：会影响胜负的是各个**权重**的长度（概念入门 §1–§2）。
+* **以为有负权重的神经元一定吃亏**：负权重只拉低它自己那一项（Step 4）。
+* **把预激活值的比较当成神经元输出的比较，或把 $0.1$ 的领先当作明确的偏好**：见 Step 7 与 §4。
+* **写成 `x @ W`**：按行存放神经元时应写 `W @ x`（§5）。
 
 ---
 
 > **核心要点 (Key Takeaway)**:  
-> **同一个输入 $\mathbf{x} = [3, 5]$ 送进两个神经元：$\mathbf{x}\cdot\mathbf{w}_A = 1.8 + 2.0 = 3.8$，$\mathbf{x}\cdot\mathbf{w}_B = -0.6 + 4.5 = 3.9$，按点积神经元 B 以 $0.1$ 的优势胜出，等价于 $\mathbf{x}$ 与差向量 $\mathbf{d} = \mathbf{w}_B - \mathbf{w}_A = [-0.8, 0.5]$ 的点积为 $0.1 > 0$。但从方向上看，$\mathbf{x}$ 与 $\mathbf{w}_A$ 更一致（余弦 $0.904$ 对 $0.725$）；B 胜出是因为它的权重更长（$\lVert\mathbf{w}_B\rVert^2 = 0.85$ 对 $0.52$），把两个权重归一化后，A 反而以 $5.27$ 对 $4.23$ 胜出。**
+> **$\mathbf{x}\cdot\mathbf{w}_A = 3.8$，$\mathbf{x}\cdot\mathbf{w}_B = 3.9$，按点积 B 以 $0.1$ 胜出，等价于 $\mathbf{x}$ 与差向量 $\mathbf{d} = [-0.8, 0.5]$ 的点积 $0.1 > 0$。但 $\mathbf{x}$ 的方向与 $\mathbf{w}_A$ 更一致（余弦 $0.904$ 对 $0.725$）：B 赢在权重更长（$\lVert\mathbf{w}_B\rVert^2 = 0.85$ 对 $0.52$），权重归一化后 A 以 $5.27$ 对 $4.23$ 胜出。**
 >
-> 一层神经元 $\mathbf{z} = \mathbf{W}\mathbf{x}$、分类器的 argmax、MoE 的路由，都是在比较同一个输入与多个权重向量的点积。比较的结果只由输入的方向决定，却会受到各个权重长度的影响，所以长尾分类中常见类会占便宜，余弦分类器要把权重归一化。真实神经元的响应还取决于偏置和激活函数，$0.1$ 这样的微小差距也容易被噪声翻转。不同的权重对同一个输入给出不同的响应，这只是起点；神经元之所以会变成专门化的特征检测器，是训练中 Softmax 的竞争和梯度把每个权重拉向它应当赢下的那些输入。
+> 一层神经元 $\mathbf{z} = \mathbf{W}\mathbf{x}$、分类器的 argmax、MoE 的路由，都在比较同一个输入与多个权重向量的点积：赢家只由输入的方向决定，却受各个权重长度的影响。真实神经元还要加偏置、过激活函数，$0.1$ 这样的微小差距也容易被噪声翻转。

@@ -14,11 +14,11 @@
 
 | 术语 | 定义 | 出处 |
 | --- | --- | --- |
-| 线性可分 (Linearly Separable) | 存在一条直线（高维中为一个超平面）把两类点分开；单个神经元只能处理线性可分的问题。 | [神经元][neuron] |
+| 线性可分 (Linearly Separable) | 存在一条直线（高维中为一个超平面）把两类点分开；激活函数单调时，单个神经元只能处理线性可分的问题。 | [神经元][neuron] |
 | XOR 问题 (XOR Problem) | 两个输入不同时输出 $1$、相同时输出 $0$；它不是线性可分的，加一个 ReLU 隐藏层即可解决。 | [神经元][neuron] |
 | 折点 (Kink) | 分段线性函数改变斜率的位置；$\operatorname{ReLU}(\mathbf{w}\cdot\mathbf{x} + b)$ 的折点在 $\mathbf{w}\cdot\mathbf{x} = -b$ 处。 | [神经元][neuron] |
 | 阶跃函数 (Step Function) | $z > 0$ 输出 $1$，否则输出 $0$。权重微调时输出通常不变，无法一点点地训练，因此被 Sigmoid 等平滑函数取代。 | [神经元][neuron] |
-| 感知机 (Perceptron) | 上世纪 50 年代提出的、用阶跃函数输出的单个神经元模型；单层感知机解决不了 XOR（Minsky & Papert, 1969）。 | [神经元][neuron] |
+| 感知机 (Perceptron) | Rosenblatt 于 1958 年提出、用阶跃函数输出的单个神经元模型；单层感知机解决不了 XOR（Minsky & Papert, 1969）。 | [神经元][neuron] |
 | 训练 (Training) | 从大量例子中反复微调权重与偏置，让模型的输出越来越接近正确答案。 | [神经元][neuron] |
 
 ## 反向传播与训练 (Backpropagation & Training)
@@ -37,7 +37,6 @@
 | --- | --- | --- |
 | 层 (Layer) | 一组接收同一输入、并行计算的神经元（或卷积核），输出交给下一层；输入与输出之间的层叫隐藏层 (Hidden Layer)。 | [CNN][cnn] |
 | 摊平 (Flatten) | 把多维张量按固定顺序排成一维向量，如 $224\times224\times3$ 的图片摊平为 $150{,}528$ 维。 | [CNN][cnn] |
-| 特征图 (Feature Map) | 一个卷积核在所有位置的输出排成的二维图，标出“这种图案在哪里”。 | [CNN][cnn] |
 | 步幅 (Stride) | 卷积核每次移动的格数 $s$；$s = 2$ 时输出边长约减半。 | [CNN][cnn] |
 | 填充 (Padding) | 在输入四周补 $p$ 圈 $0$，输出边长为 $\lfloor(n + 2p - k)/s\rfloor + 1$；$s = 1$ 且 $p = (k-1)/2$ 时尺寸不变。 | [CNN][cnn] |
 | 池化 (Pooling) | 无参数地缩小特征图，对每个通道分别进行；最大池化取块内最大值，平均池化取平均值。 | [CNN][cnn] |

@@ -94,7 +94,7 @@
 | 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
 | --- | --- | --- | --- |
 | Key Takeaway | “Each input in the batch independently undergoes the same dot product with the shared weight vector” | 不完整。对线性层的前向计算成立：$z_i$ 只依赖 $\mathbf{x}_i$。但训练时共享的 $\mathbf{w}$ 只得到一个梯度 $\frac{1}{N}\mathbf{X}^T\mathbf{e}$，它是整批样本按误差加权的和；训练模式下的 Batch Normalization 用批统计量做标准化，同一个样本 $\mathbf{x}_1$ 在三种不同的批中分别得到 $0.914$、$1.225$、$1.0$；浮点实现中，结果的最后几位还可能随批大小变化（批量不变性） | 概念入门 §2，AI 拓展 §2、§3、§5，核心要点 |
-| Key Takeaway | “this is the basis of efficient GPU-parallel computation” | 不严谨。样本互不依赖让计算可以并行，但一次点积内部本来就能并行（乘法同时做、求和按二叉树归约）。批量在 GPU 上快，主要是因为共享的 $\mathbf{w}$ 只读一次就能用 $N$ 次，算术强度随 $N$ 增长；只处理一个样本的矩阵乘向量通常受限于显存带宽（如 LLaMA-7B 逐 token 生成时，读权重约需 $6.5$ 毫秒，计算只需约 $0.04$ 毫秒）。另外批量提高的是吞吐量，不是单个样本的延迟 | AI 拓展 §1，核心要点 |
+| Key Takeaway | “this is the basis of efficient GPU-parallel computation” | 不严谨。样本互不依赖让计算可以并行，但一次点积内部本来就能并行（乘法同时做、求和按二叉树归约）。批量在 GPU 上快，主要是因为共享的 $\mathbf{w}$ 只读一次就能用 $N$ 次，算术强度随 $N$ 增长；只处理一个样本的矩阵乘向量通常受限于显存带宽（如 LLaMA-7B 逐 token 生成时，读权重约需 $6.6$ 毫秒，计算只需约 $0.04$ 毫秒）。另外批量提高的是吞吐量，不是单个样本的延迟 | AI 拓展 §1，核心要点 |
 
 ## Problem 23：用点积重构输入信号
 
@@ -130,8 +130,8 @@
 | 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
 | --- | --- | --- | --- |
 | Step 4 | “cos(θ) = 4.5 / (2.236 × 2.693) = 4.5 / 6.021 ≈ 0.7474” | 中间舍入略有瑕疵。$2.236 \times 2.693 = 6.021548$（原题截断为 $6.021$），精确分母为 $\sqrt{36.25} \approx 6.020797$。$4.5 / 6.021 \approx 0.747384$，$4.5 / \sqrt{36.25} \approx 0.747409$；四位有效数字结果均为 $0.7474$，但中间分母不宜随意截断 | Step 4 |
-| Step 5 | “fairly similar (cosine near 1)” | 缺少语境限定。在二维几何中，$\theta \approx 41.63^\circ$ 虽为锐角，但 $\cos\theta \approx 0.75$ 离 $1.0$ 仍有较大差距（例如 $10^\circ$ 对应 $0.985$）；但在高维 NLP 嵌入空间中，由于测度集中现象使两随机向量几乎正交（$\cos \approx 0$），$0.75$ 已属于极高相似度 | Step 5，AI 拓展 §1 |
-| Key Takeaway | “Cosine similarity normalizes the dot product by vector magnitudes... ideal for comparing embeddings in NLP” | 过于绝对。① 模长在 NLP 嵌入中并非纯粹的文档长度或噪声，往往编码了**词频、特异性与模型置信度**（常见高频词或特异性极高的概念模长往往不同），完全抹杀模长可能丢失判别信息；② 工业级向量检索库在查询时极少逐项除以模长算余弦，而是**离线将向量预先 L2 归一化为单位向量**，在线检索时直接用纯点积（MIPS）以最大化吞吐量 | AI 拓展 §2、§4，核心要点 |
+| Step 5 | “fairly similar (cosine near 1)” | 缺少语境限定。在二维几何中，$\theta \approx 41.63^\circ$ 虽为锐角，但 $\cos\theta \approx 0.75$ 离 $1.0$ 仍有较大差距（例如 $10^\circ$ 对应 $0.985$）；在高维嵌入中，若方向各向同性，随机向量的余弦集中在 $0$ 附近（$768$ 维约 $\pm 0.036$），$0.75$ 远高于随机水平，但实际嵌入常常各向异性，要与同一模型上的基线比较 | Step 5，AI 拓展 §3 |
+| Key Takeaway | “Cosine similarity normalizes the dot product by vector magnitudes... ideal for comparing embeddings in NLP” | 过于绝对。① 模长在 NLP 嵌入中并非纯粹的文档长度或噪声，往往与词频、特异性有关（且并非单调关系），完全抹杀模长可能丢失判别信息；② 工业级向量检索库在查询时极少逐项除以模长算余弦，而是**离线将向量预先 L2 归一化为单位向量**，在线检索时直接用纯点积（MIPS）以最大化吞吐量 | AI 拓展 §2、§3，核心要点 |
 
 ## Problem 26：对图像像素行计算点积
 
@@ -152,7 +152,7 @@
 
 | 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
 | --- | --- | --- | --- |
-| Key Takeaway | “High-weight inputs dominate the outcome.” | 有条件（一般不成立）。决定话语权的是**乘积 $x_i w_i$** 而非权重 $w_i$ 本身：当 $\mathbf{x}' = [1, -10, 4]$ 时 $w_2=0.3$ 压倒 $w_1=0.6$ 得 $z=-2.0$；当 $\mathbf{x}'' = [-2, -1, 20]$ 时低权重 $w_3=0.1$ 反向拉正得 $z=+0.5$。只有输入处在同尺度、有界区间（或经置信度校准）时，大权重才稳定主导结局 | 概念入门 §3，Step 7，核心要点 |
+| Key Takeaway | “High-weight inputs dominate the outcome.” | 有条件（一般不成立）。决定话语权的是**乘积 $x_i w_i$** 而非权重 $w_i$ 本身：当 $\mathbf{x}' = [1, -10, 4]$ 时 $w_2=0.3$ 压倒 $w_1=0.6$ 得 $z=-2.0$；当 $\mathbf{x}'' = [-2, -1, 20]$ 时低权重 $w_3=0.1$ 反向拉正得 $z=+0.5$。只有输入处在同尺度、有界区间（或经置信度校准）时，每位专家的影响才以其权重为上限（低权重输入仍可能在接近平局时翻盘） | 概念入门 §3，Step 7，核心要点 |
 | Step 5 | “suggesting a net ‘yes’ decision.” | 隐含零阈值前提。实际神经元与分类器有偏置 $b$：若阈值设为 $1.5$（即 $b = -1.5$），$z_{\text{full}} = 1.3 - 1.5 = -0.2 < 0$（Sigmoid 概率 $\approx 0.4502$），决策即翻转为“否” | Step 6 |
 | Key Takeaway | “This is exactly what a neuron does: it weighs different features by their learned importance.” | 混淆了单纯形加权平均与一般神经元。本题权重满足 $w_i \ge 0$ 且 $\sum w_i = 1$（凸组合，类似静态模型集成、Attention 与 MoE 路由）；一般神经元权重可正可负、总和不受限、还有偏置和非线性激活，且 $\lvert w_i\rvert$ 仅在特征缩放到同尺度且无强共线性时才反映特征重要性 | 概念入门 §2，AI 拓展 §1–§3、§5 |
 
@@ -241,7 +241,7 @@
 
 | 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
 | --- | --- | --- | --- |
-| Key Takeaway | “Each layer in a neural network performs exactly this operation.” | 范围过宽。标准全连接层需在 $\mathbf{W}\mathbf{x}$ 后加偏置并施加非线性激活（否则多层会线性坍塌）；此外残差连接、LayerNorm、卷积和注意力等并不等同于单一静态 $\mathbf{W}\mathbf{x}$；批处理时框架常执行行样本形式 `X @ W.T` | AI 拓展 §1、§4，核心要点 |
+| Key Takeaway | “Each layer in a neural network performs exactly this operation.” | 范围过宽。标准全连接层需在 $\mathbf{W}\mathbf{x}$ 后加偏置并施加非线性激活（否则多层会线性坍塌）；此外 LayerNorm、最大池化和注意力等并不是固定的 $\mathbf{W}\mathbf{x}$（卷积与平均池化仍是固定的稀疏 $\mathbf{W}\mathbf{x}$）；批处理时框架常执行行样本形式 `X @ W.T` | AI 拓展 §1、§4，核心要点 |
 | Key Takeaway | “expanding dimensions creates richer representations.” | 缺少前提条件。仅靠纯线性升维（如 $2\text{D} \to 4\text{D}$ 无激活函数），输出仍被困在 $2$ 维平面内（$\operatorname{rank} \le 2$），不增加线性可分性；必须配合非线性激活函数折弯空间，升维才真正扩展表征能力 | 概念入门 §3，AI 拓展 §2、§4，核心要点 |
 
 ## Problem 35：权重矩阵的转置
@@ -333,7 +333,7 @@ $z_1 = 0.5x_1 - 0.3x_2 + 0.8x_3$ 以及“第 1 行权重有贡献、第 2 行�
 | 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
 | --- | --- | --- | --- |
 | Key Takeaway | “Networks that compress dimensions act as encoders (extracting essential features); networks that expand dimensions act as decoders (reconstructing outputs).” | **以偏概全**。仅对瓶颈自编码器或分类头成立：稀疏自编码器（SAE）的编码器大幅扩维（如 $768\to 16{,}384$）、解码器缩回原维；CNN 编码时空间压缩但通道扩张（$3\to 512$）；Transformer 主干每层宽度恒定（FFN 内部先扩后压），语言模型词嵌入与 LM 输出头也均是扩维 | 文章引言，AI 拓展 §1、§4，核心要点 |
-| Step 4–5 | “Equivalent single transform: z₂ = W₂(W₁x) = (W₂W₁)x where W₂W₁ is 2×4... without nonlinear activations between layers, stacking linear layers collapses to one.” | 补充工程差异。① 数学等价但单样本计算量相差近一倍（$\mathbf{W}_2(\mathbf{W}_1\mathbf{x})$ 只需 $18$ MACs，先算 $\mathbf{W}_2\mathbf{W}_1$ 需 $32$ MACs）；② 大批量无激活推理或 LoRA 部署时反而利用这种可合并性离线合成 $\mathbf{W}_2\mathbf{W}_1$ 以加速推理；③ 加上偏置的两层纯仿射层同样会线性坍塌 | 概念入门 §2，Step 5–6，AI 拓展 §2、§4 |
+| Step 4–5 | “Equivalent single transform: z₂ = W₂(W₁x) = (W₂W₁)x where W₂W₁ is 2×4... without nonlinear activations between layers, stacking linear layers collapses to one.” | 补充工程差异。① 数学等价但单样本计算量相差近一倍（$\mathbf{W}_2(\mathbf{W}_1\mathbf{x})$ 只需 $18$ MACs，先算 $\mathbf{W}_2\mathbf{W}_1$ 需 $32$ MACs）；② 大批量无激活推理时，只有 $mn < k(n+m)$（本题 $8<18$）离线合成 $\mathbf{W}_2\mathbf{W}_1$ 才更省；LoRA 部署是把 $\mathbf{B}\mathbf{A}$ 并入 $\mathbf{W}_0$，推理不增加计算；③ 加上偏置的两层纯仿射层同样会线性坍塌 | 概念入门 §2，Step 5–6，AI 拓展 §2、§4 |
 
 ## Problem 43：分块矩阵乘法
 
@@ -356,7 +356,7 @@ $9$ 次乘法、$6$ 次加法以及 $4$ 个非零元对应 $5/9 \approx 55.6\%$ 
 | 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
 | --- | --- | --- | --- |
 | Step 4 | “Speedup: 9/4 = 2.25× fewer operations.” | 表述不严谨且混淆理论与硬件现实。① $9/4=2.25$ 是“稠密乘法数是稀疏的 $2.25$ 倍”（对应乘法少 $55.6\%$），未给出精确加法数 $\operatorname{nnz}-r_{\text{nz}}$（$1$ 或 $2$ 次）；② 若仍用稠密矩阵存放或在低稀疏度下改用 CSR（$3\times 3$ 下 CSR 需 $48$ 字节反超稠密 $36$ 字节），GPU 上无法获得 $2.25\times$ 实际加速 | 概念入门 §1–§3，Step 3–4、Step 6，AI 拓展 §2、§4 |
-| Key Takeaway | “Modern research shows 90%+ of weights can often be pruned with minimal accuracy loss, dramatically reducing computation and model size for deployment.” | 缺少模型边界与存储条件。① $90\%+$ 无损非结构化剪枝主要见于早期过参数化 CNN（配合微调）；现代充分训练的大语言模型在一次性剪枝下通常止步于约 $50\%$ 非结构化或 **2:4 半结构化稀疏**；② 置零本身不缩减模型大小与计算时间，必须配合 2:4 硬件稀疏或删整行整列的**结构化剪枝**才能兑现部署收益 | 文章引言，概念入门 §2–§3，AI 拓展 §1–§2、§4，核心要点 |
+| Key Takeaway | “Modern research shows 90%+ of weights can often be pruned with minimal accuracy loss, dramatically reducing computation and model size for deployment.” | 缺少模型边界与存储条件。① $90\%+$ 无损非结构化剪枝主要见于早期过参数化 CNN（配合微调）；现代充分训练的大语言模型在一次性剪枝下通常止步于约 $50\%$ 非结构化稀疏，同为 $50\%$ 的 **2:4 半结构化稀疏**精度损失更大；② 置零本身不缩减模型大小与计算时间，必须配合 2:4 硬件稀疏或删整行整列的**结构化剪枝**才能兑现部署收益 | 文章引言，概念入门 §2–§3，AI 拓展 §1–§2、§4，核心要点 |
 
 ## Problem 45：从外积重构矩阵
 
@@ -381,5 +381,5 @@ $9$ 次乘法、$6$ 次加法以及 $4$ 个非零元对应 $5/9 \approx 55.6\%$ 
 | 6. Zero | “W·0 = 0. Zero inputs destroy all information regardless of weights.” | 补充：仅清零线性项，偏置与 Sigmoid/Softmax 下输出非零；$\mathbf{x}=\mathbf{0}$ 清零权重梯度但线性/$\tanh$ 层仍可穿透输入梯度 | 第 3 章小结 #6 |
 | 7. Batch Processing | “Stack inputs as rows; one matrix multiply processes the entire batch.” | 补充：总 MACs 不减少，真正提速源自 SRAM 分块 GEMM 提升算术强度与 Tensor Core 利用率；须与激活显存及优化泛化权衡 | 第 3 章小结 #7 |
 | 8. Feature Mixing | “Each output feature is a weighted combination of ALL input features.” | 补充：可学出稀疏零权重；须按列做 Z-score 标准化才能比较权重大小；多层抽象须配合非线性激活与空间/词元混合算子 | 第 3 章小结 #8 |
-| 10. Sparsity | “Setting weights to zero (pruning) reduces computation with minimal accuracy loss.” | 补充：置零本身不省显存和计算；CSR 索引有盈亏线（低稀疏度或小矩阵反超稠密），且现代 LLM 一次性剪枝常止步于 $\sim 50\%$ 或 2:4 半结构化稀疏 | 第 3 章小结 #10 |
+| 10. Sparsity | “Setting weights to zero (pruning) reduces computation with minimal accuracy loss.” | 补充：置零本身不省显存和计算；CSR 索引有盈亏线（低稀疏度或小矩阵反超稠密），且现代 LLM 一次性剪枝常止步于 $\sim 50\%$ 非结构化稀疏，同为 $50\%$ 的 2:4 掉点更多 | 第 3 章小结 #10 |
 | 11. Outer Product | “a ⊗ b creates a rank-1 matrix. Foundation of attention and low-rank methods.” | 补充：规范记号为 $\mathbf{a}\mathbf{b}^T$ 或 $\mathbf{a}\otimes\mathbf{b}$（含零向量秩为 $0$）；整段注意力 $\mathbf{P}\mathbf{V}=\sum_j \mathbf{P}_{:,j}\mathbf{v}_j^T$ 是外积之和而非单 Query 形式；一维数组勿误写 `a @ b.T` | 第 3 章小结 #11 |

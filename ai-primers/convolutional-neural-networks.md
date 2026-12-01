@@ -1,8 +1,6 @@
 # 卷积神经网络入门 (A Primer on Convolutional Neural Networks)
 
-[Problem 10](../chapter-01-vector-foundations/10-plotting-3d-input-vectors.md)、[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 与 [Problem 16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md) 都提到了卷积神经网络 (Convolutional Neural Network, CNN)，但每次只讲了与当前数学主题相关的一小部分。本文把 CNN 的基础概念放在一起讲清楚：什么是“层”、什么是“通道”、权重怎么数、卷积核怎么滑动、步幅与填充、池化、感受野，以及一个完整的 CNN 如何从图片算出类别。
-
-本文属于 **AI 背景知识 (AI Primers)**：它不是一道编号的数学练习，而是为数学文章中提到的 AI 概念提供背景。阅读前最好已经了解：
+[Problem 10](../chapter-01-vector-foundations/10-plotting-3d-input-vectors.md)、[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md)、[Problem 16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md) 与 [Problem 26](../chapter-02-dot-product/26-apply-dot-product-to-image-pixel-row.md) 都提到了卷积神经网络 (Convolutional Neural Network, CNN)，但每次只讲了与当前数学主题相关的一小部分。本文把 CNN 的基础概念放在一起讲清楚，从“层”与“通道”一直讲到一个完整的 CNN 如何从图片算出类别。阅读前最好已经了解：
 
 * **点积**（[Problem 16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md)）：对应分量相乘，再求和；
 * **神经元**（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md)）：$z = \mathbf{w}\cdot\mathbf{x} + b$，再经过激活函数；
@@ -20,11 +18,7 @@
 
 $$z = \mathbf{w}\cdot\mathbf{x} + b = w_1x_1 + w_2x_2 + \cdots + w_nx_n + b$$
 
-再把 $z$ 送进激活函数（如 ReLU）。其中：
-
-* **权重 (Weights)** $w_1, \ldots, w_n$：神经元给**每一个输入**配的系数，训练时会被调整。**一个神经元有几个输入，就有几个权重。**
-* **偏置 (Bias)** $b$：每个神经元一个。
-* 权重和偏置统称**参数 (Parameters)**，即模型通过训练学到的全部数值（[Problem 9](../chapter-01-vector-foundations/09-comparing-l1-and-l2-norms.md)）。
+再把 $z$ 送进激活函数（如 ReLU）。**权重 (Weights)** $w_1, \ldots, w_n$ 是神经元给每一个输入配的系数，所以**一个神经元有几个输入，就有几个权重**；**偏置 (Bias)** $b$ 每个神经元一个。权重和偏置统称**参数 (Parameters)**，即模型通过训练学到的全部数值（[Problem 9](../chapter-01-vector-foundations/09-comparing-l1-and-l2-norms.md)）。
 
 ### 1.2 层 (Layer)
 
@@ -54,17 +48,7 @@ $$z = \mathbf{w}\cdot\mathbf{x} + b = w_1x_1 + w_2x_2 + \cdots + w_nx_n + b$$
 * 每个神经元有 $n$ 个权重，$m$ 个神经元共有 $n \times m$ 个权重，外加 $m$ 个偏置；
 * 把 $m$ 个权重向量按行叠起来，就是 [Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 中的权重矩阵 $\mathbf{W} \in \mathbb{R}^{m \times n}$，整层的计算是 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。
 
-**小例子**：输入有 $12$ 个数，接 $2$ 个神经元，则权重数为 $12 \times 2 = 24$，$\mathbf{W}$ 的形状是 $2 \times 12$。
-
-在 PyTorch 中，全连接层叫 `nn.Linear`（在 Keras 中叫 `Dense`）：
-
-```python
-import torch.nn as nn
-
-layer = nn.Linear(12, 2)   # 输入 12 维，输出 2 维
-layer.weight.shape         # torch.Size([2, 12])：共 24 个权重
-layer.bias.shape           # torch.Size([2])：2 个偏置
-```
+**小例子**：输入有 $12$ 个数，接 $2$ 个神经元，则权重数为 $12 \times 2 = 24$，$\mathbf{W}$ 的形状是 $2 \times 12$。在 PyTorch 中，全连接层叫 `nn.Linear`：`nn.Linear(12, 2)` 的 `weight` 形状正是 `(2, 12)`，`bias` 形状是 `(2,)`。
 
 ### 1.4 图像在计算机里的样子：像素与通道 (Pixels & Channels)
 
@@ -167,13 +151,13 @@ $$S = \begin{bmatrix} 0 & 30 & 30 & 0 \end{bmatrix}$$
 
 **Step 6: 符号表示方向**
 
-如果反过来是左暗右亮（$[0, 0, 0, 10, 10, 10]$），同一个卷积核得到 $[0, -30, -30, 0]$。正负号说明了边缘的方向；如果后面接 ReLU，负响应会被截成 $0$。因此，要同时检测两种方向的边缘，就需要两个方向相反的卷积核。
+如果反过来是左暗右亮（$[0, 0, 0, 10, 10, 10]$），同一个卷积核得到 $[0, -30, -30, 0]$。正负号说明了边缘的方向；如果后面接 ReLU，负响应会被截成 $0$。因此，要同时检测两种方向的边缘，就需要两个方向相反的卷积核。训练好的网络确实如此：Shang et al. (2016) 发现 AlexNet 浅层的卷积核常常成对出现，一对中的两个近似互为相反数。
 
-> **卷积核是学出来的**：上面的卷积核是手工设计的，用来演示原理。在 CNN 中，卷积核的权重通过训练自动学习，网络自己决定要检测哪些图案。训练好的网络，第一层卷积核通常确实很像各种方向的边缘检测器和颜色检测器。
+> **卷积核是学出来的**：上面的卷积核是手工设计的，用来演示原理。在 CNN 中，卷积核的权重通过训练自动学习（§8.2）；训练好的网络，第一层卷积核通常确实很像各种方向的边缘检测器和颜色检测器。
 
 ### 3.3 一个命名上的细节：卷积 vs. 互相关
 
-上面“直接把卷积核盖在窗口上做点积”的运算，严格来说叫**互相关 (Cross-correlation)**。数学上的**卷积 (Convolution)** 要先把卷积核翻转 $180^\circ$ 再做点积。PyTorch、TensorFlow 等框架的“卷积层”实际计算的都是互相关。由于卷积核是学出来的，网络会直接学成翻转后的样子，两者效果没有区别，所以业界沿用了“卷积”这个名字。只有在使用手工设计的卷积核时，才需要注意区分：§3.2 的卷积核翻转后每行变成 $[-1, 0, 1]$，对同一张左亮右暗的图片，真正的卷积得到 $[0, -30, -30, 0]$，正负号与上面的互相关结果恰好相反（两者的对照另见 [术语表](../chapter-01-vector-foundations/GLOSSARY.md#易混淆概念对照-commonly-confused-pairs)）。
+上面“直接把卷积核盖在窗口上做点积”的运算，严格来说叫**互相关 (Cross-correlation)**。数学上的**卷积 (Convolution)** 要先把卷积核翻转 $180^\circ$ 再做点积。PyTorch、TensorFlow 等框架的“卷积层”实际计算的都是互相关。由于卷积核是学出来的，网络会直接学成翻转后的样子，两者效果没有区别，所以业界沿用了“卷积”这个名字。只有使用手工设计的非对称卷积核时才需要区分（上下、左右都对称的核，如均值核、高斯核，翻转后不变）：§3.2 的卷积核翻转后每行变成 $[-1, 0, 1]$，对同一张左亮右暗的图片，真正的卷积得到 $[0, -30, -30, 0]$，正负号与互相关恰好相反（一维的数值例子见 [Problem 26](../chapter-02-dot-product/26-apply-dot-product-to-image-pixel-row.md) AI 拓展 §4）。
 
 ---
 
@@ -199,7 +183,7 @@ $$S = \begin{bmatrix} 0 & 30 & 30 & 0 \end{bmatrix}$$
 
 $$\text{权重数} = \underbrace{3 \times 3}_{k \times k} \times \underbrace{3}_{C_{\text{in}}} \times \underbrace{64}_{C_{\text{out}}} = 1{,}728, \qquad \text{参数数} = 1{,}728 + \underbrace{64}_{\text{偏置}} = 1{,}792$$
 
-同样处理一张 $224 \times 224$ 的图片，§2 中的全连接层需要约 $1.5$ 亿个权重，而这个卷积层只需要 $1{,}728$ 个，相差约 $87{,}000$ 倍。而且无论图片多大，卷积层的参数量都不变。
+同样处理一张 $224 \times 224$ 的图片，§2 中的全连接层需要约 $1.5$ 亿个权重，而这个卷积层只需要 $1{,}728$ 个，相差约 $87{,}000$ 倍。
 
 > **参数少不等于计算少**：这 $64$ 个卷积核要在 $224 \times 224$ 个位置上各做一次 $27$ 维的点积（取 $p = 1$ 使输出尺寸不变），共 $224 \times 224 \times 64 \times 27 \approx 8{,}670$ 万次乘加 (MAC)。卷积层的特点是“参数少、计算多”，因为同一组权重被反复使用。
 
@@ -213,7 +197,7 @@ $$\text{权重数} = \underbrace{3 \times 3}_{k \times k} \times \underbrace{3}_
 
   $$S(i, j) = \sum_{u=0}^{k-1}\sum_{v=0}^{k-1}\sum_{c=1}^{C_{\text{in}}} X(i+u,\ j+v,\ c)\,K(u, v, c) + b$$
 
-  每个位置仍然只输出**一个数**，这是一次 $k \times k \times C_{\text{in}}$ 维的点积。
+  每个位置仍然只输出**一个数**，这是一次 $k \times k \times C_{\text{in}}$ 维的点积。例如 RGB 输入上的 $3 \times 3$ 卷积是 $27$ 维点积，$256$ 个通道的中间特征图上则是 $3 \times 3 \times 256 = 2{,}304$ 维点积。
 * **多个卷积核**：一层通常有几十到几百个卷积核，每个检测一种图案，各自输出一张特征图。$C_{\text{out}}$ 个卷积核就输出 $C_{\text{out}}$ 张特征图，叠在一起形成 $n' \times n' \times C_{\text{out}}$ 的输出张量。
 * **通道的含义变了**：这些输出特征图就是下一层的“输入通道”。到了中间层，“通道”不再表示颜色，而是表示“第几个卷积核检测到的特征”。
 
@@ -224,7 +208,7 @@ $$\text{参数数} = (k \times k \times C_{\text{in}} + 1) \times C_{\text{out}}
 ### 5.2 步幅 (Stride) 与填充 (Padding)
 
 * **步幅 $s$**：卷积核每次移动几格。§3.2 中 $s = 1$；$s = 2$ 表示每次跳两格，输出的边长约减半。
-* **填充 $p$**：在输入四周补 $p$ 圈 $0$。不填充时，每做一次卷积，输出就比输入小一圈（§3.2 中宽度从 $6$ 变成 $4$），而且边缘像素被扫到的次数比中间少。取 $p = (k - 1)/2$（如 $k = 3$ 时 $p = 1$），可以让输出与输入尺寸相同。
+* **填充 $p$**：在输入四周补 $p$ 圈 $0$。不填充时，每做一次卷积，输出就比输入小一圈（§3.2 中宽度从 $6$ 变成 $4$），而且边缘像素被扫到的次数比中间少。当步幅 $s = 1$ 且 $k$ 为奇数时，取 $p = (k - 1)/2$（如 $k = 3$ 时 $p = 1$），可以让输出与输入尺寸相同。$k$ 为偶数时 $(k - 1)/2$ 不是整数，两侧需要补不同的圈数；$s > 1$ 时输出边长约为 $n/s$。
 
 **输出边长公式**：
 
@@ -247,6 +231,8 @@ $$n' = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1$$
 在 PyTorch 中，一个卷积层是：
 
 ```python
+import torch.nn as nn
+
 conv = nn.Conv2d(in_channels=3, out_channels=64, kernel_size=3, stride=1, padding=1)
 conv.weight.shape   # torch.Size([64, 3, 3, 3])：64 个卷积核，每个 3 x 3 x 3
 conv.bias.shape     # torch.Size([64])
@@ -294,7 +280,7 @@ layer 2:        T             T = g(P,Q,R)  -> depends on a, b, c, d, e
 * **中层**：纹理、角点，以及由边缘组合成的简单形状和部件（如眼睛、车轮）；
 * **深层**：接近完整物体或类别的概念（如人脸、车）。
 
-这种“由局部到整体、由简单到复杂”的组合，正是 [Problem 10](../chapter-01-vector-foundations/10-plotting-3d-input-vectors.md) 所说的“分层抽象”。
+这种“由局部到整体、由简单到复杂”的组合，就是 CNN 的分层抽象 (Hierarchical Abstraction)。
 
 ---
 
@@ -329,15 +315,11 @@ import torch
 import torch.nn as nn
 
 model = nn.Sequential(
-    nn.Conv2d(3, 16, kernel_size=3, padding=1),   # (3, 32, 32)  -> (16, 32, 32)
-    nn.ReLU(),
-    nn.MaxPool2d(2),                              # (16, 32, 32) -> (16, 16, 16)
-    nn.Conv2d(16, 32, kernel_size=3, padding=1),  # (16, 16, 16) -> (32, 16, 16)
-    nn.ReLU(),
-    nn.MaxPool2d(2),                              # (32, 16, 16) -> (32, 8, 8)
-    nn.AdaptiveAvgPool2d(1),                      # (32, 8, 8)   -> (32, 1, 1)，即全局平均池化
-    nn.Flatten(),                                 # (32, 1, 1)   -> (32,)
-    nn.Linear(32, 10),                            # (32,)        -> (10,)，10 个类别的 logits
+    nn.Conv2d(3, 16, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+    nn.Conv2d(16, 32, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+    nn.AdaptiveAvgPool2d(1),                      # 全局平均池化：(32, 8, 8) -> (32, 1, 1)
+    nn.Flatten(),
+    nn.Linear(32, 10),                            # 10 个类别的 logits
 )
 
 x = torch.randn(1, 3, 32, 32)                     # 1 张图片，形状 (N, C, H, W)
@@ -347,7 +329,7 @@ sum(p.numel() for p in model.parameters())        # 5418
 
 ### 8.2 卷积核如何学出来
 
-训练开始时，卷积核的权重是随机初始化的。常用的 He 初始化（[Problem 15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md)）最初就是为使用 ReLU 的深层 CNN 提出的；卷积核的 fan-in 是 $k \times k \times C_{\text{in}}$，第一层为 $3 \times 3 \times 3 = 27$。训练时，网络对比预测与正确答案，通过反向传播计算每个权重的梯度，并按梯度方向调整权重（导数与梯度将在后续章节讲解）。反复迭代后，卷积核会自动变成对任务有用的图案检测器。
+训练开始时，卷积核的权重是随机初始化的。常用的 He 初始化（方差 $2/\text{fan-in}$，[Problem 15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md)）最初就是为使用 ReLU 的深层 CNN 提出的；卷积核的 fan-in 是 $k \times k \times C_{\text{in}}$，第一层为 $3 \times 3 \times 3 = 27$。训练时，网络通过反向传播计算每个权重的梯度，并沿梯度的反方向调整权重（见 [反向传播入门](./backpropagation.md)）。反复迭代后，卷积核会自动变成对任务有用的图案检测器。
 
 ### 8.3 代表性模型
 
@@ -358,7 +340,7 @@ sum(p.numel() for p in model.parameters())        # 5418
 | VGG | 2014 | 全部使用 $3 \times 3$ 小卷积核，把网络堆到 $16$–$19$ 层 |
 | ResNet | 2015 | 引入残差连接（[Problem 14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md)），使上百层的网络可以训练 |
 
-**今天的位置**：2020 年提出的 Vision Transformer (ViT) 用注意力机制处理图像，在大规模数据上表现很强；但 CNN 仍被广泛使用，例如目标检测（YOLO 系列）、医学图像分割（U-Net）和手机端模型（MobileNet）；ConvNeXt（2022）也表明，经过现代化改造的 CNN 依然能与 Transformer 竞争。ViT 的第一步是把图片切成 $16 \times 16$ 的小块 (patch) 并映射成向量，这在实现上通常就是一个卷积核大小与步幅都等于 $16$ 的卷积。
+**今天的位置**：2020 年提出的 Vision Transformer (ViT) 用注意力机制处理图像，在大规模数据上表现很强，但 CNN 仍被广泛使用。ViT 的第一步是把图片切成 $16 \times 16$ 的小块 (patch) 并映射成向量，这在实现上通常就是一个卷积核大小与步幅都等于 $16$ 的卷积。
 
 **不只用于图像**：一维卷积可以处理音频、时间序列和文本，三维卷积可以处理视频和 CT 等医学体数据。
 
@@ -370,50 +352,20 @@ sum(p.numel() for p in model.parameters())        # 5418
 | --- | --- | --- |
 | 每个输出值 | 窗口向量与卷积核向量的点积 | [P10](../chapter-01-vector-foundations/10-plotting-3d-input-vectors.md)、[P16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md) |
 | 加偏置、接 ReLU | 仿射变换加非线性激活；没有非线性会线性坍塌 | [P12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) |
-| 响应越大，越“像”这个图案 | 点积同时受方向与长度影响，响应大也可能只是因为局部像素值大 | [P16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md) |
-| 全连接层的权重 | 权重矩阵 $\mathbf{W} \in \mathbb{R}^{m \times n}$，$\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$ | [P12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) |
-| 卷积层在 GPU 上的计算 | 常被改写成矩阵乘法（im2col / implicit GEMM），本质是大量点积并行执行 | [P16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md) |
-| 卷积核的初始化 | He 初始化：方差 $2/\text{fan-in}$，fan-in $= k \times k \times C_{\text{in}}$ | [P15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md) |
+| 响应越大，越“像”这个图案 | 点积同时受方向与长度影响，响应大也可能只是因为局部像素值大或整体偏亮 | [P16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md)、[P26](../chapter-02-dot-product/26-apply-dot-product-to-image-pixel-row.md) |
+| 卷积层在 GPU 上的计算 | 常被改写成矩阵乘法（im2col / implicit GEMM），本质是大量点积并行执行 | [P16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md)、[P26](../chapter-02-dot-product/26-apply-dot-product-to-image-pixel-row.md) |
 | BatchNorm | 对每个通道，跨 batch 与所有空间位置做标准化 | [P6](../chapter-01-vector-foundations/06-vector-normalization-unit-length-stabilizing-training.md) |
-| ResNet 的残差连接 | 向量相加 $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$ | [P14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md) |
 
 ---
 
 ## 10. 常见误区 (Common Pitfalls)
 
-* **把“层”理解成“图层”**：层是网络中的一组神经元或卷积核；R、G、B 是数据的通道（§1.4）。
-* **以为 RGB 图片上的 $3 \times 3$ 卷积核只有 $9$ 个权重**：它要贯穿全部输入通道，实际是 $3 \times 3 \times 3 = 27$ 个权重。
-* **混淆输出通道数与输入通道数**：输出通道数等于卷积核的个数 $C_{\text{out}}$，与输入有几个通道无关。
-* **以为卷积层参数少，计算量也小**：参数少是因为权重共享，但每个位置都要算一次点积，计算量可能很大（§4.2）。
-* **混淆等变与不变**：卷积层是平移等变的，位置无关的分类结果要靠池化和全局平均池化（§4.1）。
-* **以为卷积核是人工设计的**：除了教学示例，卷积核都是训练出来的。
-* **以为框架里的“卷积”就是数学上的卷积**：实际计算的是互相关（§3.3）。
-
----
-
-## 11. 术语加油站 (Terminology Glossary)
-
-| 中文 | English | 一句话解释 |
-| --- | --- | --- |
-| 层 | Layer | 一组接收同一输入、并行计算的神经元（或卷积核） |
-| 全连接层 | Fully Connected Layer (Linear / Dense) | 每个神经元连接上一层的全部输出 |
-| 通道 | Channel | 每个位置上的不同分量，如 R、G、B，或各张特征图 |
-| 摊平 | Flatten | 把多维张量按固定顺序排成一维向量 |
-| 卷积核 / 滤波器 | Convolution Kernel / Filter | 在输入上滑动、做点积的小权重块 |
-| 特征图 | Feature Map | 一个卷积核在所有位置的输出排成的二维图 |
-| 步幅 | Stride | 卷积核每次移动的格数 |
-| 填充 | Padding | 在输入四周补 $0$，控制输出尺寸 |
-| 池化 / 最大池化 / 平均池化 | Pooling / Max Pooling / Average Pooling | 无参数地缩小特征图 |
-| 全局平均池化 | Global Average Pooling (GAP) | 把每张特征图平均成一个数 |
-| 感受野 | Receptive Field | 一个输出值所依赖的原始输入区域 |
-| 局部连接 / 权重共享 | Local Connectivity / Weight Sharing | 只看局部 / 所有位置共用同一组权重 |
-| 平移等变 / 平移不变 | Translation Equivariance / Invariance | 输入平移时输出跟着平移 / 输出不变 |
-| 归纳偏置 | Inductive Bias | 模型结构中事先内置的假设 |
-| 互相关 | Cross-correlation | 不翻转卷积核的“卷积”，框架实际计算的运算 |
+* **以为 RGB 图片上的 $3 \times 3$ 卷积核只有 $9$ 个权重**：它要贯穿全部输入通道，实际是 $3 \times 3 \times 3 = 27$ 个权重（§4.2）。
+* **混淆输出通道数与输入通道数**：输出通道数等于卷积核的个数 $C_{\text{out}}$，与输入有几个通道无关（§5.1）。
 
 ---
 
 > **核心要点 (Key Takeaway)**:  
 > **CNN 的核心运算是卷积核在图像上的滑动点积：每个位置做一次“对应相乘、再求和”，得到一张标出“这种图案在哪里”的特征图。**
 >
-> 与全连接层相比，卷积层靠**局部连接**保留空间结构，靠**权重共享**把参数量从上亿降到几千，并因此具备**平移等变**：同一个图案在任何位置都能被同一个卷积核认出。把“卷积 → 激活 → 池化”层层堆叠，感受野不断扩大，特征从边缘、纹理逐步组合成物体，最后由全局池化和全连接层输出类别。
+> 与全连接层相比，卷积层靠**局部连接**保留空间结构，靠**权重共享**把参数量从上亿降到几千，并具备**平移等变**：同一个图案在任何位置都能被同一个卷积核认出。“卷积 → 激活 → 池化”层层堆叠，感受野不断扩大，特征从边缘、纹理逐步组合成物体。

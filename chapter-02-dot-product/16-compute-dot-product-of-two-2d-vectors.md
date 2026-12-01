@@ -1,14 +1,12 @@
 # 两个二维向量的点积：对应相乘，再求和 (Compute the Dot Product of Two 2D Vectors: Multiply, Then Sum)
 
-第 1 章已经多次用到点积 (Dot Product)：[Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md) 用它定义夹角与余弦相似度，[Problem 11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md) 用它计算投影，[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 用它写出神经元的加权求和 $z = \mathbf{w}\cdot\mathbf{x} + b$。但在那些地方，它都只是一个辅助工具。从本章开始，点积成为主角。
-
-点积值得单独用一章来讲，因为它是神经网络中**最基本、执行次数最多的运算**。每个神经元的加权求和、注意力机制里 Query 与 Key 的打分、卷积核在图像上每一次滑动得到的响应，归根结底都是同一个计算：**把对应分量相乘，再把乘积加起来**。本章会依次手算点积、从几何上把它理解为相似度的度量、把它放进神经元，最后看它如何驱动 Transformer 的注意力机制。
+第 1 章已经多次用到点积 (Dot Product)：[Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md) 用它定义夹角与余弦相似度，[Problem 11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md) 用它计算投影，[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 用它写出神经元的加权求和 $z = \mathbf{w}\cdot\mathbf{x} + b$。从本章开始，点积成为主角，因为它是神经网络中**最基本、执行次数最多的运算**。每个神经元的加权求和、注意力机制里 Query 与 Key 的打分、卷积核在图像上每一次滑动得到的响应，归根结底都是同一个计算：**把对应分量相乘，再把乘积加起来**。本章会依次手算点积、从几何上把它理解为相似度的度量、把它放进神经元，最后看它如何驱动 Transformer 的注意力机制。
 
 本章的核心公式：
 
 $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots + a_nb_n = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$$
 
-中间的求和是**代数定义**，告诉我们怎么算；最右边是**几何意义**，告诉我们算出来的数代表什么。本篇先用一个最小的例子把代数定义算熟，再证明这两种写法为什么相等。
+中间的求和是**代数定义**，告诉我们怎么算；最右边是**几何意义**，告诉我们算出来的数代表什么。本篇用一个最小的例子算熟代数定义，再证明两种写法相等。
 
 ---
 
@@ -16,7 +14,7 @@ $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots 
 
 ### 1. 代数定义：对应分量相乘，再求和
 
-* **生活例子**：在超市买了 $3$ 瓶牛奶和 $1$ 袋面包，单价分别是 $1$ 元和 $2$ 元，总价是 $3\times 1 + 1\times 2 = 5$ 元。“数量向量” $[3, 1]$ 与“单价向量” $[1, 2]$ 的点积，就是总价。牛奶的数量只能乘牛奶的单价，不能乘面包的单价，所以要**按位置配对**。
+* **生活例子**：买 $3$ 瓶牛奶和 $1$ 袋面包，单价分别是 $1$ 元和 $2$ 元，总价 $3\times 1 + 1\times 2 = 5$ 元就是“数量向量” $[3, 1]$ 与“单价向量” $[1, 2]$ 的点积。牛奶的数量只能乘牛奶的单价，所以要**按位置配对**。
 * **数学表述**：两个**同维度**向量 $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ 的点积，是把第 $i$ 个分量与第 $i$ 个分量相乘，再把这 $n$ 个乘积相加：
 
   $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i$$
@@ -25,12 +23,12 @@ $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots 
 * **四个要点**：
   * **结果是一个标量，不是向量**。因此点积也叫**标量积 (Scalar Product)**；在线性代数中，它是 $\mathbb{R}^n$ 上的标准**内积 (Inner Product)**。
   * **维度必须相同**：$[3, 1]$ 与 $[1, 2, 5]$ 无法逐一配对，不能做点积。
-  * **位置的含义必须对齐**：第 $i$ 个分量在两个向量中要描述同一件事，比如同一个特征、同一个商品。如果把其中一个向量的分量顺序打乱，算出的数就没有意义了（与 [Problem 14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md) 中向量相加要求的“位置语义对齐”是同一个道理）。
+  * **位置的含义必须对齐**：第 $i$ 个分量在两个向量中要描述同一件事，比如同一个特征、同一个商品；打乱一个向量的分量顺序，算出的数就没有意义了（与 [Problem 14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md) 中向量相加的“位置语义对齐”同理）。
   * **与逐元素乘法的关系**：先做 [Problem 4](../chapter-01-vector-foundations/04-scalar-vector-multiplication-scaling-signals.md) 中的逐元素乘法（Hadamard 积）$\mathbf{a}\odot\mathbf{b} = [a_1b_1, \ldots, a_nb_n]$，再把各分量加起来，就是点积：$\mathbf{a}\cdot\mathbf{b} = \sum_i (\mathbf{a}\odot\mathbf{b})_i$。逐元素乘法的结果仍是向量，点积多做了一步求和，把向量压缩成一个数。按 [Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 的转置记号，点积也可以写成 $\mathbf{a}^T\mathbf{b}$。
 
 ### 2. 几何意义：$\|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$ 从哪里来？
 
-[Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md) 直接使用了 $\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$，并把它的推导留到了本章。下面给出两种推导。
+[Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md) 直接使用了 $\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$，这里给出两种推导。
 
 **推导一（二维情形，用极坐标）**：由 [Problem 8](../chapter-01-vector-foundations/08-feature-space-data-points-as-vectors.md)，二维向量可以写成“长度 + 方向角”的极坐标形式。设 $\mathbf{a}$、$\mathbf{b}$ 与 $x$ 轴正方向的夹角（方向角）分别为 $\alpha$、$\beta$：
 
@@ -47,7 +45,9 @@ $$\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\,(\cos\alpha\cos\be
 * 几何上，**余弦定理 (Law of Cosines)** 给出：$\|\mathbf{a} - \mathbf{b}\|^2 = \|\mathbf{a}\|^2 + \|\mathbf{b}\|^2 - 2\,\|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$；
 * 代数上，按点积的定义展开（即 [Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md) 中的距离–余弦关系）：$\|\mathbf{a} - \mathbf{b}\|^2 = \|\mathbf{a}\|^2 + \|\mathbf{b}\|^2 - 2\,\mathbf{a}\cdot\mathbf{b}$。
 
-两式左边相同，比较右边即得 $\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$。在高维空间中，两个不共线的向量张成一个过原点的平面（[Problem 11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md)），这个三角形就落在该平面内，所以余弦定理照样成立。两个向量共线时三角形退化为线段，此时 $\theta = 0^\circ$ 或 $180^\circ$，可以直接验证等式仍然成立。若其中一个是零向量，点积为 $0$，夹角则没有定义。
+两式左边相同，比较右边即得 $\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$（两个向量共线时三角形退化为线段，$\theta = 0^\circ$ 或 $180^\circ$，可以直接验证等式仍然成立）。
+
+**更高维中的夹角**：上面的推导用到了三角形的内角，在二维、三维中它是能画出来、量出来的几何量。更高维的空间里，夹角没有独立于点积的定义，所以反过来**用点积定义夹角**：$\cos\theta = \mathbf{a}\cdot\mathbf{b}/(\|\mathbf{a}\|\,\|\mathbf{b}\|)$。这个定义要成立，右边必须落在 $[-1, 1]$ 中，这由柯西-施瓦茨不等式保证（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) 概念入门 §2 只用点积的展开式证明了它）；在二维、三维中，这样定义的夹角与量出来的一致。若其中一个是零向量，点积为 $0$，夹角没有定义。
 
 ### 3. 点积的符号说明了什么
 
@@ -67,7 +67,6 @@ $$\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\,(\cos\alpha\cos\be
 
 - **向量 (Vectors)**: $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$，本题 $n = 2$；$a_i, b_i$ 为它们的第 $i$ 个分量
 - **点积 (Dot Product)**: $\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i$，也写作 $\mathbf{a}^T\mathbf{b}$
-- **求和符号 (Summation)**: $\sum_{i=1}^{n}$，把 $i = 1, 2, \ldots, n$ 对应的各项加起来
 - **模长 (Magnitude / L2 Norm)**: $\|\mathbf{a}\| = \sqrt{\mathbf{a}\cdot\mathbf{a}}$（[Problem 5](../chapter-01-vector-foundations/05-vector-magnitude-l2-norm-weight-decay.md)）
 - **夹角 (Angle)**: $\theta \in [0^\circ, 180^\circ]$，两个非零向量之间的夹角
 - **方向角 (Direction Angle)**: $\alpha, \beta$，向量与 $x$ 轴正方向的夹角，用 $\operatorname{atan2}(y, x)$ 计算（[Problem 8](../chapter-01-vector-foundations/08-feature-space-data-points-as-vectors.md)）
@@ -95,7 +94,6 @@ $$\mathbf{a} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}, \qquad \mathbf{b} = \begin{
 
 | 题目中的说法 | 数学上在问什么 | 要做的事 |
 | --- | --- | --- |
-| “把对应分量相乘再求和” | 先逐元素相乘（Hadamard 积），再把乘积加成一个数 | 按位置配对相乘、求和（概念入门 §1，Step 1–3） |
 | “计算点积 $\mathbf{a}\cdot\mathbf{b}$” | 结果是一个标量；代数定义 $\sum a_ib_i$ 与几何形式 $\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\cos\theta$ 给出同一个数 | 算出点积，再用几何形式验证（概念入门 §2，Step 4） |
 
 #### 计算示意图 (Computation Diagram)
@@ -126,7 +124,7 @@ $$\mathbf{a} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}, \qquad \mathbf{b} = \begin{
 ```
 
 * 从原点 $O$ 出发的陡线 `/` 是 $\mathbf{b} = [1, 2]$，下方较平的线是 $\mathbf{a} = [3, 1]$，两者的夹角是 $45^\circ$（Step 4）。
-* 上方从 $\mathbf{b}$ 的终点连到 $\mathbf{a}$ 的终点的线段是 $\mathbf{a} - \mathbf{b} = [2, -1]$。它恰好与 $\mathbf{b}$ 垂直，所以从 $\mathbf{a}$ 向 $\mathbf{b}$ 所在直线作垂线，垂足正好落在 $\mathbf{b}$ 的终点（Step 5）。
+* 上方从 $\mathbf{b}$ 的终点连到 $\mathbf{a}$ 的终点的线段是 $\mathbf{a} - \mathbf{b} = [2, -1]$。它恰好与 $\mathbf{b}$ 垂直，所以 $\mathbf{a}$ 在 $\mathbf{b}$ 所在直线上的垂足正好是 $\mathbf{b}$ 的终点（Step 5）。
 
 ---
 
@@ -164,21 +162,19 @@ $$\alpha = \operatorname{atan2}(1, 3) \approx 18.43^\circ, \qquad \beta = \opera
 
 $$\|\mathbf{a}\|\,\|\mathbf{b}\|\cos 45^\circ = \sqrt{50}\cdot\frac{\sqrt{2}}{2} = \frac{\sqrt{100}}{2} = 5 \;\checkmark$$
 
-代数定义与几何形式给出了同一个数。
-
 **Step 5（补充）: 用投影理解“5”这个数**
 
 由 [Problem 11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md)，$\mathbf{a}$ 在 $\mathbf{b}$ 方向上的标量投影为 $\operatorname{comp}_{\mathbf{b}}(\mathbf{a}) = \mathbf{a}\cdot\mathbf{b}/\|\mathbf{b}\|$，移项即得：
 
 $$\mathbf{a}\cdot\mathbf{b} = \|\mathbf{b}\| \times \operatorname{comp}_{\mathbf{b}}(\mathbf{a}) = \sqrt{5} \times \frac{5}{\sqrt{5}} = \sqrt{5} \times \sqrt{5} = 5$$
 
-也就是说，**点积 = 一个向量的长度 × 另一个向量在它方向上的投影长度**。本题有一个巧合：$\mathbf{a}$ 在 $\mathbf{b}$ 方向上的投影长度 $\sqrt{5}$ 恰好等于 $\|\mathbf{b}\|$，所以向量投影 $\operatorname{proj}_{\mathbf{b}}(\mathbf{a}) = \frac{5}{5}\,\mathbf{b} = \mathbf{b}$，残差 $\mathbf{a} - \mathbf{b} = [2, -1]$ 与 $\mathbf{b}$ 正交：
+即**点积 = 一个向量的长度 × 另一个向量在它方向上的投影长度**。本题有一个巧合：$\mathbf{a}$ 在 $\mathbf{b}$ 方向上的投影长度 $\sqrt{5}$ 恰好等于 $\|\mathbf{b}\|$，所以向量投影 $\operatorname{proj}_{\mathbf{b}}(\mathbf{a}) = \frac{5}{5}\,\mathbf{b} = \mathbf{b}$，残差 $\mathbf{a} - \mathbf{b} = [2, -1]$ 与 $\mathbf{b}$ 正交：
 
 $$(\mathbf{a} - \mathbf{b})\cdot\mathbf{b} = 2 \times 1 + (-1) \times 2 = 0 \;\checkmark$$
 
 这正是几何示意图中的直角：$O$、$\mathbf{b}$ 的终点、$\mathbf{a}$ 的终点构成一个直角三角形，直角在 $\mathbf{b}$ 的终点处。又因为 $\theta = 45^\circ$，它还是等腰直角三角形：两条直角边 $\|\mathbf{b}\| = \|\mathbf{a} - \mathbf{b}\| = \sqrt{5}$，斜边 $\|\mathbf{a}\| = \sqrt{10} = \sqrt{2}\cdot\sqrt{5}$ $\checkmark$。
 
-反过来投影也成立：$\operatorname{comp}_{\mathbf{a}}(\mathbf{b}) = 5/\sqrt{10} \approx 1.581$，而 $\|\mathbf{a}\| \times 1.581 \approx 3.1623 \times 1.581 \approx 5$。两种看法得到同一个点积，这也体现了交换律。
+反过来，$\|\mathbf{a}\| \times \operatorname{comp}_{\mathbf{a}}(\mathbf{b}) = \sqrt{10} \times 5/\sqrt{10} = 5$，这体现了交换律。
 
 ---
 
@@ -195,21 +191,20 @@ $$(\mathbf{a} - \mathbf{b})\cdot\mathbf{b} = 2 \times 1 + (-1) \times 2 = 0 \;\c
 | 卷积 | 图像局部窗口展开成的像素向量 | 卷积核权重 | 特征图 (Feature Map) 上该位置的值 | [P10](../chapter-01-vector-foundations/10-plotting-3d-input-vectors.md)、[CNN 入门](../ai-primers/convolutional-neural-networks.md) |
 | 语言模型输出层 | 最后一层的隐藏向量 $\mathbf{h}$ | unembedding 矩阵中某个词对应的那一行 | 该词的 logit，经 Softmax 变为下一个词的概率 | [P12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) |
 
-常说点积“决定神经元的激活强度 (activation strength)”，更准确地说，需要分清两步：
+常说点积“决定神经元的激活强度 (activation strength)”，准确地说要分清两步：
 
 * **点积（加偏置）给出预激活值**：取 $b = 0$，则 $z = \mathbf{w}\cdot\mathbf{x} = 5$；
 * **激活函数给出激活值**：ReLU 输出 $\max(0, 5) = 5$，Sigmoid 输出 $1/(1 + e^{-5}) \approx 0.9933$。
 
-点积决定了 $z$ 的大小与正负，激活函数再把 $z$ 变成最终的激活强度。没有激活函数，层层堆叠的点积只会坍塌成一个线性变换（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 的“线性坍塌”）。完整的“点积 → 加偏置 → 激活”计算见 [Problem 18](./18-dot-product-in-a-single-neuron.md)。
+点积决定了 $z$ 的大小与正负，激活函数再把 $z$ 变成最终的激活强度。没有激活函数，层层堆叠的点积只会坍塌成一个线性变换（“线性坍塌”，[Problem 42](../chapter-03-matrix-multiplication/42-compute-output-shape-after-two-layer-multiplications.md) 概念入门 §2）。完整的“点积 → 加偏置 → 激活”计算见 [Problem 18](./18-dot-product-in-a-single-neuron.md)。
 
 ### 2. 从一次点积到矩阵乘法：GPU 在算什么
 
-* **一次 $n$ 维点积**需要 $n$ 次乘法和 $n - 1$ 次加法。硬件上通常写成 $n$ 次**乘加 (Multiply-Accumulate, MAC)**：$s \leftarrow s + a_i b_i$。统计算力时，1 次乘加一般计为 2 次浮点运算 (FLOPs)。
+* **一次 $n$ 维点积**需要 $n$ 次乘法和 $n - 1$ 次加法，硬件上通常写成 $n$ 次**乘加 (Multiply-Accumulate, MAC)**：$s \leftarrow s + a_i b_i$。统计算力时，1 次乘加一般计为 2 次浮点运算 (FLOPs)。
 * **矩阵乘向量**（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md)）：输出的每个分量是矩阵的一行与输入向量的点积。
 * **矩阵乘矩阵**：$\mathbf{C} = \mathbf{A}\mathbf{B}$ 的每个元素 $C_{ij}$ 是 $\mathbf{A}$ 的第 $i$ 行与 $\mathbf{B}$ 的第 $j$ 列的点积。$(m \times n)$ 矩阵乘以 $(n \times p)$ 矩阵，要做 $m \cdot p$ 次长度为 $n$ 的点积（手算一个 $2 \times 2$ 的完整例子见 [Problem 31](../chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md)）。
-* **规模感**：在隐藏维度为 $4096$ 的模型中（如 LLaMA-7B），一个 $4096 \times 4096$ 的线性层每处理一个 token，就要做 $4096$ 次 $4096$ 维的点积，共 $4096^2 \approx 1678$ 万次乘加。
 
-大模型在训练与推理中，绝大部分计算都花在这类矩阵乘法上。GPU 的 Tensor Core 等专用单元，就是为大规模并行地执行乘加而设计的。为什么要把很多个样本凑成一批再算，见 [Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §1。本题这次 $2$ 维点积，就是这一切计算的最小单位。
+大模型的计算绝大部分花在这类矩阵乘法上：一个 $4096 \times 4096$ 的线性层每处理一个 token，就要做 $4096$ 次 $4096$ 维的点积，共约 $1678$ 万次乘加。GPU 怎样并行地执行这些乘加、为什么要把样本凑成一批，见 [Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §1 与 [Problem 38](../chapter-03-matrix-multiplication/38-multiply-batch-of-4-inputs-by-weight-matrix.md) AI 拓展 §1。
 
 ### 3. 点积会丢失信息：神经元“看不见”某些方向
 
@@ -222,11 +217,10 @@ $$(\mathbf{a} - \mathbf{b})\cdot\mathbf{b} = 2 \times 1 + (-1) \times 2 = 0 \;\c
 | $[1, 2]$ | $1 + 4 = 5$ |
 | $[-1, 3]$ | $-1 + 6 = 5$ |
 
-四个不同的输入得到完全相同的 $5$，因为它们都落在直线 $x_1 + 2x_2 = 5$ 上。任意两个输入之差都与 $\mathbf{w}$ 正交，例如 $[5, 0] - [3, 1] = [2, -1]$，而 $[2, -1]\cdot[1, 2] = 0$。
+四个不同的输入得到完全相同的 $5$，因为它们都落在直线 $x_1 + 2x_2 = 5$ 上。所以 $\mathbf{w}\cdot\mathbf{x} = \mathbf{w}\cdot\mathbf{x}'$ 推不出 $\mathbf{x} = \mathbf{x}'$（消去律不成立），只能推出两者之差与 $\mathbf{w}$ 正交，例如 $[5, 0] - [3, 1] = [2, -1]$，而 $[2, -1]\cdot[1, 2] = 0$。
 
 * **结论**：一个神经元只“看得见”输入沿权重方向 $\mathbf{w}$ 的分量（[Problem 11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md) 的投影），与 $\mathbf{w}$ 垂直的变化完全被忽略。使 $\mathbf{w}\cdot\mathbf{x}$ 取同一个值的所有输入构成一条**等值线 (Level Set)**，在 $n$ 维中是一个超平面。[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 中的决策边界 $\mathbf{w}\cdot\mathbf{x} + b = 0$ 就是其中 $z = 0$ 的那一条。
-* **为什么网络需要很多神经元**：一个神经元只看一个方向。一层 $m$ 个神经元的权重向量（权重矩阵的 $m$ 行）提供 $m$ 个观察方向，再配合非线性激活层层组合，网络才能区分复杂的输入。
-* **消去律不成立**：$\mathbf{w}\cdot\mathbf{x} = \mathbf{w}\cdot\mathbf{x}'$ 推不出 $\mathbf{x} = \mathbf{x}'$，只能推出 $\mathbf{w}\cdot(\mathbf{x} - \mathbf{x}') = 0$，即两者之差与 $\mathbf{w}$ 正交。
+* **为什么网络需要很多神经元**：一层 $m$ 个神经元的权重向量（权重矩阵的 $m$ 行）提供 $m$ 个观察方向，再配合非线性激活层层组合，网络才能区分复杂的输入。
 
 ### 4. 点积同时度量方向与长度
 
@@ -238,12 +232,7 @@ $$(\mathbf{a} - \mathbf{b})\cdot\mathbf{b} = 2 \times 1 + (-1) \times 2 = 0 \;\c
 | $\mathbf{a} = [3, 1]$（自身） | $10$ | $1$（$0^\circ$） |
 | $4\mathbf{b} = [4, 8]$ | $20$ | $0.7071$（$45^\circ$） |
 
-$4\mathbf{b}$ 的点积最大，但它与 $\mathbf{a}$ 的方向一致程度不如 $\mathbf{a}$ 自身。所以“点积越大越相似”只有在长度受控时才成立。工程上的对应做法：
-
-* **向量检索**：先对嵌入做 L2 归一化，此时内积等于余弦相似度（[Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md)）；
-* **注意力**：除以 $\sqrt{d_k}$ 是为了抑制点积的方差随维度 $d_k$ 增长，避免 Softmax 饱和（[Problem 15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md)）；它不消除各个向量之间的长度差异。若要控制 $\mathbf{q}$、$\mathbf{k}$ 的长度，需要 QK-Norm 这类对 Query、Key 本身做归一化的方法。
-
-不归一化时，长度也参与打分。是否要把长度从相似度中剥离，取决于任务。
+$4\mathbf{b}$ 的点积最大，方向却不如 $\mathbf{a}$ 自身一致，所以“点积越大越相似”只有在长度受控时才成立。工程上怎样处理长度（先归一化再比较、保留长度的最大内积搜索、注意力中的 QK-Norm），见 [Problem 17](./17-interpret-dot-product-as-similarity.md) AI 拓展 §1。
 
 ### 5. 代数性质与代码实现
 
@@ -279,23 +268,11 @@ PyTorch 中的 `torch.dot(x, y)` 只接受一维张量；批量计算时一般�
 ### 6. 常见误区 (Common Pitfalls)
 
 * **把逐元素乘法当成点积**：`a * b` 得到的是向量 $[3, 2]$，还差一步求和。
-* **维度不一致**：二维向量不能与三维向量做点积，代码会直接报形状不匹配的错误。
-* **点积大不等于更相似**：长度会放大点积（§4）。比较方向时应使用余弦相似度，或先做归一化。
-* **点积为 $0$ 的含义**：对非零向量，它意味着夹角为 $90^\circ$；但零向量与任何向量的点积都是 $0$，此时没有夹角可言。
-* **由点积相等推出向量相等**：§3 中四个不同的输入与同一个权重的点积都是 $5$。
-
-### 7. 术语加油站 (Terminology Glossary)
-
-* **点积 / 内积 / 标量积 (Dot Product / Inner Product / Scalar Product)**：$\mathbf{a}\cdot\mathbf{b} = \sum_i a_ib_i$，结果是标量。严格地说，内积是更一般的概念，点积是 $\mathbb{R}^n$ 上的标准内积。
-* **余弦定理 (Law of Cosines)**：三角形中 $c^2 = a^2 + b^2 - 2ab\cos\theta$，$\theta$ 是边 $a$、$b$ 的夹角；本章用它证明点积的几何形式。
-* **乘加 (Multiply-Accumulate, MAC)**：$s \leftarrow s + a_ib_i$，点积与矩阵乘法在硬件中的基本操作。
-* **双线性 (Bilinearity)**：对两个参数分别都是线性的，点积就具有这一性质。
-* **等值线 (Level Set)**：使 $\mathbf{w}\cdot\mathbf{x}$ 取同一个值的所有输入；二维中是一条与 $\mathbf{w}$ 垂直的直线，$n$ 维中是一个超平面。
-* **unembedding**：语言模型输出层的矩阵 $\mathbf{W}_U \in \mathbb{R}^{V \times d}$（$V$ 为词表大小），它的第 $k$ 行与最后的隐藏向量的点积就是第 $k$ 个词的 logit。
+* **点积为 $0$ 就以为夹角是 $90^\circ$**：零向量与任何向量的点积都是 $0$，此时没有夹角可言。
 
 ---
 
 > **核心要点 (Key Takeaway)**:  
 > **点积就是对应分量相乘、再求和：$\mathbf{a}\cdot\mathbf{b} = 3 \times 1 + 1 \times 2 = 5$。它把两个向量压缩成一个标量，这个标量同时反映了方向的一致程度和两个向量的长度：$5 = \sqrt{10}\cdot\sqrt{5}\cdot\cos 45^\circ$。**
 >
-> 点积是每个人工神经元的核心运算：输入与权重的点积再加上偏置，得到预激活值 $z$，$z$ 经过激活函数后才成为神经元的激活强度。同一个运算还给出注意力分数、卷积响应和语言模型输出层的 logits。把成千上万次点积并行起来就是矩阵乘法，这也是 GPU 在训练与推理中做得最多的工作。
+> 点积是全连接层、卷积层中神经元的核心运算：加上偏置得到预激活值 $z$，$z$ 经过激活函数才成为激活强度；同一个运算还给出注意力分数和输出层的 logits，成批并行起来就是矩阵乘法。它的局限是长度也参与打分：要比较方向，应使用余弦相似度或先做归一化。

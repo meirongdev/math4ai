@@ -1,8 +1,8 @@
 # 3×2 矩阵乘以 2×4 权重矩阵：维度规则与网络形状 (Multiply 3×2 by 2×4 Weight Matrix: Dimension Rules and Layer Shapes)
 
-[Problem 31](./31-multiply-2x2-matrices.md) 用两个 $2 \times 2$ 方阵演练了矩阵乘法 $C_{ij} = \mathbf{A}_{i,:}\cdot\mathbf{B}_{:,j}$。但在真实的神经网络里，参与相乘的矩阵**几乎从来不是方阵**：输入是一批样本（行数等于批大小，列数等于输入特征维数），权重矩阵的行列数则由这一层“吃进多少维、输出多少个神经元”决定。本篇把方法直接推广到两个大小不同的**矩形矩阵 (Rectangular Matrix)**：用 $3 \times 2$ 的矩阵 $\mathbf{A}$ 乘以 $2 \times 4$ 的矩阵 $\mathbf{B}$。
+[Problem 31](./31-multiply-2x2-matrices.md) 用两个 $2 \times 2$ 方阵演练了矩阵乘法 $C_{ij} = \mathbf{A}_{i,:}\cdot\mathbf{B}_{:,j}$。但真实网络里的矩阵**几乎从来不是方阵**：输入批的行数是批大小、列数是特征维数，权重矩阵的形状由这一层“吃进多少维、输出多少个神经元”决定。本篇用 $3 \times 2$ 的 $\mathbf{A}$ 乘以 $2 \times 4$ 的 $\mathbf{B}$，把方法推广到**矩形矩阵 (Rectangular Matrix)**。
 
-形状一旦不再对称，很多在方阵上容易被遮住的规律就会立刻显出来：交换顺序后 $\mathbf{B}\mathbf{A}$ 根本无法相乘；内侧维度 $n = 2$ 与左右外侧维度 $m = 3$、$p = 4$ 在神经网络中各自扮演完全不同的角色；甚至当内侧维度小于两侧时，它还会把输出矩阵的秩限制在一个更低维的子空间里。
+形状不再对称后，方阵上被遮住的规律就显出来了：$\mathbf{B}\mathbf{A}$ 根本无法相乘；内侧维度 $n = 2$ 与外侧维度 $m = 3$、$p = 4$ 在网络中分工不同；内侧维度小于两侧时，还会限制输出矩阵的秩。
 
 ---
 
@@ -20,20 +20,18 @@ A: (3 x 2)   @   B: (2 x 4)   ->   C: (3 x 4)
     3                    4         outer: kept as output shape (3 x 4)
 ```
 
-把 $(m \times n)$ 乘以 $(n \times p)$ 拆成两步来读：
-
-* **为什么内侧必须相等（$n = 2$）**：$C_{ij} = \mathbf{A}_{i,:}\cdot\mathbf{B}_{:,j}$ 是 $\mathbf{A}$ 的第 $i$ 行与 $\mathbf{B}$ 的第 $j$ 列做点积。$\mathbf{A}$ 每行有 $2$ 个数，$\mathbf{B}$ 每列也必须有 $2$ 个数，才能一一配对相乘再相加。在求和 $\sum_{k=1}^{2} A_{ik}B_{kj}$ 中，下标 $k$ 被加掉了，所以内侧维度 $2$ 在结果中**消失**。
-* **为什么外侧留下来（$3 \times 4$）**：$\mathbf{A}$ 有 $m = 3$ 行可选，$\mathbf{B}$ 有 $p = 4$ 列可选，一共有 $3 \times 4 = 12$ 种“行配列”的组合，按原先行号、列号排好，就得到 $3 \times 4$ 的矩阵 $\mathbf{C}$。
+* **内侧 $n = 2$ 必须相等**：$\mathbf{A}$ 每行 $2$ 个数要与 $\mathbf{B}$ 每列的 $2$ 个数一一配对；下标 $k$ 在 $\sum_{k=1}^{2} A_{ik}B_{kj}$ 中被加掉，所以 $2$ 在结果中**消失**。
+* **外侧 $3 \times 4$ 留下**：$3$ 行与 $4$ 列共有 $12$ 种“行配列”的组合，按行号、列号排好就是 $3 \times 4$ 的 $\mathbf{C}$。
 * **方阵 vs. 矩形矩阵的三点差异**：
-  1. **交换顺序可能直接报错**：$\mathbf{A}\mathbf{B}$ 是 $(3 \times 2)(2 \times 4)$，内侧 $2 = 2$ 可以乘；反过来 $\mathbf{B}\mathbf{A}$ 是 $(2 \times 4)(3 \times 2)$，内侧 $4 \ne 3$，**根本没有定义**。只有当 $m = p$ 时，反过来才能乘，但形状也会变成 $n \times n$ 而不再是 $m \times m$（除非 $m = n = p$）。
-  2. **行长与列长不同，混用行列立刻出错**：$2 \times 2$ 方阵的行和列长度都是 $2$，手算时不小心取了 $\mathbf{B}$ 的第 $1$ 行也不会触发长度不匹配；但在本题中， $\mathbf{A}$ 每行长 $2$、$\mathbf{B}$ 每行长 $4$，误把行配行就会马上发现长度对不上。
-  3. **没有行列式与迹**：行列式和迹只对方阵定义（[Problem 31](./31-multiply-2x2-matrices.md) 概念入门 §1、Problem 31 Step 8–9）。对矩形矩阵做手算校验，依靠的是列和校验、行和校验与外积展开（Step 7）。
+  1. **交换顺序可能直接报错**：$\mathbf{B}\mathbf{A}$ 是 $(2 \times 4)(3 \times 2)$，内侧 $4 \ne 3$，**没有定义**（Step 8）。只有 $m = p$ 时反过来才能乘，形状也从 $m \times m$ 变成 $n \times n$（除非 $m = n$）。
+  2. **混用行列立刻出错**：$2 \times 2$ 方阵的行和列都长 $2$，误取 $\mathbf{B}$ 的行不会触发长度不匹配；本题 $\mathbf{A}$ 每行长 $2$、$\mathbf{B}$ 每行长 $4$，误把行配行马上就对不上。
+  3. **没有行列式与迹**：二者只对方阵定义（[Problem 31](./31-multiply-2x2-matrices.md) 概念入门 §1）。矩形矩阵的手算校验靠列和、行和与外积展开（Step 7）。
 
 ### 2. “输入 × 权重”的批处理约定：三个维度的不同分工
 
 [Problem 31](./31-multiply-2x2-matrices.md) AI 拓展 §1 采用的是数学教材常见的**列样本约定**：权重矩阵 $\mathbf{W}$ 在左，输入批 $\mathbf{X}_{\text{col}}$ 每列放一个样本，算 $\mathbf{W}\mathbf{X}_{\text{col}}$。而在深度学习框架（NumPy、TensorFlow/Keras 以及转置之后的 PyTorch）中，最常用的是**行样本（批优先）约定**：把一批输入放在左边、权重矩阵放在右边，计算 $\mathbf{C} = \mathbf{X}\mathbf{W}_{\text{row}}$。
 
-把本题的 $\mathbf{A}$ ($3 \times 2$) 看作一批输入 $\mathbf{X}$、$\mathbf{B}$ ($2 \times 4$) 看作权重矩阵 $\mathbf{W}_{\text{row}}$，三个维度 $(m, n, p) = (3, 2, 4)$ 的分工如下：
+把 $\mathbf{A}$ ($3 \times 2$) 看作一批输入 $\mathbf{X}$、$\mathbf{B}$ ($2 \times 4$) 看作权重矩阵 $\mathbf{W}_{\text{row}}$，三个维度的分工如下：
 
 | 维度 | 位置 | 本题取值 | 在 $\mathbf{X}\mathbf{W}_{\text{row}}$ 中的含义 | 层间传递时会怎样 |
 | --- | --- | --- | --- | --- |
@@ -41,17 +39,17 @@ A: (3 x 2)   @   B: (2 x 4)   ->   C: (3 x 4)
 | $n$ | 内侧维度 | $2$ | **输入特征数** $d_{\text{in}}$：每个样本有 $2$ 个特征，每个神经元也有 $2$ 个权重 | 在点积求和中消去，必须与上一层输出一致 |
 | $p$ | 右侧外维度 | $4$ | **输出神经元数** $d_{\text{out}}$：$\mathbf{B}$ 的每列是一个神经元的权重向量 | 成为输出 $\mathbf{C}$ 的列数，也是下一层的 $d_{\text{in}}$ |
 
-这样排开后，输出矩阵 $\mathbf{C} \in \mathbb{R}^{3 \times 4}$ 的含义非常直观：
+于是输出 $\mathbf{C} \in \mathbb{R}^{3 \times 4}$ 中：
 
 * **第 $i$ 行 $\mathbf{C}_{i,:}$**：第 $i$ 个样本经过这 $4$ 个神经元后的 $4$ 维预激活向量；
 * **第 $j$ 列 $\mathbf{C}_{:,j}$**：第 $j$ 个神经元对这 $3$ 个样本分别打出的分数，这正是 [Problem 22](../chapter-02-dot-product/22-batch-dot-product-across-four-inputs.md) 概念入门 §1 讲的 $\mathbf{X}\mathbf{w}_j$；
 * **元素 $C_{ij}$**：第 $i$ 个样本与第 $j$ 个神经元的权重向量 $\mathbf{B}_{:,j}$ 的点积。
 
-两种约定只是同一张表转了个身：由乘积的转置规则（[Problem 31](./31-multiply-2x2-matrices.md) AI 拓展 §1），
+两种约定只是同一张表转了个身。由转置规则（[Problem 31](./31-multiply-2x2-matrices.md) AI 拓展 §1），
 
 $$\big(\mathbf{X}\mathbf{W}_{\text{row}}\big)^T = \mathbf{W}_{\text{row}}^T\mathbf{X}^T = \mathbf{W}_{\text{col}}\mathbf{X}_{\text{col}}$$
 
-左乘（列样本）与右乘（行样本）算出的 $12$ 个数完全相同，只是行列互换（Step 8）。
+两种约定算出的 $12$ 个数相同，只是行列互换（Step 8）。
 
 ### 3. 内侧维度也是“秩的瓶颈”：为什么 (3 × 2)(2 × 4) 的秩不超过 2
 
@@ -59,16 +57,16 @@ $$\big(\mathbf{X}\mathbf{W}_{\text{row}}\big)^T = \mathbf{W}_{\text{row}}^T\math
 
 $$\mathbf{A}\mathbf{B} = \mathbf{A}_{:,1}\mathbf{B}_{1,:} + \mathbf{A}_{:,2}\mathbf{B}_{2,:}$$
 
-每个外积都是秩不超过 $1$ 的矩阵，因此相加之后**矩阵的秩满足上界**：
+每个外积都是秩不超过 $1$ 的矩阵，而秩对加法满足 $\operatorname{rank}(\mathbf{P} + \mathbf{Q}) \le \operatorname{rank}(\mathbf{P}) + \operatorname{rank}(\mathbf{Q})$，所以 $n$ 个外积之和的秩**至多是 $n$**：
 
-$$\operatorname{rank}(\mathbf{A}\mathbf{B}) \le \min\big(\operatorname{rank}(\mathbf{A}),\,\operatorname{rank}(\mathbf{B})\big) \le \min(m, n, p)$$
+$$\operatorname{rank}(\mathbf{A}\mathbf{B}) \le n$$
 
-一般一个 $3 \times 4$ 的矩阵秩最高可以是 $3$；但只要它是由 $(3 \times 2)$ 乘以 $(2 \times 4)$ 得到的，它的秩就**至多是 $2$**。几何上看：
+一般 $3 \times 4$ 矩阵的秩最高是 $3$，但由 $(3 \times 2)(2 \times 4)$ 得到的矩阵秩**至多是 $2$**。行视角与列视角还给出更紧的上界 $\operatorname{rank}(\mathbf{A}\mathbf{B}) \le \min\big(\operatorname{rank}(\mathbf{A}),\,\operatorname{rank}(\mathbf{B})\big) \le \min(m, n, p)$：
 
-* **按行看**（[Problem 31](./31-multiply-2x2-matrices.md) AI 拓展 §2 的行视角）：$\mathbf{C}$ 的 $3$ 行都是 $\mathbf{B}$ 的**那 $2$ 行**的线性组合，所以 $3$ 个 $4$ 维输出向量全部落在 $\mathbb{R}^4$ 里的同一个 $2$ 维平面内；
-* **按列看**：$\mathbf{C}$ 的 $4$ 列都是 $\mathbf{A}$ 的**那 $2$ 列**的线性组合，所以 $4$ 个 $3$ 维列向量也全部落在 $\mathbb{R}^3$ 里的同一个 $2$ 维平面内。
+* **按行看**（[Problem 31](./31-multiply-2x2-matrices.md) AI 拓展 §2 的行视角）：$\mathbf{C}$ 的 $3$ 行都是 $\mathbf{B}$ 的**那 $2$ 行**的线性组合，所以 $3$ 个 $4$ 维输出向量全部落在 $\mathbf{B}$ 的行空间里，这是 $\mathbb{R}^4$ 中至多 $\operatorname{rank}(\mathbf{B})$ 维的子空间，故 $\operatorname{rank}(\mathbf{C}) \le \operatorname{rank}(\mathbf{B})$；
+* **按列看**：$\mathbf{C}$ 的 $4$ 列都是 $\mathbf{A}$ 的**那 $2$ 列**的线性组合，所以 $4$ 个 $3$ 维列向量全部落在 $\mathbf{A}$ 的列空间里，故 $\operatorname{rank}(\mathbf{C}) \le \operatorname{rank}(\mathbf{A})$。本题 $\mathbf{A}$ 的两列线性无关，这个列空间就是 $\mathbb{R}^3$ 里的一个 $2$ 维平面。
 
-在神经网络中这意味着：把 $2$ 维输入线性升维到 $4$ 维（$2 \to 4$），在加上偏置和**非线性激活函数**之前，这 $4$ 个输出通道其实只有 $2$ 个独立自由度；反过来，若把高维空间先压到小维度再展开（如 $D \to r \to D$ 的瓶颈层或 LoRA，见 [Problem 23](../chapter-02-dot-product/23-reconstruct-input-signal-using-dot-product.md) AI 拓展 §4），正是主动利用内侧维度 $r$ 来控制秩与参数量。
+在神经网络中这意味着：把 $2$ 维输入线性升维到 $4$ 维，在加上**非线性激活函数**之前，$4$ 个输出通道只有 $2$ 个独立自由度；多层线性扩维也无法增加自由度。反过来，$D \to r \to D$ 的瓶颈层或 LoRA 正是主动用内侧维度 $r$ 控制秩与参数量（[Problem 45](./45-reconstruct-matrix-from-outer-product.md) AI 拓展 §1）。
 
 ---
 
@@ -98,15 +96,14 @@ $$\operatorname{rank}(\mathbf{A}\mathbf{B}) \le \min\big(\operatorname{rank}(\ma
 
 $$\mathbf{A} = \begin{bmatrix} 1 & 2 \\ 3 & 4 \\ 5 & 6 \end{bmatrix} \in \mathbb{R}^{3 \times 2}, \qquad \mathbf{B} = \begin{bmatrix} 1 & 2 & 3 & 4 \\ 5 & 6 & 7 & 8 \end{bmatrix} \in \mathbb{R}^{2 \times 4}$$
 
-按行写成代码列表为 `A = [[1, 2], [3, 4], [5, 6]]` 与 `B = [[1, 2, 3, 4], [5, 6, 7, 8]]`。若把 $\mathbf{A}$ 视作 $3$ 个 $2$ 维输入样本、$\mathbf{B}$ 视作 $2 \to 4$ 的权重矩阵，则 $m=3,\ n=2,\ p=4$。
+按行写成代码为 `A = [[1, 2], [3, 4], [5, 6]]` 与 `B = [[1, 2, 3, 4], [5, 6, 7, 8]]`。
 
 #### 题意解读 (Reading the Problem)
 
 | 题目中的说法 | 数学上在问什么 | 要做的事 |
 | --- | --- | --- |
-| “将 $\mathbf{A}$（$3 \times 2$）乘以 $\mathbf{B}$（$2 \times 4$）” | 计算 $\mathbf{C} = \mathbf{A}\mathbf{B}$，注意顺序不能写成 $\mathbf{B}\mathbf{A}$ | 先检查内侧维度是否匹配，再按行配列逐项求点积（Step 1–5） |
-| “用 $(m \times n)(n \times p) = (m \times p)$ 核对输出形状” | $m=3,\ n=2,\ p=4$，内侧 $2=2$ 消去，外侧 $3 \times 4$ 保留 | 确定结果共有 $3$ 行 $4$ 列（$12$ 个元素），再逐行填满（Step 2–6） |
-| “权重矩阵（$2 \times 4$）” | 对应行样本约定 $\mathbf{X}\mathbf{W}_{\text{row}}$：$2$ 个输入特征映射到 $4$ 个输出神经元 | 算完后用校验和、外积展开与秩检查验算（Step 7–8） |
+| “用 $(m \times n)(n \times p) = (m \times p)$ 核对输出形状” | $m=3,\ n=2,\ p=4$：内侧 $2=2$ 消去，外侧 $3 \times 4$ 保留 | 检查形状、确定 $12$ 个元素（Step 1–2），逐行算出（Step 3–6） |
+| “权重矩阵（$2 \times 4$）” | 行样本约定 $\mathbf{X}\mathbf{W}_{\text{row}}$：$3$ 个样本、$2$ 个输入特征、$4$ 个输出神经元（概念入门 §2） | 用校验和、外积展开与秩验算，再看交换顺序（Step 7–8） |
 
 #### 形状与计算示意图 (Shape & Computation Diagram)
 
@@ -124,8 +121,7 @@ row 3 -> [  5   6  ]      [  35      46      57      68   ]
            (3 x 2)
 ```
 
-* **把 $\mathbf{C}$ 放在 $\mathbf{A}$ 的右边、$\mathbf{B}$ 的下方**：$\mathbf{A}$ 有几行（$3$ 行），$\mathbf{C}$ 就有几行；$\mathbf{B}$ 有几列（$4$ 列），$\mathbf{C}$ 就有几列。
-* **每个 $C_{ij}$ 都在“$\mathbf{A}$ 的第 $i$ 行”与“$\mathbf{B}$ 的第 $j$ 列”的交叉点**：例如最右下角的 $C_{34} = 68$，向左看是 $\mathbf{A}_{3,:} = [5, 6]$，向上看是 $\mathbf{B}_{:,4} = [4, 8]$，$5 \times 4 + 6 \times 8 = 20 + 48 = 68$。
+$\mathbf{C}$ 放在 $\mathbf{A}$ 的右边、$\mathbf{B}$ 的下方，所以行数跟 $\mathbf{A}$、列数跟 $\mathbf{B}$；每个 $C_{ij}$ 位于 $\mathbf{A}$ 第 $i$ 行与 $\mathbf{B}$ 第 $j$ 列的交叉点，例如 $C_{34} = [5, 6]\cdot[4, 8] = 68$。
 
 ---
 
@@ -135,7 +131,7 @@ row 3 -> [  5   6  ]      [  35      46      57      68   ]
 
 $$\mathbf{A}\text{ 的形状为 } 3 \times \mathbf{2}, \qquad \mathbf{B}\text{ 的形状为 } \mathbf{2} \times 4$$
 
-$\mathbf{A}$ 的列数等于 $\mathbf{B}$ 的行数（内侧维度 $2 = 2$ $\checkmark$），每组点积都是 $2$ 维向量配 $2$ 维向量，因此 $\mathbf{A}\mathbf{B}$ 有定义。注意如果反过来算 $\mathbf{B}\mathbf{A}$，内侧维度分别是 $4$ 和 $3$（$4 \ne 3$），无法相乘。
+$\mathbf{A}$ 的列数等于 $\mathbf{B}$ 的行数（内侧维度 $2 = 2$ $\checkmark$），每组点积都是 $2$ 维向量配 $2$ 维向量，因此 $\mathbf{A}\mathbf{B}$ 有定义（反过来的 $\mathbf{B}\mathbf{A}$ 见 Step 8）。
 
 **Step 2: 确定输出形状与计算量**
 
@@ -143,7 +139,7 @@ $\mathbf{A}$ 的列数等于 $\mathbf{B}$ 的行数（内侧维度 $2 = 2$ $\che
 
 $$(3 \times 2)\,(2 \times 4) = (3 \times 4)$$
 
-结果矩阵 $\mathbf{C}$ 共有 $3 \times 4 = 12$ 个元素，需要做 $12$ 次 $2$ 维点积，总计 $3 \times 2 \times 4 = 24$ 次乘法与 $3 \times 4 \times (2 - 1) = 12$ 次加法（即 $24$ 次乘加，约 $48$ FLOPs，见 [Problem 16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md) AI 拓展 §2）。
+结果矩阵 $\mathbf{C}$ 共有 $3 \times 4 = 12$ 个元素，需要做 $12$ 次 $2$ 维点积，总计 $3 \times 2 \times 4 = 24$ 次乘法与 $3 \times 4 \times (2 - 1) = 12$ 次加法（即 $24$ 次乘加，约 $48$ FLOPs，见 [Problem 38](./38-multiply-batch-of-4-inputs-by-weight-matrix.md) AI 拓展 §1）。
 
 **Step 3: 计算第 1 行（$\mathbf{A}_{1,:} = [1, 2]$ 分别与 $\mathbf{B}$ 的 $4$ 列做点积）**
 
@@ -182,11 +178,11 @@ $$\mathbf{C} = \mathbf{A}\mathbf{B} = \begin{bmatrix} 11 & 14 & 17 & 20 \\ 23 & 
 
 代码列表形式为 `[[11, 14, 17, 20], [23, 30, 37, 44], [35, 46, 57, 68]]`。
 
-观察每行和每列都有清晰的等差规律：每往右一列，固定加 $[1 + 2,\ 3 + 4,\ 5 + 6]^T = [3, 7, 11]^T$（因为 $\mathbf{B}$ 的每一列比前一列多 $[1, 1]^T$）；每往下一行，固定加 $[2(1)+2(5),\ 2(2)+2(6),\ 2(3)+2(7),\ 2(4)+2(8)] = [12, 16, 20, 24]$（因为 $\mathbf{A}$ 的每一行比前一行多 $[2, 2]$）。
+每行和每列都是等差的：每往右一列，固定加 $[1 + 2,\ 3 + 4,\ 5 + 6]^T = [3, 7, 11]^T$（因为 $\mathbf{B}$ 的每一列比前一列多 $[1, 1]^T$）；每往下一行，固定加 $[2(1)+2(5),\ 2(2)+2(6),\ 2(3)+2(7),\ 2(4)+2(8)] = [12, 16, 20, 24]$（因为 $\mathbf{A}$ 的每一行比前一行多 $[2, 2]$）。
 
 **Step 7（补充）: 校验和、外积展开与秩的验证**
 
-矩形矩阵没有行列式，可以用 [Problem 31](./31-multiply-2x2-matrices.md) Step 7–8 中的**校验和**与**外积展开**交叉核对：
+用 [Problem 31](./31-multiply-2x2-matrices.md) Step 7–8 的**校验和**与**外积展开**交叉核对：
 
 * **列和校验**：$\mathbf{1}_3^T\mathbf{A} = [1+3+5,\ 2+4+6] = [9, 12]$，乘以 $\mathbf{B}$：
   $$[9, 12]\begin{bmatrix} 1 & 2 & 3 & 4 \\ 5 & 6 & 7 & 8 \end{bmatrix} = [9 + 60,\ 18 + 72,\ 27 + 84,\ 36 + 96] = [69, 90, 111, 132]$$
@@ -200,12 +196,12 @@ $$\mathbf{C} = \mathbf{A}\mathbf{B} = \begin{bmatrix} 11 & 14 & 17 & 20 \\ 23 & 
 
 **Step 8（补充）: 交换顺序会怎样？$\mathbf{B}\mathbf{A}$ 不存在，但 $\mathbf{B}^T\mathbf{A}^T = \mathbf{C}^T$**
 
-* 直接把 $\mathbf{A}$ 和 $\mathbf{B}$ 调换，写成 $\mathbf{B}\mathbf{A}$，形状变成 $(2 \times \mathbf{4})(\mathbf{3} \times 2)$：内侧 $4 \ne 3$，**不能相乘**。
-* 如果把两个矩阵**既调换顺序、又各自转置**，形状就变成 $(4 \times \mathbf{2})(\mathbf{2} \times 3) = (4 \times 3)$：
+* 直接调换写成 $\mathbf{B}\mathbf{A}$，形状是 $(2 \times \mathbf{4})(\mathbf{3} \times 2)$：内侧 $4 \ne 3$，**不能相乘**。
+* **既调换顺序、又各自转置**，形状变成 $(4 \times \mathbf{2})(\mathbf{2} \times 3) = (4 \times 3)$：
 
 $$\mathbf{B}^T\mathbf{A}^T = \begin{bmatrix} 1 & 5 \\ 2 & 6 \\ 3 & 7 \\ 4 & 8 \end{bmatrix}\begin{bmatrix} 1 & 3 & 5 \\ 2 & 4 & 6 \end{bmatrix} = \begin{bmatrix} 11 & 23 & 35 \\ 14 & 30 & 46 \\ 17 & 37 & 57 \\ 20 & 44 & 68 \end{bmatrix} = \mathbf{C}^T$$
 
-这正是矩阵乘积的转置法则 $(\mathbf{A}\mathbf{B})^T = \mathbf{B}^T\mathbf{A}^T$：当 $\mathbf{A}$ 是 $(N \times d_{\text{in}})$ 的行样本批、$\mathbf{B}$ 是 $(d_{\text{in}} \times d_{\text{out}})$ 的权重矩阵时，列样本约定 $\mathbf{W}_{\text{col}}\mathbf{X}_{\text{col}}$ 算出的正好就是这个 $4 \times 3$ 的 $\mathbf{C}^T$。
+这就是转置法则 $(\mathbf{A}\mathbf{B})^T = \mathbf{B}^T\mathbf{A}^T$：列样本约定 $\mathbf{W}_{\text{col}}\mathbf{X}_{\text{col}}$ 算出的正是这个 $4 \times 3$ 的 $\mathbf{C}^T$（概念入门 §2）。
 
 ---
 
@@ -213,9 +209,7 @@ $$\mathbf{B}^T\mathbf{A}^T = \begin{bmatrix} 1 & 5 \\ 2 & 6 \\ 3 & 7 \\ 4 & 8 \e
 
 ### 1. 在神经网络中追踪多层形状：维度规则真正约束了什么？
 
-很多人初学维度规则时，会以为“外侧维度决定了每层能有多少个神经元”。这其实把**批维度**和**网络宽度**混在了一起。让我们把本题的 $(3 \times 2)(2 \times 4) = (3 \times 4)$ 放进一个三层全连接网络（MLP），实际追踪一次张量形状、参数量与计算量：
-
-设批大小 $N = 3$、输入特征 $d_0 = 2$，各层输出宽度依次选为 $d_1 = 4$、$d_2 = 3$、$d_3 = 1$（忽略激活函数与偏置对形状的影响）：
+初学者常以为“外侧维度决定了每层能有多少个神经元”，这把**批维度**和**网络宽度**混在了一起。把本题放进一个三层全连接网络（MLP）追踪一次形状、参数量与计算量：批大小 $N = 3$、输入特征 $d_0 = 2$，各层输出宽度选为 $d_1 = 4$、$d_2 = 3$、$d_3 = 1$（激活函数不改变形状）：
 
 | 层 | 输入形状 | 权重形状 $\mathbf{W}_l$ | 偏置形状 $\mathbf{b}_l$ | 输出形状 | 权重 + 偏置参数量 | 本层乘加数 (MACs) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -224,52 +218,34 @@ $$\mathbf{B}^T\mathbf{A}^T = \begin{bmatrix} 1 & 5 \\ 2 & 6 \\ 3 & 7 \\ 4 & 8 \e
 | 第 3 层 | $(3, 3)$ | $(3, 1)$ | $(1,)$ | $(3, 1)$ | $3 \times 1 + 1 = 4$ | $3 \times 3 \times 1 = 9$ |
 | 合计 | — | — | — | $(3, 1)$ | $31$ | $69$（约 $138$ FLOPs） |
 
-这张表清楚地说明了维度规则到底约束了什么、又没有约束什么：
+这张表说明了维度规则约束什么、不约束什么：
 
-1. **左外侧维度 $m = 3$ 是批大小，不是神经元数**：从头到尾每一层的输出第一维都是 $3$，表示 $3$ 个样本各自独立向前传播（[Problem 22](../chapter-02-dot-product/22-batch-dot-product-across-four-inputs.md) AI 拓展 §2）。网络设计者并不靠它决定神经元数量。
-2. **每层的神经元数 $d_l$ 可以自由选择**：第 1 层选 $4$、第 2 层选 $3$、第 3 层选 $1$——每一层想放多少个神经元都可以（仅受任务需要、算力与显存限制），维度规则不会把 $d_l$ 卡死。
-3. **维度规则真正约束的是“相邻两层的接口必须对齐”**：一旦第 1 层把输出宽度定成 $4$，第 2 层的权重矩阵第一维就**必须**是 $4$；一旦第 2 层输出 $3$，第 3 层输入就**必须**是 $3$。换句话说，**前一层的右侧外维度，必须等于下一层的内侧维度**。
-4. **偏置靠广播加上，不改变形状**：$\mathbf{b}_1 \in \mathbb{R}^4$ 与神经元数相同，通过广播（[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md) AI 拓展 §6）加到 $(3, 4)$ 的每一行上，输出仍是 $(3, 4)$。参数量只由 $d_{\text{in}}$ 与 $d_{\text{out}}$ 决定（$d_{\text{in}}d_{\text{out}} + d_{\text{out}}$），与批大小 $N$ 无关；计算量 $N d_{\text{in}} d_{\text{out}}$ 则与批大小 $N$ 成正比。
+1. **左外侧维度 $m = 3$ 是批大小，不是神经元数**：每一层输出的第一维都是 $3$，即 $3$ 个样本各自独立向前传播（[Problem 22](../chapter-02-dot-product/22-batch-dot-product-across-four-inputs.md) AI 拓展 §2）。批大小从 $3$ 改成 $64$，网络结构与参数量都不变。
+2. **每层的神经元数 $d_l$ 可以自由选择**：$4$、$3$、$1$ 都只受任务、算力与显存限制，维度规则不会把 $d_l$ 卡死。
+3. **维度规则真正约束的是相邻两层的接口**：第 1 层输出宽度定成 $4$，第 2 层权重的第一维就**必须**是 $4$。即**前一层的右侧外维度必须等于下一层的内侧维度**。
+4. **偏置靠广播加上，不改变形状**：$\mathbf{b}_1 \in \mathbb{R}^4$ 广播（[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md) AI 拓展 §6）到 $(3, 4)$ 的每一行。参数量 $d_{\text{in}}d_{\text{out}} + d_{\text{out}}$ 与批大小 $N$ 无关，计算量 $N d_{\text{in}} d_{\text{out}}$ 则与 $N$ 成正比。
 
-另外不要忘记：如果在第 1 层（$2 \to 4$）和第 2 层（$4 \to 3$）之间**不放非线性激活函数**（如 ReLU、GELU），由结合律 $(\mathbf{X}\mathbf{W}_1)\mathbf{W}_2 = \mathbf{X}(\mathbf{W}_1\mathbf{W}_2)$（[Problem 31](./31-multiply-2x2-matrices.md) AI 拓展 §3），两层会坍塌成一个等效的 $(2 \times 3)$ 矩阵（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) AI 拓展 §2），而且中间虽然先扩到 $4$ 维，它的秩依然被外侧较小的 $2$ 卡住。只有在中间加上非线性激活函数，升到 $4$ 维才有实际意义。
+若第 1 层与第 2 层之间**不放非线性激活函数**，两层会坍塌成一个 $(2 \times 3)$ 矩阵 $\mathbf{W}_1\mathbf{W}_2$（[Problem 42](./42-compute-output-shape-after-two-layer-multiplications.md) 概念入门 §2），其秩不超过 $2$（概念入门 §3）。
 
 ### 2. PyTorch vs. TensorFlow/Keras：为什么 `nn.Linear(2, 4)` 的权重形状是 `(4, 2)`？
 
-如果读者对照本题在 PyTorch 里写 `layer = nn.Linear(in_features=2, out_features=4)`，打印 `layer.weight.shape` 时往往会惊讶地发现：它不是 `(2, 4)`，而是 **`(4, 2)`**！
-
-两大主流框架在“数学怎么算”上完全一致，但在“权重矩阵怎么存”上正好互为转置：
-
-| 框架与层 | 权重参数的名字与存储形状 | 前向传播时的运算 | 输入 `(3, 2)` 时的输出形状 |
-| --- | --- | --- | --- |
-| 本题（行样本直接右乘） | $\mathbf{B}$：`(2, 4)` | `A @ B` | `(3, 4)` |
-| TensorFlow / Keras `Dense(4)` | `kernel`：`(2, 4)` | `X @ kernel + bias` | `(3, 4)` |
-| PyTorch `nn.Linear(2, 4)` | `weight`：`(4, 2)` | `X @ weight.T + bias` | `(3, 4)` |
-
-PyTorch 之所以把 `weight` 存成 `(out_features, in_features) = (4, 2)`，有两个工程与数学原因：
-
-* **每个神经元的权重在内存里连续**：在行优先存储下，`(4, 2)` 的第 $j$ 行就是第 $j$ 个神经元的完整权重向量，相邻存放；而 `(2, 4)` 里第 $j$ 个神经元的权重分布在每行的第 $j$ 列，内存不连续。
-* **与列向量数学公式统一**：在数学书的列向量约定 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$ 中，$\mathbf{W}$ 本身就是 `(out_features, in_features)`（[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md) AI 拓展 §6）。前向时算 `X @ weight.T`（等价于 $(\mathbf{W}\mathbf{X}^T)^T$），底层 BLAS / cuBLAS 库支持直接传 `transb=True` 标志完成转置乘法，不需要真的在显存里复制一份转置后的矩阵。
+在 PyTorch 里写 `layer = nn.Linear(in_features=2, out_features=4)`，`layer.weight.shape` 是 **`(4, 2)`** 而不是本题的 `(2, 4)`：PyTorch 按 `(out_features, in_features)` 存权重，前向计算 `X @ weight.T + bias`；Keras `Dense(4)` 的 `kernel` 则按 `(in, out)` 存成 `(2, 4)`，与本题的 $\mathbf{B}$ 相同。两种写法算出的输出都是 `(3, 4)`。PyTorch 为什么这样存、`weight.T` 为什么不复制内存，以及两种框架的完整对照，见 [Problem 39](./39-linear-layer-as-a-matrix-equation.md) AI 拓展 §1。
 
 ### 3. 高维张量的批量矩阵乘法：Transformer 中的 `(B, T, d_model)`
 
-真实的深度学习输入常常不止两个维度。例如 Transformer 中，一个批次有 $B$ 条文本、每条有 $T$ 个 token、每个 token 是 $d_{\text{model}}$ 维向量，激活张量 $\mathbf{X}$ 的形状是三维的 `(B, T, d_model)`。
-
-用三维张量乘以二维权重矩阵 $\mathbf{W}_{\text{up}} \in \mathbb{R}^{d_{\text{model}} \times d_{\text{ff}}}$ 时，`@`（`matmul`）仍然只看**最后两个维度**：
+Transformer 中一个批次有 $B$ 条文本、每条 $T$ 个 token、每个 token 是 $d_{\text{model}}$ 维向量，激活张量形状是 `(B, T, d_model)`。乘以二维权重 $\mathbf{W}_{\text{up}} \in \mathbb{R}^{d_{\text{model}} \times d_{\text{ff}}}$ 时，`@`（`matmul`）只看**最后两个维度**：
 
 ```text
 X: (B, T, d_model)   @   W_up: (d_model, d_ff)   ->   H: (B, T, d_ff)
           ^                     ^
           +----------+----------+   inner: d_model == d_model
-    ^  ^                                  ^
-    B, T (batch dims, m = B * T)          d_ff (new width p)
+    ^  ^                                 ^
+    B, T (batch dims, m = B * T)         d_ff (new width p)
 ```
 
-* 在逻辑上，前面所有批次维 `(B, T)` 可以并成一行长 $m = B \times T$ 的大矩阵，变成和本题一模一样的 $(m \times d_{\text{model}})(d_{\text{model}} \times d_{\text{ff}}) = (m \times d_{\text{ff}})$，再把 $m$ 还原回 `(B, T)`。
-* **示例**：设 $B = 2,\ T = 8,\ d_{\text{model}} = 512$，Transformer FFN 层先把特征从 $512$ 升维到 $d_{\text{ff}} = 2048$，再降回 $512$（与本题 $2 \to 4$ 的“窄到宽”映射如出一辙）：
-  * 上投影：`(2, 8, 512) @ (512, 2048) -> (2, 8, 2048)`，计算量 $16 \times 512 \times 2048 = 16{,}777{,}216$ 次乘加；
-  * 激活后下投影：`(2, 8, 2048) @ (2048, 512) -> (2, 8, 512)`，同样 $16{,}777{,}216$ 次乘加。
-  * 两块权重共 $2 \times 512 \times 2048 = 2{,}097{,}152$ 个参数，**与 $B$ 和 $T$ 无关**：不管输入句子是 $8$ 个 token 还是 $8192$ 个 token，权重形状始终只看特征维度 $(d_{\text{in}}, d_{\text{out}})$。
-* **对照注意力分数 $\mathbf{Q}\mathbf{K}^T$**：当左、右两侧都是高维张量时（如多头注意力中 $\mathbf{Q}, \mathbf{K} \in \mathbb{R}^{B \times H \times T \times d_k}$），`Q @ K.transpose(-2, -1)` 保留相同的批维度 `(B, H)`，只对最后两维做 `(T, d_k) @ (d_k, T) -> (T, T)`（[Problem 29](../chapter-02-dot-product/29-compute-attention-score-using-dot-product.md) AI 拓展 §1）。
+* 逻辑上，批次维 `(B, T)` 可以并成 $m = B \times T$ 行，变成和本题一样的 $(m \times d_{\text{model}})(d_{\text{model}} \times d_{\text{ff}}) = (m \times d_{\text{ff}})$，再把 $m$ 还原回 `(B, T)`。
+* **示例**：$B = 2,\ T = 8,\ d_{\text{model}} = 512$，FFN 先升维到 $d_{\text{ff}} = 2048$ 再降回 $512$（与本题 $2 \to 4$ 同为“窄到宽”）。上投影 `(2, 8, 512) @ (512, 2048) -> (2, 8, 2048)` 与下投影各 $16 \times 512 \times 2048 = 16{,}777{,}216$ 次乘加；两块权重共 $2{,}097{,}152$ 个参数，**与 $B$、$T$ 无关**，句子是 $8$ 个还是 $8192$ 个 token 都一样。
+* **两侧都是高维张量**：多头注意力中 $\mathbf{Q}, \mathbf{K} \in \mathbb{R}^{B \times H \times T \times d_k}$，`Q @ K.transpose(-2, -1)` 保留批维度 `(B, H)`，只对最后两维做 `(T, d_k) @ (d_k, T) -> (T, T)`（[Problem 30](../chapter-02-dot-product/30-multi-head-dot-product-simplified.md) AI 拓展 §1）。
 
 ### 4. 代码实现与数值细节
 
@@ -304,44 +280,24 @@ print("rank(C):", np.linalg.matrix_rank(C))                    # 输出 2（而�
 # 4. 模拟高维批次 (B=2, T=3, d_in=2) @ (2, 4) -> (2, 3, 4)
 X_3d = np.stack([A, A * 10], axis=0)
 print("3D 批量乘法形状:", (X_3d @ B).shape)                    # (2, 3, 4)
+print("np.dot 结果相同:", np.array_equal(np.dot(X_3d, B), X_3d @ B))  # True
+
+# 5. 两边都是三维时 np.dot 与 @ 才不同
+P, Q = np.ones((2, 3, 4)), np.ones((2, 4, 5))
+print("@ 形状:", (P @ Q).shape, " np.dot 形状:", np.dot(P, Q).shape)  # (2, 3, 5)  (2, 3, 2, 5)
 ```
 
-在 PyTorch 中对照验证 `nn.Linear(2, 4)` 的转置存储：
-
-```python
-import torch
-import torch.nn as nn
-
-layer = nn.Linear(2, 4, bias=False)
-print("nn.Linear weight shape:", layer.weight.shape)  # torch.Size([4, 2])
-with torch.no_grad():
-    layer.weight.copy_(torch.tensor(B, dtype=torch.float32).T)
-x = torch.tensor(A, dtype=torch.float32)
-print(layer(x).shape)  # torch.Size([3, 4])，数值与 C 完全相同
-```
-
-**数值与硬件视角下的形状**：计算一次 $(m \times n)(n \times p)$ 需要做 $mnp$ 次乘加，需要读写的元素总量约为 $mn + np + mp$。算术强度（每字节读取对应的计算次数，见 [Problem 22](../chapter-02-dot-product/22-batch-dot-product-across-four-inputs.md) AI 拓展 §1）随 $m$ 增大而快速上升：当 $m = 1$（逐 token 自回归生成）时，$(1 \times n)(n \times p)$ 退化为矩阵乘向量，几乎每读一次权重只用一次，受限于显存带宽；当 $m$ 足够大（预填充或大批量训练）时，权重矩阵 $\mathbf{B}$ 在片上高速缓存中被复用 $m$ 次，GPU Tensor Core 才能跑满算力。
+**硬件视角下的形状**：$(m \times n)(n \times p)$ 做 $mnp$ 次乘加、读写约 $mn + np + mp$ 个元素。$m$ 越大，权重 $\mathbf{B}$ 被复用的次数越多；$m = 1$（逐 token 生成）时退化为矩阵乘向量，速度受显存带宽限制（定量分析见 [Problem 38](./38-multiply-batch-of-4-inputs-by-weight-matrix.md) AI 拓展 §1）。
 
 ### 5. 常见误区 (Common Pitfalls)
 
-* **误把批大小 $m$ 当作神经元数**：在 $\mathbf{X}\mathbf{W}$ 中，输出形状 $(3, 4)$ 里的 $3$ 是样本数、$4$ 才是本层神经元数。哪怕把批大小从 $3$ 改成 $64$，网络结构与参数量也一点没变。
-* **以为“维度规则限制了每层能有多少个神经元”**：维度规则从不限制单层能放几个神经元；它只要求“第 $l$ 层的输出宽度 $=$ 第 $l+1$ 层的输入宽度”。
-* **以为 $\mathbf{A}\mathbf{B}$ 能乘，反过来 $\mathbf{B}\mathbf{A}$ 也能乘**：只有当 $m = p$ 时反过来才合法；本题 $3 \ne 4$，`B @ A` 直接触发 `ValueError`。
-* **直接按 `(in_features, out_features)` 去读 PyTorch 的 `nn.Linear.weight`**：PyTorch 把权重存成 `(out_features, in_features)`，即 `(4, 2)` 而非 `(2, 4)`；手写 `x @ layer.weight` 会因为内侧 `2 != 4` 报错，必须写成 `x @ layer.weight.T` 或直接调用 `layer(x)`。
-* **忽略内侧维度造成的信息瓶颈**：只要线性相乘经过一个更窄的内侧维度 $n < \min(m, p)$，不管外侧宽度 $p$ 设得多大，输出的秩都不会超过 $n$；没有非线性激活函数的多层线性扩维无法真正增加自由度。
-* **在 `np.dot` 与 `@` 上踩三维张量的坑**：对二维矩阵 `np.dot(A, B)` 等价于 `A @ B`；但对于三维张量 `(B, T, d_in)` 与 `(d_in, d_out)`，`A @ B` 逐批相乘，而早期的 `np.dot` 和 `torch.mm` 行为不同，工程代码应统一使用 `@` 或 `matmul`。
-
-### 6. 术语加油站 (Terminology Glossary)
-
-* **矩形矩阵 / 非方阵 (Rectangular Matrix)**：行数与列数可以不等的 $m \times n$ 矩阵；非方阵没有迹与行列式，交换乘法顺序时可能连形状都不相容。
-* **形状相容 (Shape Compatibility)**：$\mathbf{A}$ 的列数等于 $\mathbf{B}$ 的行数时 $\mathbf{A}\mathbf{B}$ 才有定义，$(m \times n)(n \times p)$ 得到 $m \times p$。
-* **批维度 (Batch Dimension)**：高维张量中位于最后两维之前的维度（如 `(B, T)`）；在 `matmul` / `@` 中这些维度按批并行保留，不参与内侧点积求和。
-* **秩的上界 / 信息瓶颈 (Rank Bottleneck)**：$\operatorname{rank}(\mathbf{A}\mathbf{B}) \le \min(m, n, p)$；当内侧维度 $n$ 较小时，输出矩阵的所有行或列都会被限制在一个至多 $n$ 维的子空间中。
-* **行样本约定 vs. 列样本约定**：行样本约定把输入按行排在左边（$\mathbf{X}\mathbf{W}_{\text{row}}$，如本题与 Keras），列样本约定把输入按列排在右边（$\mathbf{W}_{\text{col}}\mathbf{X}_{\text{col}}$），两者互为转置。
+* **把批大小 $m$ 当作神经元数，或以为维度规则限制了每层的神经元数**：$(3, 4)$ 里的 $3$ 是样本数、$4$ 才是神经元数；维度规则只要求相邻两层的接口对齐（AI 拓展 §1）。
+* **按 `(in_features, out_features)` 读 `nn.Linear.weight`**：它的形状是 `(4, 2)`，手写 `x @ layer.weight` 会因内侧 `2 != 4` 报错，应写 `x @ layer.weight.T` 或直接调用 `layer(x)`（AI 拓展 §2）。
+* **在三维张量上混用 `np.dot` 与 `@`**：二维矩阵以及 `(B, T, d_in)` 乘二维 `(d_in, d_out)` 时二者相同；两边都是三维时，`@` 逐批相乘得 `(2, 3, 5)`，`np.dot` 却让左边每一行与右边所有批次的矩阵相乘，得到 `(2, 3, 2, 5)`（代码第 5 部分）。`torch.mm` 只接受二维矩阵。工程代码统一用 `@` 或 `matmul`。
 
 ---
 
 > **核心要点 (Key Takeaway)**:  
 > **矩阵乘法的形状规则 $(m \times n)(n \times p) = (m \times p)$ 让内侧相等的维度 $n$ 在点积求和中消去，外侧维度 $m$ 与 $p$ 保留为结果形状；$(3 \times 2)$ 的 $\mathbf{A}$ 乘以 $(2 \times 4)$ 的 $\mathbf{B}$ 得到 $(3 \times 4)$ 的 $\mathbf{C} = \begin{bmatrix} 11 & 14 & 17 & 20 \\ 23 & 30 & 37 & 44 \\ 35 & 46 & 57 & 68 \end{bmatrix}$，而反过来的 $\mathbf{B}\mathbf{A}$ 因 $4 \ne 3$ 没有定义。**
 >
-> 在“输入在左、权重在右”的批处理约定 $\mathbf{X}\mathbf{W}_{\text{row}}$ 中，三个维度分工明确：左外侧 $m$ 是批大小（沿网络原样传递），右外侧 $p$ 才是这一层的神经元数（由架构自由指定），内侧 $n$ 则是相邻两层必须严格对齐的接口维度——同时也会把纯线性输出矩阵的秩限制在不超过 $n$。编写 PyTorch 代码时还须留意：`nn.Linear(in, out)` 在内存中把权重存为转置后的 `(out, in)`，前向时等价于执行 `X @ weight.T`。
+> 在“输入在左、权重在右”的批处理约定 $\mathbf{X}\mathbf{W}_{\text{row}}$ 中，左外侧 $m$ 是批大小（沿网络原样传递），右外侧 $p$ 才是这一层的神经元数（由架构自由指定），内侧 $n$ 是相邻两层必须对齐的接口维度，也把纯线性输出的秩限制在 $n$ 以内。PyTorch 的 `nn.Linear(in, out)` 把权重存为 `(out, in)`，前向执行 `X @ weight.T`。

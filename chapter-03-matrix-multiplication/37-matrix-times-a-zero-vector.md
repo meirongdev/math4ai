@@ -1,8 +1,8 @@
 # 矩阵乘以零向量：信息湮灭与零初始化陷阱 (Matrix Times a Zero Vector)
 
-上一篇的单位矩阵 $\mathbf{I}$ 是矩阵乘法里的“$1$”，把输入原封不动地保留下来（[Problem 36](./36-identity-matrix-no-transformation.md)）。本篇看另一个极端——矩阵乘以线性代数里的“$0$”，即**零向量 (Zero Vector)** $\mathbf{0}$。
+单位矩阵 $\mathbf{I}$ 是矩阵乘法里的“$1$”（[Problem 36](./36-identity-matrix-no-transformation.md)）。本篇看另一个极端：矩阵乘以**零向量 (Zero Vector)** $\mathbf{0}$。
 
-无论权重矩阵 $\mathbf{W}$ 里存着多精细的特征检测器，只要送入它的输入是全零向量 $\mathbf{0}$，输出就必然塌陷成 $\mathbf{0}$，权重矩阵的一切信息在输出端被**彻底抹除**。这个小学算术般显而易见的等式 $\mathbf{W}\mathbf{0} = \mathbf{0}$，恰恰是理解深度网络**对称性破缺失败**、**死亡 ReLU** 阻断学习，以及为什么偏置 $\mathbf{b} = \mathbf{0}$ 与低秩微调方法 **LoRA** 的局部零初始化反而能正常工作的共同钥匙。
+无论 $\mathbf{W}$ 里存着什么，输入为 $\mathbf{0}$ 时输出必然是 $\mathbf{0}$，$\mathbf{W}$ 的信息在输出端被**彻底抹除**。这个简单的等式 $\mathbf{W}\mathbf{0} = \mathbf{0}$ 能解释**对称性破缺失败**、**死亡 ReLU** 为何阻断学习，以及为什么偏置 $\mathbf{b} = \mathbf{0}$ 与 **LoRA** 的局部零初始化却能正常工作。
 
 ---
 
@@ -17,33 +17,33 @@
 2. **列视角（所有列向量都取系数 $0$）**：把 $\mathbf{x} = \mathbf{0}_n$ 看成 $\mathbf{W}$ 各列的线性组合系数：
    $$\mathbf{W}\mathbf{0}_n = 0\cdot\mathbf{W}_{:,1} + 0\cdot\mathbf{W}_{:,2} + \cdots + 0\cdot\mathbf{W}_{:,n} = \mathbf{0}_m$$
 
-这说明两个关键事实：
+由此得到两个事实：
 
-* **所有线性变换都固定原点**：无论 $\mathbf{W}$ 怎么旋转、缩放或压缩空间，原点 $\mathbf{0}$ 永远映射到原点 $\mathbf{0}$（即 $\mathbf{0}$ 必然属于任何矩阵的零空间 $\ker(\mathbf{W})$）。只有加上**偏置 (Bias)** 变成**仿射变换 (Affine Transformation)** $\mathbf{W}\mathbf{x} + \mathbf{b}$，输入 $\mathbf{0}$ 才脱离原点落到 $\mathbf{b}$（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 概念入门 §2）。
-* **信息湮灭（不可逆的信息丢失）**：对于 $\mathbf{W}_1 = \begin{bmatrix} 2 & 3 \\ 4 & 1 \end{bmatrix}$、$\mathbf{W}_2 = \begin{bmatrix} -9 & 100 \\ 0.5 & 7 \end{bmatrix}$ 甚至零矩阵，乘以 $\mathbf{0}$ 统统得到同一个 $[0, 0]^T$。只看输出，根本无法反推出 $\mathbf{W}$ 里原来是什么数。
+* **所有线性变换都固定原点**：原点 $\mathbf{0}$ 永远映射到 $\mathbf{0}$（$\mathbf{0}$ 属于任何矩阵的零空间 $\ker(\mathbf{W})$）。只有加上**偏置 (Bias)** 变成**仿射变换 (Affine Transformation)** $\mathbf{W}\mathbf{x} + \mathbf{b}$，输入 $\mathbf{0}$ 才落到 $\mathbf{b}$（[Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) 概念入门 §2）。
+* **信息湮灭 (Information Collapse)**：$\begin{bmatrix} 2 & 3 \\ 4 & 1 \end{bmatrix}$、$\begin{bmatrix} -9 & 100 \\ 0.5 & 7 \end{bmatrix}$ 甚至零矩阵乘以 $\mathbf{0}$ 都得到 $[0, 0]^T$，只看输出无法反推出 $\mathbf{W}$。
 
 ### 2. 真实网络层收到全零输入时，一定会输出全零吗？
 
-**不一定**！这取决于该层有没有偏置以及激活函数在 $0$ 处的值。完整的一层全连接运算是 $\mathbf{a} = \sigma(\mathbf{W}\mathbf{x} + \mathbf{b})$（[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md)）：
+**不一定**，要看偏置以及激活函数在 $0$ 处的值。完整的全连接层是 $\mathbf{a} = \sigma(\mathbf{W}\mathbf{x} + \mathbf{b})$（[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md)）：
 
 $$\mathbf{x} = \mathbf{0} \;\Longrightarrow\; \mathbf{z} = \mathbf{W}\mathbf{0} + \mathbf{b} = \mathbf{b} \;\Longrightarrow\; \mathbf{a} = \sigma(\mathbf{b})$$
 
-* **当无偏置（或 $\mathbf{b} = \mathbf{0}$）时**：预激活 $\mathbf{z} = \mathbf{0}$。此时若激活函数满足 $\sigma(0) = 0$（如 $\operatorname{ReLU}$、$\operatorname{LeakyReLU}$、$\tanh$、$\operatorname{GELU}$、$\operatorname{SiLU}$），输出才是全零 $\mathbf{a} = \mathbf{0}$；
-* **但若 $\sigma(0) \ne 0$**：例如 **Sigmoid** 满足 $\sigma(0) = 0.5$（[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md) AI 拓展 §6），输出向量是 $[0.5, 0.5]^T$ 而不是 $[0, 0]^T$；**Softmax** 面对全零 logits 会输出均匀概率分布 $[1/K, \dots, 1/K]^T$；
-* **当偏置 $\mathbf{b} \ne \mathbf{0}$ 时**：即便 $\mathbf{W}\mathbf{0} = \mathbf{0}$，输出 $\sigma(\mathbf{b})$ 也完全由偏置主导，不会因为输入为 $0$ 而全零。
+* **$\mathbf{b} = \mathbf{0}$ 且 $\sigma(0) = 0$**（如 $\operatorname{ReLU}$、$\operatorname{LeakyReLU}$、$\tanh$、$\operatorname{GELU}$、$\operatorname{SiLU}$）：输出才是全零；
+* **$\sigma(0) \ne 0$**：**Sigmoid** 输出 $[0.5, 0.5]^T$（[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md) 概念入门 §2），**Softmax** 对全零 logits 输出均匀分布 $[1/K, \dots, 1/K]^T$；
+* **$\mathbf{b} \ne \mathbf{0}$**：输出 $\sigma(\mathbf{b})$ 完全由偏置决定，不会因输入为 $0$ 而全零。
 
 ### 3. 反向传播的真相：零输入卡住“本层权重梯度”，但未必阻断“穿透梯度”
 
-很多人容易把“全零输入 / 全零输出”与“梯度彻底清零”混为一谈。把反向传播的两条公式并排写出来（[Problem 35](./35-transpose-a-weight-matrix.md) 概念入门 §2，[反向传播入门](../ai-primers/backpropagation.md) §3），因果关系一清二楚：
+“全零输入 / 全零输出”不等于“梯度彻底清零”。把反向传播的两条公式并排写出来（[Problem 35](./35-transpose-a-weight-matrix.md) 概念入门 §2，[反向传播入门](../ai-primers/backpropagation.md) §3）：
 
 $$\underbrace{\frac{\partial L}{\partial \mathbf{W}} = \boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T}_{\text{本层权重梯度（外积）}}, \qquad \underbrace{\frac{\partial L}{\partial \mathbf{x}} = \mathbf{W}^T\boldsymbol{\delta}_{\mathbf{z}} = \mathbf{W}^T\!\left(\frac{\partial L}{\partial \mathbf{a}} \odot \sigma'(\mathbf{z})\right)}_{\text{向更浅层穿透传回的梯度}}$$
 
 1. **当一层的输入是 $\mathbf{x} = \mathbf{0}$ 时**：
-   * **本层权重 $\mathbf{W}$ 的梯度必定为 $\mathbf{0}$**：因为外积 $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{0}^T = \mathbf{0}$——无论上游误差 $\boldsymbol{\delta}_{\mathbf{z}}$ 多大，只要这一层吃进来的激活值是全零，这一层的权重 $\mathbf{W}$ 就**完全无法更新**（偏置梯度 $\frac{\partial L}{\partial \mathbf{b}} = \boldsymbol{\delta}_{\mathbf{z}}$ 仍可非零）。
-   * **梯度能否穿过这一层继续往回传，要看 $\mathbf{W}$ 和 $\sigma'(0)$**：如果这一层 $\mathbf{W} \ne \mathbf{0}$ 且 $\sigma$ 是纯线性或 $\tanh$（$\tanh'(0) = 1$），哪怕本层输入 $\mathbf{x} = \mathbf{0}$、输出 $\mathbf{a} = \mathbf{0}$，只要下游传回非零 $\boldsymbol{\delta}_{\mathbf{z}}$，穿透梯度 $\mathbf{W}^T\boldsymbol{\delta}_{\mathbf{z}}$ 仍然**可以穿过本层**（见 Step 6 数值验算）！
-2. **什么情况下穿透梯度才会真正被彻底阻断？**
-   * **激活导数为 $0$**：例如使用 ReLU 时（框架约定 $\operatorname{ReLU}'(0) = 0$，或进入 $z_i < 0$ 的死亡区），$\boldsymbol{\delta}_{\mathbf{z}} = \frac{\partial L}{\partial \mathbf{a}} \odot \mathbf{0} = \mathbf{0}$，直接切断往浅层传的梯度；
-   * **权重矩阵本身全为 $0$（$\mathbf{W} = \mathbf{0}$）**：此时无论下游误差是多少，$\mathbf{W}^T\boldsymbol{\delta}_{\mathbf{z}} = \mathbf{0}^T\boldsymbol{\delta}_{\mathbf{z}} = \mathbf{0}$，上游所有层都收不到任何梯度！
+   * **本层权重 $\mathbf{W}$ 的梯度必为 $\mathbf{0}$**：外积 $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{0}^T = \mathbf{0}$，无论上游误差多大，$\mathbf{W}$ 都**无法更新**（偏置梯度 $\frac{\partial L}{\partial \mathbf{b}} = \boldsymbol{\delta}_{\mathbf{z}}$ 仍可非零）。
+   * **梯度能否穿过本层，要看 $\mathbf{W}$ 和 $\sigma'(0)$**：$\mathbf{W} \ne \mathbf{0}$ 且 $\sigma$ 是线性或 $\tanh$（$\tanh'(0) = 1$）时，即使本层输入、输出都是 $\mathbf{0}$，穿透梯度 $\mathbf{W}^T\boldsymbol{\delta}_{\mathbf{z}}$ 仍能**穿过本层**（Step 6）。
+2. **穿透梯度只在两种情况下被彻底阻断**：
+   * **激活导数为 $0$**：如 ReLU（框架约定 $\operatorname{ReLU}'(0) = 0$，或 $z_i < 0$），$\boldsymbol{\delta}_{\mathbf{z}} = \frac{\partial L}{\partial \mathbf{a}} \odot \mathbf{0} = \mathbf{0}$；
+   * **$\mathbf{W} = \mathbf{0}$**：$\mathbf{W}^T\boldsymbol{\delta}_{\mathbf{z}} = \mathbf{0}$，更浅的层收不到梯度。
 
 ---
 
@@ -110,12 +110,12 @@ $$\mathbf{W}\mathbf{0} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} = \mathbf{0} \;\ch
 
 **Step 4: 推广到任意矩阵 $\mathbf{W}$**
 
-无论 $\mathbf{W}$ 里填什么数（哪怕把 $2, 3, 4, 1$ 换成任意实数 $W_{ij} \in \mathbb{R}$，或推广到任意 $m \times n$ 矩阵 $\mathbf{W} \in \mathbb{R}^{m \times n}$），输出**永远**是全零向量 $\mathbf{0}_m$。输入为 $\mathbf{0}$ 时，输出端对 $\mathbf{W}$ 没有任何区分能力。
+把 $2, 3, 4, 1$ 换成任意实数，或推广到任意 $\mathbf{W} \in \mathbb{R}^{m \times n}$，输出**永远**是 $\mathbf{0}_m$：输入为 $\mathbf{0}$ 时，输出端无法区分不同的 $\mathbf{W}$。
 
 **Step 5: 从行视角与列视角解释原因**
 
-* **行视角**：每个输出分量 $z_i = \sum_{j=1}^n W_{ij} \cdot 0$ 中，**每一项乘积都带着一个因子 $0$**，不管权重 $W_{ij}$ 多大，相乘后全部归零。
-* **列视角**：$\mathbf{W}\mathbf{0} = 0\cdot\begin{bmatrix} 2 \\ 4 \end{bmatrix} + 0\cdot\begin{bmatrix} 3 \\ 1 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}$，以 $0$ 为系数把 $\mathbf{W}$ 的所有列向量全部缩成了零长度。
+* **行视角**：$z_i = \sum_{j=1}^n W_{ij} \cdot 0$ 的**每一项都带着因子 $0$**。
+* **列视角**：$\mathbf{W}\mathbf{0} = 0\cdot\begin{bmatrix} 2 \\ 4 \end{bmatrix} + 0\cdot\begin{bmatrix} 3 \\ 1 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}$，所有列都以系数 $0$ 参与组合。
 
 **Step 6（补充）: 检查输入为 $\mathbf{0}$ 时的反向传播梯度**
 
@@ -130,33 +130,38 @@ $$\mathbf{W}\mathbf{0} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} = \mathbf{0} \;\ch
      $$\frac{\partial L}{\partial \mathbf{x}} = \mathbf{W}_1^T \boldsymbol{\delta}_{\mathbf{z}_1} = \begin{bmatrix} 2 & 4 \\ 3 & 1 \end{bmatrix}\begin{bmatrix} -1 \\ 2 \end{bmatrix} = \begin{bmatrix} 6 \\ -1 \end{bmatrix} \ne \mathbf{0}$$
 2. 若换成 $\sigma = \operatorname{ReLU}$（框架约定 $\operatorname{ReLU}'(0) = 0$）：则 $\boldsymbol{\delta}_{\mathbf{z}_1} = [-1, 2]^T \odot [0, 0]^T = \mathbf{0}$，此时连 $\frac{\partial L}{\partial \mathbf{x}}$ 也一起归零。
 
-这个对比说明：**全零激活首先杀死了“接收全零作为输入的那一层”的权重学习能力（$\boldsymbol{\delta}\mathbf{a}^T = \mathbf{0}$）；只有当激活导数为 $0$（如 ReLU）或权重本身为 $\mathbf{0}$ 时，穿透梯度才会被彻底锁死。**
+两种激活下，接收全零输入的层权重梯度都为 $\mathbf{0}$；穿透梯度只在 ReLU 下被切断，与概念入门 §3 一致。
 
 ---
 
 ## AI 工程深入与拓展 (Engineering Insights & Deep Dive)
 
-### 1. 零初始化的三种情形：为什么“隐藏层权重全零”致命，而“偏置/LoRA 局部零初始化”可行？
+### 1. 零初始化的三种情形：为什么“隐藏层权重全零”不行，而“偏置/LoRA 局部零初始化”可行？
 
-在神经网络训练中，“把参数初始化为 $0$”并不总是一刀切的禁忌——准确区分**哪些地方不能为 $0$**、**哪些地方专门设为 $0$**，才能真正看懂初始化理论（[Problem 15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md) AI 拓展 §3）：
+“把参数初始化为 $0$”不是一刀切的禁忌，要区分**哪些地方不能为 $0$**、**哪些地方专门设为 $0$**（初始化的一般讨论见 [Problem 15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md) AI 拓展 §3）：
 
 | 初始化做法 | 数学表现与梯度变化 | 工程结论 |
 | --- | --- | --- |
-| **隐藏层权重全零** $\mathbf{W} = \mathbf{0}$ | ① **对称性破缺失败**：同层所有神经元前向输出完全相等，反向梯度也逐行完全相同，整层 $d$ 个神经元永远同步退化成“$1$ 个神经元”；<br>② 若 $\mathbf{b}=\mathbf{0}$ 且后接线性/$\tanh$/$\operatorname{ReLU}$，下一层收到全零输入 $\mathbf{a}=\mathbf{0}$ 使 $\frac{\partial L}{\partial \mathbf{W}_{\text{next}}}=\mathbf{0}$，同时 $\mathbf{W}^T\boldsymbol{\delta}=\mathbf{0}$ 阻断回传 | **绝对禁止**（必须随机初始化如 Xavier / He） |
-| **偏置全零** $\mathbf{b} = \mathbf{0}$ | 随机初始化的 $\mathbf{W}$ 已经打破对称性；$\frac{\partial L}{\partial \mathbf{b}} = \boldsymbol{\delta}_{\mathbf{z}}$ 不乘输入 $\mathbf{x}$，照常更新 | **完全可行**（PyTorch 等框架的常见默认习惯） |
-| **增量旁路/残差末端零初始化**<br>（如 LoRA $\mathbf{B} = \mathbf{0}$、Zero-Gamma） | 在低秩微调（LoRA，[Problem 31](./31-multiply-2x2-matrices.md) AI 拓展 §3）$\Delta\mathbf{W}\mathbf{x} = \mathbf{B}(\mathbf{A}\mathbf{x})$ 中保持 $\mathbf{A}$ 随机非零、只令 $\mathbf{B}=\mathbf{0}$（或如 Zero-Gamma 把残差分支末层缩放系数初始设为 $0$）：第 $0$ 步输出增量为 $\mathbf{0}$（保留预训练模型恒等基线，见 [Problem 36](./36-identity-matrix-no-transformation.md)）；因上游输入 $\mathbf{A}\mathbf{x} \ne \mathbf{0}$，$\frac{\partial L}{\partial \mathbf{B}} = \boldsymbol{\delta}(\mathbf{A}\mathbf{x})^T \ne \mathbf{0}$，第 $1$ 步就打破零状态并唤醒 $\mathbf{A}$ | **现代大模型刻意使用**（但若把 $\mathbf{A}$ 和 $\mathbf{B}$ **同时**初始化为 $0$，则双方梯度皆为 $\mathbf{0}$ 彻底死锁） |
+| **隐藏层权重全零** $\mathbf{W} = \mathbf{0}$ | 同层神经元的前向输出全部相同；若 $\mathbf{b} = \mathbf{0}$ 且 $\sigma(0) = 0$，还会让下一层的权重梯度与传回上游的梯度都变成 $\mathbf{0}$ | **不要这样做**，用 Xavier / He 等随机初始化 |
+| **偏置全零** $\mathbf{b} = \mathbf{0}$ | 随机的 $\mathbf{W}$ 已经打破对称性；$\partial L/\partial \mathbf{b} = \boldsymbol{\delta}_{\mathbf{z}}$ 不乘输入，照常更新 | **可行**，是常见默认做法 |
+| **增量旁路的局部零初始化**（LoRA 的 $\mathbf{B} = \mathbf{0}$、Zero-Gamma） | 第 $0$ 步增量为 $\mathbf{0}$，保留预训练模型的输出；上游输入非零，梯度第 $1$ 步就非零 | **刻意使用**；但两个因子同时为 $\mathbf{0}$ 会互相锁死 |
 
-另外要注意术语区分：前馈神经网络（MLP / CNN / Transformer）通常说的是**权重初始化**，而不是“激活值初始化”（只有循环神经网络 RNN 的初始隐状态 $\mathbf{h}_0 = \mathbf{0}$ 会初始化激活，而且只要输入 $\mathbf{x}_1 \ne \mathbf{0}$ 或 $\mathbf{b} \ne \mathbf{0}$，$\mathbf{h}_1 = \sigma(\mathbf{W}_{xh}\mathbf{x}_1 + \mathbf{W}_{hh}\mathbf{0} + \mathbf{b})$ 马上就不为零）。
+表中第 1、3 行的原因：
+
+* **隐藏层权重全零**：同层神经元收到同一个输入、用同一组权重，前向输出相同。第 $i$ 个神经元的权重梯度是 $\delta_i\mathbf{x}^T$，$\delta_i$ 取决于它的出边权重。**整个网络用同一个常数初始化时（出边权重也相同），各行梯度完全相同，神经元永远同步更新，整层退化成“$1$ 个神经元”**；出边权重随机时各行梯度不同，对称性可以打破，但所有神经元从同一点出发（只有一个输出时第一步的各行梯度彼此成比例），仍不如随机初始化（代码实验 B）。若再有 $\mathbf{b} = \mathbf{0}$ 且 $\sigma(0) = 0$，这一层输出 $\mathbf{a} = \mathbf{0}$，下一层权重梯度 $\boldsymbol{\delta}\mathbf{a}^T = \mathbf{0}$，$\mathbf{W}^T\boldsymbol{\delta} = \mathbf{0}$ 还阻断了向更浅层的回传（概念入门 §3）。
+* **增量旁路零初始化**：LoRA 把权重增量写成 $\mathbf{B}(\mathbf{A}\mathbf{x})$（[Problem 45](./45-reconstruct-matrix-from-outer-product.md) AI 拓展 §1），$\mathbf{A}$ 随机、$\mathbf{B} = \mathbf{0}$；Zero-Gamma 把残差分支末层的缩放系数初始设为 $0$。第 $0$ 步增量为 $\mathbf{0}$，模型保持预训练时的行为（恒等基线，见 [Problem 36](./36-identity-matrix-no-transformation.md)）。因为 $\mathbf{B}$ 的输入 $\mathbf{A}\mathbf{x} \ne \mathbf{0}$，$\partial L/\partial \mathbf{B} = \boldsymbol{\delta}(\mathbf{A}\mathbf{x})^T \ne \mathbf{0}$，第 $1$ 步后 $\mathbf{B} \ne \mathbf{0}$，$\mathbf{A}$ 的梯度 $\mathbf{B}^T\boldsymbol{\delta}\mathbf{x}^T$ 随之非零。$\mathbf{A}$、$\mathbf{B}$ **同时**为 $\mathbf{0}$ 时两者梯度恒为 $\mathbf{0}$，永远无法更新。
+
+前馈网络（MLP / CNN / Transformer）初始化的是**权重**，不是激活值。只有 RNN 的初始隐状态 $\mathbf{h}_0 = \mathbf{0}$ 算是初始化激活，而只要 $\mathbf{x}_1 \ne \mathbf{0}$ 或 $\mathbf{b} \ne \mathbf{0}$，$\mathbf{h}_1 = \sigma(\mathbf{W}_{xh}\mathbf{x}_1 + \mathbf{W}_{hh}\mathbf{0} + \mathbf{b})$ 马上就不为零。
 
 ### 2. 训练与推理中“出现零输入”的常见工程场景
 
-即使权重没有初始化为 $0$，真实网络在训练和推理过程中依然经常遇到 $\mathbf{W}\mathbf{0} = \mathbf{0}$ 或局部置零的情形：
+即使权重不为 $0$，训练与推理中也常遇到全零或局部置零的输入：
 
-1. **死亡 ReLU (Dying ReLU)**：若过大的学习率或负向大偏置把某神经元的预激活压到对所有样本都满足 $z_i < 0$，它就永远输出 $a_i = 0$。不仅该神经元自身 $\operatorname{ReLU}'(z_i) = 0$ 无法再更新，下游连接该神经元的那一列权重也因为乘以输入 $0$ 而得不到梯度。常见解法是使用 **Leaky ReLU / GELU / SiLU**（[Problem 21](../chapter-02-dot-product/21-dot-product-with-negative-weights.md) AI 拓展 §2）或配合 He 初始化与学习率预热。
-2. **序列填充位 (Padding Token) 与掩码**：NLP 和多模态批处理中，短句子末尾常补全零向量（用于把不等长序列对齐的填充占位词元）。无偏置线性层处理这些位置会得到 $\mathbf{W}\mathbf{0} = \mathbf{0}$；但**有偏置层或带 LayerNorm（层归一化，[Problem 6](../chapter-01-vector-foundations/06-vector-normalization-unit-length-stabilizing-training.md)）的层**仍会从 $\mathbf{0}$ 造出非零输出（如 $\sigma(\mathbf{b})$，LayerNorm 也会在分母靠 $\epsilon$ 避免 $0/0$ 后直接输出偏置 $\boldsymbol{\beta}$），因此 Transformer 必须在注意力分数矩阵上显式加上 Padding Mask（设为 $-\infty$，见 [Problem 29](../chapter-02-dot-product/29-compute-attention-score-using-dot-product.md)），防止无效零位污染有效 token。
-3. **特征工程里用 `0` 填补缺失值**：对于未经中心化的原始正数特征（如收入、点击次数），把缺失值直接填成 `0` 会让对应特征列的权重梯度 $\delta_z \cdot 0$ 在缺失样本上消失，还会把“缺失”和“数值真的等于 $0$”混为一谈；通常应配合缺失指示位（missingness mask）或先做均值/中位数填补。
-4. **深层网络信号衰减（近似进入 $\mathbf{W}\mathbf{0}$ 陷阱）**：如 [Problem 15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md) 所推导的 $\operatorname{Var}(\mathbf{w}\cdot\mathbf{x}) = \lVert\mathbf{w}\rVert_2^2$，如果每层权重初始化太小（例如标准差只有 $0.01$），信号每过一层就缩小一截，几十层后激活向量指数衰减到机器精度级别（$\mathbf{a} \approx \mathbf{0}$），后续层的权重梯度 $\boldsymbol{\delta}\mathbf{a}^T$ 同样陷入 $\mathbf{0}$ 陷阱。
-5. **主动局部置零（Dropout 与门控）**：按列视角 $\mathbf{W}\mathbf{x} = \sum_j x_j \mathbf{W}_{:,j}$，训练时用随机失活掩码 Dropout（[Problem 28](../chapter-02-dot-product/28-dot-product-vs-element-wise-multiplication.md)）把部分分量 $x_j$ 置为 $0$，就能在不改矩阵形状的前提下精准屏蔽 $\mathbf{W}$ 对应列的前向贡献与本次梯度更新，而不影响其余通道。
+1. **死亡 ReLU (Dying ReLU)**：过大的学习率或很负的偏置可能让某神经元对所有样本都有 $z_i < 0$，它就永远输出 $a_i = 0$：自身 $\operatorname{ReLU}'(z_i) = 0$ 无法更新，下一层与它相连的那一列权重也因输入为 $0$ 得不到梯度。常见解法是 **Leaky ReLU / GELU / SiLU**（[Problem 21](../chapter-02-dot-product/21-dot-product-with-negative-weights.md) AI 拓展 §2）或 He 初始化配合学习率预热。
+2. **填充位 (Padding Token) 与掩码**：批处理时短序列末尾常补全零向量。无偏置线性层对这些位置输出 $\mathbf{0}$，但有偏置的层或 LayerNorm（[Problem 6](../chapter-01-vector-foundations/06-vector-normalization-unit-length-stabilizing-training.md)；分母靠 $\epsilon$ 避免 $0/0$ 后输出偏置 $\boldsymbol{\beta}$）仍会造出非零输出，所以 Transformer 要在注意力分数上显式加 Padding Mask（设为 $-\infty$，见 [Problem 29](../chapter-02-dot-product/29-compute-attention-score-using-dot-product.md)），防止填充位影响有效 token。
+3. **用 `0` 填补缺失值**：对未中心化的正数特征（如收入），缺失填 `0` 会让该特征列的权重梯度 $\delta_z \cdot 0$ 在缺失样本上消失，还把“缺失”和“真的等于 $0$”混为一谈；通常配合缺失指示位或先做均值/中位数填补。
+4. **深层信号衰减**：输入各分量互不相关、零均值、单位方差时 $\operatorname{Var}(\mathbf{w}\cdot\mathbf{x}) = \lVert\mathbf{w}\rVert_2^2$（[Problem 15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md) AI 拓展 §2）。每层权重初始化太小（如标准差 $0.01$）时，信号逐层缩小，几十层后 $\mathbf{a} \approx \mathbf{0}$，后续层的权重梯度 $\boldsymbol{\delta}\mathbf{a}^T$ 也趋于 $\mathbf{0}$。
+5. **主动局部置零（Dropout 与门控）**：按列视角 $\mathbf{W}\mathbf{x} = \sum_j x_j \mathbf{W}_{:,j}$，Dropout（[Problem 28](../chapter-02-dot-product/28-dot-product-vs-element-wise-multiplication.md)）把部分 $x_j$ 置 $0$，就在不改形状的前提下屏蔽了 $\mathbf{W}$ 对应列的前向贡献与本次梯度。
 
 ### 3. 代码实现与数值细节
 
@@ -181,14 +186,18 @@ for name, act in [("tanh", torch.tanh), ("ReLU", torch.relu)]:
 # tanh | dL/dW2=[[-0.0, -0.0]] | dL/dW1=[[-0.0, -0.0], [0.0, 0.0]] | dL/dx=[6.0, -1.0]
 # ReLU | dL/dW2=[[-0.0, -0.0]] | dL/dW1=[[0.0, 0.0], [0.0, 0.0]] | dL/dx=[0.0, 0.0]
 
-# 3. 实验 B：隐藏层权重全零初始化 (W1=0) 的对称性破缺失败（以 Sigmoid 为例）
+# 3. 实验 B：隐藏层权重全零初始化 (W1=0)，以 Sigmoid 为例
+#    两行梯度是否相同，取决于出边权重 W2 是否相同
 x_s = torch.tensor([1.0, 2.0])
-W1_zero = torch.zeros((2, 2), requires_grad=True)
-W2_s = torch.tensor([[1.0, 1.0]], requires_grad=True)
-loss_s = 0.5 * (W2_s @ torch.sigmoid(W1_zero @ x_s) - 2.0) ** 2
-loss_s.backward()
-print("W1=0 Sigmoid 梯度两行完全相等:", W1_zero.grad.tolist())
-# [[-0.25, -0.5], [-0.25, -0.5]] -> 两个神经元永远学成完全一样的权重
+for w2 in ([1.0, 1.0], [1.0, -2.0]):
+    W1_zero = torch.zeros((2, 2), requires_grad=True)
+    W2_s = torch.tensor([w2])
+    loss_s = 0.5 * (W2_s @ torch.sigmoid(W1_zero @ x_s) - 2.0) ** 2
+    loss_s.backward()
+    print(f"W2={w2}: dL/dW1 =", W1_zero.grad.tolist())
+# W2=[1.0, 1.0]:  [[-0.25, -0.5], [-0.25, -0.5]]   出边权重相同 -> 两行梯度相同；
+#                 若 W2 也用同一常数初始化（也同步更新），两个神经元永远学成一样
+# W2=[1.0, -2.0]: [[-0.625, -1.25], [1.25, 2.5]]   出边权重不同 -> 两行梯度不同
 
 # 4. 实验 C：LoRA 只把 B 初始化为 0（A 非零）—— 第 1 步即有非零梯度打破零态
 x_l = torch.tensor([1.0, 2.0])
@@ -198,27 +207,20 @@ y_l = (torch.eye(2) + B @ A) @ x_l
 loss_l = 0.5 * ((y_l - torch.tensor([2.0, 1.0])) ** 2).sum()
 loss_l.backward()
 print("LoRA B.grad:", B.grad.tolist(), "A.grad:", A.grad.tolist())
-# B.grad=[[0.1], [-0.1]]（非零，更新后下步 A.grad 也激活）
+# LoRA B.grad: [[0.10000002...], [-0.10000002...]] A.grad: [[0.0, 0.0]]   (float32 下的 +-0.1)
+# B 的梯度非零；B 更新为非零后，下一步 A.grad 也会非零
 ```
 
 ### 4. 常见误区 (Common Pitfalls)
 
-* **以为“全零输入经过任意神经元都会输出 $0$”**：$\mathbf{W}\mathbf{0} = \mathbf{0}$ 只清除了权重项；若存在偏置 $\mathbf{b} \ne \mathbf{0}$，或激活函数在 $0$ 处非零（如 Sigmoid 输出 $0.5$、Softmax 输出均匀分布），输出依然不为 $0$。
-* **混淆“激活值为零”与“权重零初始化”**：前馈层不初始化激活值，灾难源于**隐藏层权重 $\mathbf{W} = \mathbf{0}$**（破坏对称性破缺、且 $\mathbf{W}^T\boldsymbol{\delta} = \mathbf{0}$ 切断上游梯度）；而偏置 $\mathbf{b} = \mathbf{0}$ 与 RNN 初始隐状态 $\mathbf{h}_0 = \mathbf{0}$ 都是常规安全做法。
-* **以为“输出全零的层绝对无法让梯度穿透”**：当输入 $\mathbf{x} = \mathbf{0}$ 导致线性/$\tanh$ 层输出 $\mathbf{a} = \mathbf{0}$ 时，真正被清零的是**下一层接收 $\mathbf{a} = \mathbf{0}$ 的权重梯度** $\boldsymbol{\delta}\mathbf{a}^T$，而只要 $\mathbf{W} \ne \mathbf{0}$ 且 $\sigma'(0) \ne 0$，穿透梯度 $\mathbf{W}^T\boldsymbol{\delta}$ 仍能回传给 $\mathbf{x}$；唯有 $\operatorname{ReLU}'(0)=0$ 或 $\mathbf{W}=\mathbf{0}$ 才会把穿透梯度也切断。
-* **以为“所有参数都不能初始化为 $0$”**：LoRA 的低秩分支 $\mathbf{B} = \mathbf{0}$ 与残差末端的零缩放（Zero-Gamma）刻意把局部参数初始化为 $0$，因为其上游输入非零，第一步就能获得非零梯度破除对称。
-* **以为 $\mathbf{W}\mathbf{x} = \mathbf{0}$ 只有 $\mathbf{x} = \mathbf{0}$ 一个解**：对不可逆方阵或降维矩形矩阵，任何落在零空间 $\ker(\mathbf{W})$ 里的非零输入 $\mathbf{n} \ne \mathbf{0}$ 同样满足 $\mathbf{W}\mathbf{n} = \mathbf{0}$（[Problem 34](./34-layer-wise-matrix-transform-of-input.md) Step 6）。
-
-### 5. 术语加油站 (Terminology Glossary)
-
-* **零向量与零矩阵 (Zero Vector & Zero Matrix)**：所有分量或元素全为 $0$ 的向量 $\mathbf{0}$ 与矩阵 $\mathbf{0}_{m \times n}$，在加法中起“$0$”的作用，在乘法中把任意相容对象压成零。
-* **信息湮灭 (Information Collapse)**：$\mathbf{W}\mathbf{0} = \mathbf{0}$ 把截然不同的权重矩阵映射到同一个零向量，使输出完全无法区分参数差异。
-* **对称性破缺 (Symmetry Breaking)**：通过随机初始化让同层不同神经元一开始拥有互异的权重与梯度；若全零初始化权重，神经元会同步更新而永远无法分化。
-* **死亡 ReLU (Dying ReLU)**：神经元对所有样本的预激活均落入 $z \le 0$ 区域，导致激活输出与局部斜率恒为 $0$、参数彻底停止更新的现象。
+* **以为全零输入经过任意神经元都输出 $0$**：偏置或 $\sigma(0) \ne 0$ 的激活仍给出非零输出（概念入门 §2）。
+* **混淆“激活值为零”与“权重零初始化”，或以为所有参数都不能初始化为 $0$**：不能全零的是隐藏层权重；零偏置、$\mathbf{h}_0 = \mathbf{0}$ 与 LoRA 的 $\mathbf{B} = \mathbf{0}$ 都是常规做法（AI 拓展 §1）。
+* **以为输出全零的层一定阻断梯度**：被清零的是接收全零输入那一层的权重梯度；穿透梯度只在 $\sigma'(0) = 0$ 或 $\mathbf{W} = \mathbf{0}$ 时被切断（概念入门 §3）。
+* **以为 $\mathbf{W}\mathbf{x} = \mathbf{0}$ 只有 $\mathbf{x} = \mathbf{0}$ 一个解**：不可逆方阵或降维矩阵的零空间里还有非零解（[Problem 34](./34-layer-wise-matrix-transform-of-input.md) Step 6）。
 
 ---
 
 > **核心要点 (Key Takeaway)**:  
-> **对 $\mathbf{W} = \begin{bmatrix} 2 & 3 \\ 4 & 1 \end{bmatrix}$ 与零向量 $\mathbf{0} = [0, 0]^T$，结果为 $\mathbf{W}\mathbf{0} = [0, 0]^T = \mathbf{0}$；推广到任意矩阵 $\mathbf{W}$，因为每一项点积都乘上 $0$（列视角中每列权重系数均为 $0$），输出恒为零向量并彻底抹除 $\mathbf{W}$ 的所有参数信息。**
+> **$\mathbf{W} = \begin{bmatrix} 2 & 3 \\ 4 & 1 \end{bmatrix}$ 乘以零向量得 $\mathbf{W}\mathbf{0} = [(2)(0) + (3)(0),\ (4)(0) + (1)(0)]^T = [0, 0]^T$；对任意 $\mathbf{W}$，每一项都乘上 $0$，输出恒为零向量，输出中不留下 $\mathbf{W}$ 的任何信息。**
 >
-> 在神经网络中，全零激活首先使“接收该零输入”的层权重梯度归零（$\boldsymbol{\delta}\mathbf{x}^T = \mathbf{0}$），是死亡 ReLU 与深层信号衰减阻断学习的原因之一（但偏置 $\mathbf{b}$ 与 Sigmoid 等 $\sigma(0)\ne 0$ 激活仍可输出非零，且 $\mathbf{W}\ne\mathbf{0}$ 的线性/$\tanh$ 层仍允许穿透梯度 $\mathbf{W}^T\boldsymbol{\delta}$ 回传）。真正使网络失去表征分化能力的是**隐藏层权重全零初始化**（对称性破缺失败与 $\mathbf{W}^T\boldsymbol{\delta}=\mathbf{0}$），而偏置 $\mathbf{b}=\mathbf{0}$、RNN $\mathbf{h}_0=\mathbf{0}$ 以及 LoRA $\mathbf{B}=\mathbf{0}$（配合非零 $\mathbf{A}\mathbf{x}$）则都能安全更新。
+> 在神经网络中，零输入让接收它的那一层权重梯度 $\boldsymbol{\delta}\mathbf{x}^T$ 归零，这是死亡 ReLU 与深层信号衰减阻碍学习的原因之一；但偏置与 $\sigma(0) \ne 0$ 的激活仍可产生非零输出，$\mathbf{W} \ne \mathbf{0}$ 时梯度也能穿过本层（Step 6）。隐藏层权重不能全设为 $\mathbf{0}$，而零偏置和 LoRA 的 $\mathbf{B} = \mathbf{0}$（配合随机的 $\mathbf{A}$）都能正常训练。

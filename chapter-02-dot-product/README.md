@@ -12,15 +12,17 @@ $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots 
 
 ## 与第 1 章的衔接 (Where Chapter 1 Already Used It)
 
-[第 1 章](../chapter-01-vector-foundations/README.md)已经在多处用到点积，本章会在这些基础上系统地展开：
+[第 1 章](../chapter-01-vector-foundations/README.md)已经在多处用到点积，本章在这些基础上系统地展开：
 
-* [Problem 7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md)：用点积定义夹角与余弦相似度（几何形式的推导见 [Problem 16](./16-compute-dot-product-of-two-2d-vectors.md)，用点积的符号给向量对按相似度排序见 [Problem 17](./17-interpret-dot-product-as-similarity.md)，保证余弦落在 $[-1, 1]$ 的柯西-施瓦茨不等式的证明与等号条件见 [Problem 20](./20-maximum-dot-product-parallel-inputs.md)；用范数归一化点积得到尺度不变的余弦相似度、向量数据库预归一化（MIPS）与模长承载的信息见 [Problem 25](./25-dot-product-in-cosine-similarity-formula.md)；Query/Key 点积打分、$1/\sqrt{d_k}$ 缩放、因果掩码、Value 聚合与 `QK-Norm` 见 [Problem 29](./29-compute-attention-score-using-dot-product.md)；多头注意力的子空间拆分、为什么必须先按头 Softmax 再拼接投影以及 MQA/GQA/KV Cache 见 [Problem 30](./30-multi-head-dot-product-simplified.md)）；
-* [Problem 4](../chapter-01-vector-foundations/04-scalar-vector-multiplication-scaling-signals.md)：逐元素乘法（Hadamard 积）与标量乘法的区别（把 Hadamard 积与点积并排对比、理解对角矩阵表示、正交坐标系不变性与 SwiGLU/LSTM 中的先投影再门控见 [Problem 28](./28-dot-product-vs-element-wise-multiplication.md)）；
-* [Problem 10](../chapter-01-vector-foundations/10-plotting-3d-input-vectors.md)：CNN 的卷积是点积在图像网格上的滑动计算（对局部像素行算滤波响应、`im2col` 与直流亮度偏置拆解见 [Problem 26](./26-apply-dot-product-to-image-pixel-row.md)）；
-* [Problem 11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md)：用点积定义标量投影与向量投影（反过来把两个正交的部分拼起来、验证勾股定理，见 [Problem 19](./19-zero-dot-product-orthogonal-inputs.md)；用投影去掉两个任务梯度之间相互冲突的分量，见 [Problem 21](./21-dot-product-with-negative-weights.md)；用单位方向上的点积重构输入信号、定义投影矩阵并理解它与 PCA 和线性自编码器的关系，见 [Problem 23](./23-reconstruct-input-signal-using-dot-product.md)）；
-* [Problem 12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md)：把神经元的加权求和写成 $z = \mathbf{w}\cdot\mathbf{x} + b$（加上激活函数的完整前向计算见 [Problem 18](./18-dot-product-in-a-single-neuron.md)；同一个权重向量作用于一批输入、矩阵乘向量的行视角与列视角见 [Problem 22](./22-batch-dot-product-across-four-inputs.md)；同一个输入送进多个神经元 $\mathbf{W}\mathbf{x}$、比较谁的响应更强见 [Problem 24](./24-compare-two-dot-products-choose-larger.md)；概率单纯形上的加权投票与凸组合、模型集成软投票见 [Problem 27](./27-weighted-voting-3-inputs-3-weights.md)）；
-* [Problem 13](../chapter-01-vector-foundations/13-identify-basis-vectors-in-2d-space.md)：在标准正交基下，用点积直接读出坐标（截断到前 $k$ 个标准正交方向做投影重构，见 [Problem 23](./23-reconstruct-input-signal-using-dot-product.md)）；
-* [Problem 14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md)、[Problem 15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md)：相加后平方范数中的交叉项、方差的逐项相加（为什么正交或不相关时可以直接相加，见 [Problem 19](./19-zero-dot-product-orthogonal-inputs.md)）。
+| 前文位置 | 用到了什么 | 本章展开 |
+| --- | --- | --- |
+| [P7](../chapter-01-vector-foundations/07-vector-angle-cosine-similarity-attention-mechanisms.md) | 用点积定义夹角与余弦相似度 | [P16](./16-compute-dot-product-of-two-2d-vectors.md)（几何形式的推导）、[P17](./17-interpret-dot-product-as-similarity.md)（按符号与余弦排序）、[P20](./20-maximum-dot-product-parallel-inputs.md)（柯西-施瓦茨不等式）、[P25](./25-dot-product-in-cosine-similarity-formula.md)（尺度不变性与 MIPS）、[P29](./29-compute-attention-score-using-dot-product.md)（注意力打分）、[P30](./30-multi-head-dot-product-simplified.md)（多头与 KV Cache） |
+| [P4](../chapter-01-vector-foundations/04-scalar-vector-multiplication-scaling-signals.md) | 逐元素乘法（Hadamard 积）与标量乘法的区别 | [P28](./28-dot-product-vs-element-wise-multiplication.md) |
+| [P10](../chapter-01-vector-foundations/10-plotting-3d-input-vectors.md) | CNN 的卷积是点积在图像网格上的滑动计算 | [P26](./26-apply-dot-product-to-image-pixel-row.md) |
+| [P11](../chapter-01-vector-foundations/11-vector-projection-decomposing-signals.md) | 用点积定义标量投影与向量投影 | [P19](./19-zero-dot-product-orthogonal-inputs.md)（勾股定理）、[P21](./21-dot-product-with-negative-weights.md)（去掉冲突的梯度分量）、[P23](./23-reconstruct-input-signal-using-dot-product.md)（投影重构与 PCA） |
+| [P12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md) | 神经元的加权求和 $z = \mathbf{w}\cdot\mathbf{x} + b$ | [P18](./18-dot-product-in-a-single-neuron.md)（加上激活函数）、[P22](./22-batch-dot-product-across-four-inputs.md)（一批输入）、[P24](./24-compare-two-dot-products-choose-larger.md)（多个神经元）、[P27](./27-weighted-voting-3-inputs-3-weights.md)（加权投票） |
+| [P13](../chapter-01-vector-foundations/13-identify-basis-vectors-in-2d-space.md) | 在标准正交基下用点积读出坐标 | [P23](./23-reconstruct-input-signal-using-dot-product.md) |
+| [P14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md)、[P15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md) | 相加后平方范数中的交叉项，方差的逐项相加 | [P19](./19-zero-dot-product-orthogonal-inputs.md)（正交或不相关时为什么能直接相加） |
 
 ---
 
@@ -34,7 +36,7 @@ $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots 
 | 4 | **余弦相似度 (Cosine Similarity)** | 用 $\lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert$ 归一化点积，把向量投影到单位超球面实现尺度不变；向量库常离线 L2 归一化后在线走纯点积 (MIPS)，但应留意模长有时编码语义特异性。 | [P25](./25-dot-product-in-cosine-similarity-formula.md) |
 | 5 | **批量处理与多单元竞争 (Batch Processing)** | 共享权重扫过一批样本写作 $\mathbf{z}=\mathbf{X}\mathbf{w}$，单输入送入多个神经元写作 $\mathbf{z}=\mathbf{W}\mathbf{x}$；批处理通过权重复用提升 GPU 算术强度与吞吐量。 | [P22](./22-batch-dot-product-across-four-inputs.md)、[P24](./24-compare-two-dot-products-choose-larger.md) |
 | 6 | **特征检测与投影重构 (Feature Detection & Projection)** | 柯西-施瓦茨保证固定长度下同向点积最大；沿单位方向或标准正交子空间 $\mathbf{U}_k\mathbf{U}_k^T$ 做点积投影可最小化重构误差，是 PCA、线性自编码器与低秩近似的核心。 | [P20](./20-maximum-dot-product-parallel-inputs.md)、[P23](./23-reconstruct-input-signal-using-dot-product.md)、[P24](./24-compare-two-dot-products-choose-larger.md) |
-| 7 | **卷积滤波 (Convolution)** | 滤波器对局部像素块滑动做点积（框架实现为互相关，工程上经 `im2col` 转化为 GEMM）；当 $\sum w_i \ne 0$ 时，响应会混入平均亮度直流项 $\bar{x}\sum w_i$。 | [P26](./26-apply-dot-product-to-image-pixel-row.md) |
+| 7 | **卷积滤波 (Convolution)** | 滤波器对局部像素块滑动做点积（框架实现为互相关，可经 `im2col` 转化为 GEMM）；当 $\sum w_i \ne 0$ 时，响应会混入平均亮度直流项 $\bar{x}\sum w_i$。 | [P26](./26-apply-dot-product-to-image-pixel-row.md) |
 | 8 | **加权投票与门控 (Weighted Voting & Gating)** | $w_i \ge 0,\ \sum w_i = 1$ 时点积为概率单纯形上的凸组合（需校准输入防极端值劫持）；Hadamard 积负责保留维度的按通道调制，与点积在 LSTM / SwiGLU 中接力配合。 | [P27](./27-weighted-voting-3-inputs-3-weights.md)、[P28](./28-dot-product-vs-element-wise-multiplication.md) |
 | 9 | **注意力机制 (Attention Mechanism)** | Query 与 Key 的缩放点积 $\mathbf{q}\cdot\mathbf{k}_i/\sqrt{d_k}$ 衡量相关性，配合因果掩码 $-\infty$ 与 Safe Softmax，最终对各自投影的 Value 向量做凸组合聚合。 | [P29](./29-compute-attention-score-using-dot-product.md) |
 | 10 | **多头并行 (Multi-Head Attention)** | 将 Q/K/V 拆入多个低维子空间各自计算独立 Softmax 与 Value 加权，再拼接各头 Value 输出并经 $\mathbf{W}_O$ 投影融合；现代大模型通过 MQA/GQA 共享 KV 压缩推理显存。 | [P30](./30-multi-head-dot-product-simplified.md) |
@@ -43,7 +45,7 @@ $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \cdots 
 
 ## 知识图谱与学习路径 (Knowledge Graph & Learning Path)
 
-本章 15 篇文章沿“**几何与不等式直觉 → 线性投影与信号拆解 → 神经元与 CNN 积木 → Transformer 注意力**”四条主线展开，为下一章**矩阵乘法**铺平道路：
+本章 15 篇文章沿“**几何与不等式直觉 → 线性投影与信号拆解 → 神经元、CNN 与门控 → Transformer 注意力**”四条主线展开，为下一章**矩阵乘法**铺平道路：
 
 ```mermaid
 flowchart LR
@@ -58,7 +60,7 @@ flowchart LR
         P19 --> P23["P23 投影矩阵、PCA与低秩近似"]
     end
 
-    subgraph G3["3. 神经元、CNN与门控积木"]
+    subgraph G3["3. 神经元、CNN与门控"]
         P16 --> P18["P18 单神经元前向与Sigmoid"]
         P18 --> P21["P21 负权重、抑制与零和核"]
         P18 --> P22["P22 批量点积 Xw 与GPU算术强度"]

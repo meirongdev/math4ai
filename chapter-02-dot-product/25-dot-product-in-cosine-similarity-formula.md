@@ -1,8 +1,8 @@
 # 余弦相似度公式中的点积：剥离长度，度量纯粹方向 (Dot Product in Cosine Similarity Formula: Stripping Magnitude to Measure Pure Direction)
 
-在 [Problem 16](./16-compute-dot-product-of-two-2d-vectors.md) 与 [Problem 17](./17-interpret-dot-product-as-similarity.md) 中，我们已经熟悉了点积的几何形式 $\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$。点积同时受到两个因素的影响：向量的**长度**（幅度、能量、出现频次）和它们之间的**夹角**（方向、模式、语义结构）。在 [Problem 24](./24-compare-two-dot-products-choose-larger.md) 中，我们清楚地看到：一个神经元仅仅因为权重模长更大，就能在点积竞争中反超一个方向更匹配的神经元。
+[Problem 16](./16-compute-dot-product-of-two-2d-vectors.md) 与 [Problem 17](./17-interpret-dot-product-as-similarity.md) 已经用过点积的几何形式 $\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$。点积同时受两个因素影响：向量的**长度**（幅度、能量、出现频次）和它们之间的**夹角**（方向、模式）。[Problem 24](./24-compare-two-dot-products-choose-larger.md) 中，一个神经元仅仅因为权重模长更大，就在点积比较中反超了方向更匹配的神经元。
 
-当我们只关心“两个向量的方向有多一致”、而不希望被它们的粗细或长短带偏时，就需要把模长从点积中剥离出去。本篇将把点积代入**余弦相似度 (Cosine Similarity)** 公式，手算一个具体的数值例子，并探究为什么这个公式在自然语言处理、大模型嵌入检索和向量数据库中占据着不可替代的统治地位。
+只关心“两个向量的方向有多一致”、不希望被长度带偏时，就要把模长从点积中剥离出去。本篇把点积代入**余弦相似度 (Cosine Similarity)** 公式手算一个例子，再看余弦为什么是文本检索与向量数据库中最常用的相似度，以及剥离长度的代价。
 
 ---
 
@@ -18,7 +18,6 @@ $$\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{\|\mathbf{a}\|\,\|\mathbf{b}\|}$
 
 * **尺度不变性 (Scale Invariance)**：对任意正标量 $s > 0$ 和 $t > 0$，同时缩放两个向量，分子变成 $st(\mathbf{a}\cdot\mathbf{b})$，分母变成 $(s\|\mathbf{a}\|)(t\|\mathbf{b}\|) = st\|\mathbf{a}\|\|\mathbf{b}\|$。分子分母的 $st$ 严格相消：
   $$\cos\big(s\mathbf{a},\ t\mathbf{b}\big) = \frac{st\,(\mathbf{a}\cdot\mathbf{b})}{st\,\|\mathbf{a}\|\,\|\mathbf{b}\|} = \frac{\mathbf{a}\cdot\mathbf{b}}{\|\mathbf{a}\|\,\|\mathbf{b}\|} = \cos(\mathbf{a}, \mathbf{b})$$
-  无论把向量拉伸还是压缩，余弦相似度保持恒定。
 * **严格落在 $[-1, 1]$ 之间**：由柯西-施瓦茨不等式 $|\mathbf{a}\cdot\mathbf{b}| \le \|\mathbf{a}\|\,\|\mathbf{b}\|$（证明见 [Problem 20](./20-maximum-dot-product-parallel-inputs.md) 概念入门 §2），分子的绝对值绝不会超过分母。两向量同向平行时取到最大值 $+1$；反向平行时取到最小值 $-1$；正交时为 $0$。
 
 ### 2. 几何等价：投影到单位超球面上算点积
@@ -78,34 +77,31 @@ $$\mathbf{a} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}, \qquad \mathbf{b} = \begin{
 
 | 题目中的说法 | 数学上在问什么 | 要做的事 |
 | --- | --- | --- |
-| “计算余弦相似度” | 先算点积与各自范数，再相除 | 分别完成 $\mathbf{a}\cdot\mathbf{b}$、$\lVert\mathbf{a}\rVert$、$\lVert\mathbf{b}\rVert$ 三项基本计算（Step 1–4） |
 | “解读结果” | $\cos\theta$ 对应的空间夹角几何含义是什么 | 通过反余弦函数求夹角 $\theta$，并与单位向量点积互相印证（Step 5） |
 | “剥离长度” | 为什么不直接用点积 $4.5$ 衡量相似 | 放大向量对比点积与余弦的稳定性差异（Step 6） |
 
 #### 几何示意图 (Geometry Diagram)
 
 ```text
-    y
-    ^
-3.0 +
-    |            *  b = [1, 2.5]  (||b|| ≈ 2.693, β ≈ 68.20°)
-2.5 +           /
-    |          /
-2.0 +         /  .
-    |        / θ ≈ 41.63°
-1.5 +       /      .
-    |      /          .
-1.0 +     /              *  a = [2, 1]  (||a|| ≈ 2.236, α ≈ 26.57°)
-    |    /          .  '
-0.5 +   /      .  '
-    |  /  .  '
-0.0 + O----------------------------> x
-    0.0   0.5   1.0   1.5   2.0   2.5
+      y
+      ^
+      |
+  2.5 +       *  b = [1, 2.5]
+      |      /
+  2.0 +     /
+      |     /
+  1.5 +    /
+      |   /
+  1.0 +  /          ..*  a = [2, 1]
+      | /        ...
+  0.5 + /   .....
+      |/ ...
+      O---+---+---+---+---+---> x
+      0   0.5 1.0 1.5 2.0 2.5
 ```
 
-* 向量 $\mathbf{a}$ 偏向横轴（方向角 $\alpha \approx 26.57^\circ$），模长为 $\sqrt{5} \approx 2.236$；
-* 向量 $\mathbf{b}$ 偏向纵轴（方向角 $\beta \approx 68.20^\circ$），模长为 $\sqrt{7.25} \approx 2.693$；
-* 两者的夹角为 $\theta = \beta - \alpha \approx 41.63^\circ$，处在第一象限的锐角区间内。
+* 按比例绘制：横轴每 $0.5$ 为 $4$ 个字符，纵轴每 $0.5$ 为 $2$ 行。`/` 是从原点 `O` 到 $\mathbf{b}$ 的线段，`.` 是从 `O` 到 $\mathbf{a}$ 的线段。
+* $\mathbf{a}$ 偏向横轴（方向角 $\alpha \approx 26.57^\circ$），$\mathbf{b}$ 偏向纵轴（$\beta \approx 68.20^\circ$），夹角 $\theta = \beta - \alpha \approx 41.63^\circ$（Step 5）。
 
 ---
 
@@ -137,14 +133,14 @@ $$\|\mathbf{a}\|\,\|\mathbf{b}\| = \sqrt{5} \times \sqrt{7.25} = \sqrt{5 \times 
 
 $$\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{\|\mathbf{a}\|\,\|\mathbf{b}\|} = \frac{4.5}{\sqrt{36.25}} = \frac{4.5}{6.020797} \approx 0.747409 \approx 0.7474$$
 
-* **柯西-施瓦茨不等式复核**：$|\mathbf{a}\cdot\mathbf{b}| = 4.5 \le 6.021 = \|\mathbf{a}\|\,\|\mathbf{b}\|$ $\checkmark$。
-* 结果落在 $(0, 1)$ 区间内，验证了它们确实处于锐角范围。若保留中间舍入结果 $4.5 / (2.236 \times 2.693) = 4.5 / 6.021548 \approx 0.747316$，四舍五入到四位小数同样是 $0.7474$。
+* **柯西-施瓦茨不等式复核**：$|\mathbf{a}\cdot\mathbf{b}| = 4.5 \le 6.021 = \|\mathbf{a}\|\,\|\mathbf{b}\|$ $\checkmark$，结果落在 $(0, 1)$ 中，与锐角一致。
+* **中间结果要多保留几位**：若先把两个模长舍入到三位小数，$4.5 / (2.236 \times 2.693) = 4.5 / 6.021548 \approx 0.747316$，四舍五入是 $0.7473$，与准确值 $0.7474$ 在第四位就不同了。中间结果应多保留一两位，或像 $\sqrt{36.25}$ 这样把根号留到最后一步再算。
 
 **Step 5: 解读结果——由反余弦求夹角**
 
 通过反余弦函数 $\arccos$ 得到精确的几何夹角：
 
-$$\theta = \arccos(0.747409) \approx 0.72664\ \text{rad} \approx 41.6335^\circ \approx 41.63^\circ$$
+$$\theta = \arccos\left(\frac{4.5}{\sqrt{36.25}}\right) \approx 0.72664\ \text{rad} \approx 41.6335^\circ \approx 41.63^\circ$$
 
 用两个向量的方向角作双重核对（[Problem 8](../chapter-01-vector-foundations/08-feature-space-data-points-as-vectors.md)）：
 
@@ -153,19 +149,17 @@ $$\alpha = \operatorname{atan2}(1, 2) \approx 26.5651^\circ, \qquad \beta = \ope
 $$\beta - \alpha = 68.1986^\circ - 26.5651^\circ = 41.6335^\circ \;\checkmark$$
 
 * **含义解读**：
-  * 在二维平面几何中，$41.63^\circ$ 是一个明显的锐角（不到 $45^\circ$），表明两个向量在主方向上明显一致（都朝向第一象限深处），但还算不上“几乎平行”（平行要求 $\theta \to 0^\circ$、$\cos\theta \to 1$）。
-  * 然而在几百维的 NLP 词向量与文本嵌入空间中，高维随机向量两两之间的余弦集中在 $0 \pm 1/\sqrt{d}$（[Problem 13](../chapter-01-vector-foundations/13-identify-basis-vectors-in-2d-space.md) AI 拓展 §5）。在 $768$ 维空间中随机方向的余弦仅约 $\pm 0.036$；此时高达 $0.7474$ 的余弦值意味着两段文本在语义上具有极强的关联度。
+  * 在二维平面中，$41.63^\circ$ 是锐角，两个向量的方向大体一致，但算不上“几乎平行”（例如 $10^\circ$ 对应的余弦是 $0.985$）。
+  * 在几百维的文本嵌入中，$0.7474$ 算高还是低要看具体模型。若嵌入方向是各向同性的，随机向量两两之间的余弦集中在 $0 \pm 1/\sqrt{d}$（[Problem 13](../chapter-01-vector-foundations/13-identify-basis-vectors-in-2d-space.md) AI 拓展 §5），$768$ 维时约 $\pm 0.036$，$0.7474$ 远高于随机水平；但实际模型的嵌入常常各向异性，无关文本之间的余弦也可能很高（AI 拓展 §3）。所以要与同一个模型上的基线比较，不能只看绝对数值。
 
 **Step 6（补充）: 尺度不变性实验——放大向量会怎样**
 
 保持方向完全不变，把 $\mathbf{a}$ 放大 $10$ 倍得到 $\mathbf{a}' = [20, 10]$：
 
-* **点积剧烈膨胀**：$\mathbf{a}'\cdot\mathbf{b} = 20 \times 1 + 10 \times 2.5 = 45.0$（原本是 $4.5$）；
-* **欧氏距离急剧恶化**：原始两点间距离为 $\|\mathbf{a} - \mathbf{b}\| = \sqrt{(2-1)^2 + (1-2.5)^2} = \sqrt{1 + 2.25} \approx 1.803$；放大后距离变为 $\|\mathbf{a}' - \mathbf{b}\| = \sqrt{19^2 + 7.5^2} = \sqrt{417.25} \approx 20.427$，相差十倍以上；
+* **点积同样放大 $10$ 倍**：$\mathbf{a}'\cdot\mathbf{b} = 20 \times 1 + 10 \times 2.5 = 45.0$（原本是 $4.5$）；
+* **欧氏距离也随之变大**：原始两点间距离为 $\|\mathbf{a} - \mathbf{b}\| = \sqrt{(2-1)^2 + (1-2.5)^2} = \sqrt{1 + 2.25} \approx 1.803$；放大后距离变为 $\|\mathbf{a}' - \mathbf{b}\| = \sqrt{19^2 + 7.5^2} = \sqrt{417.25} \approx 20.427$，约为原来的 $11.3$ 倍；
 * **余弦相似度完全不变**：
   $$\cos(\mathbf{a}', \mathbf{b}) = \frac{45.0}{\sqrt{500} \times \sqrt{7.25}} = \frac{45.0}{\sqrt{3625}} = \frac{45.0}{60.20797} \approx 0.7474 \;\checkmark$$
-
-这直观证明了：在不需要考虑绝对幅度时，余弦相似度能稳健地捕捉纯粹的指向模式。
 
 **Step 7（补充）: 单位向量点积复核与欧氏距离对比**
 
@@ -189,47 +183,40 @@ $$\|\hat{\mathbf{a}} - \hat{\mathbf{b}}\| = \sqrt{(0.8944 - 0.3714)^2 + (0.4472 
 
 ### 1. 为什么 NLP 与文本检索偏爱余弦相似度：文档长度归一化
 
-在自然语言处理与信息检索 (IR) 中，余弦相似度几乎是默认的度量工具。这主要是由**词频与文档长度的固有特性**决定的：
+长度会放大点积、检索中何时归一化、何时保留长度改用最大内积搜索 (MIPS)，见 [Problem 17](./17-interpret-dot-product-as-similarity.md) AI 拓展 §1。文本检索中最典型的情形是：文档 A 是某篇技术白皮书 $200$ 字的摘要，文档 B 是 $10000$ 字的全文。两者主题相同，词频（或 TF-IDF）向量中各词所占的比例相近，但 B 的各项计数可能是 A 的数十倍。
 
-* **词频与文档长度 (TF-IDF)**：假设文档 A 是某篇技术白皮书的摘要（$200$ 字），文档 B 是该白皮书的完整全文（$10000$ 字）。两者谈论的都是同一个技术主题，词频分布的比例模式几乎一样，但文档 B 中各核心词的绝对词频可能是 A 的数十倍。
-  * 如果用原始点积打分，文档 B 与查询的点积会远大于文档 A；
-  * 如果用欧氏距离检索，由于文档 B 向量距离原点极远，A 和 B 之间的欧氏距离会非常大，导致模型误判它们“内容完全不同”；
-  * 余弦相似度把文档向量的长度完全除掉，只比较词频的配比走向，准确识别出两者讨论同一主题。
-* **Word2Vec / GloVe 中的词向量**：在早期静态词向量中，词频极高的高频词（如 *the*, *have*）通常因为参与了海量反向传播更新，其向量模长与低频专业词汇往往存在系统性差距。余弦相似度将所有词投射到单位超球面上比对，避免了高频词在相似度计算中霸榜。
+* **原始点积**：长文档的向量更长，与查询的点积几乎总是更大，排序被篇幅主导；
+* **欧氏距离**：A 与 B 相距很远，看起来像两篇不同的文档；
+* **余弦相似度**：只比较各词所占的比例，能认出两者讨论同一主题（Step 6 的尺度不变性）。
 
 ### 2. 向量数据库的工程最佳实践：预先归一化，检索即点积 (MIPS)
 
-在工程部署大规模向量检索系统（如 FAISS、Milvus、pgvector、Qdrant）时，直接调用公式 $\dfrac{\mathbf{q}\cdot\mathbf{d}}{\|\mathbf{q}\|\,\|\mathbf{d}\|}$ 是极其低效的：
+向量检索系统（如 FAISS、Milvus、pgvector、Qdrant）通常不在查询时按定义计算 $\dfrac{\mathbf{q}\cdot\mathbf{d}}{\|\mathbf{q}\|\,\|\mathbf{d}\|}$，而是：
 
-* **千万级库上的算力浪费**：假设向量维度 $d = 768$，数据库中有 $1000$ 万条文本嵌入。如果每次接收一个查询 $\mathbf{q}$ 都要现场计算每个候选向量的 $\|\mathbf{d}\|$、求平方和再开根号，将消耗数以亿计的额外浮点指令与内存带宽。
-* **工程标准解法（归一化入库）**：
-  1. **入库前（离线）**：所有存入数据库的文档向量 $\mathbf{d}$，预先做一次 L2 归一化 $\mathbf{d} \leftarrow \mathbf{d}/\|\mathbf{d}\|$，存入索引中的每个向量长度严格为 $1$；
-  2. **查询时（在线）**：用户发来查询 $\mathbf{q}$ 时，第一步先做单次归一化 $\mathbf{q} \leftarrow \mathbf{q}/\|\mathbf{q}\|$；
-  3. **检索计算**：此时分母恒等于 $1 \times 1 = 1$，**余弦相似度完全退化为最朴素的点积**：
-     $$\cos(\mathbf{q}, \mathbf{d}) = \mathbf{q}\cdot\mathbf{d}$$
-  4. **矩阵加速**：批量查询矩阵 $\mathbf{Q}_{\text{norm}}$ 与库矩阵 $\mathbf{D}_{\text{norm}}$ 的点积可以直接调用现代硬件高度优化的 BLAS GEMM 矩阵乘法（[Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §1）。
-* **三合一等价性**：当向量均为单位长度时：
-  * 最大内积搜索 (MIPS)
-  * 最小欧氏距离搜索 (L2 Distance, $\|\mathbf{q} - \mathbf{d}\|^2 = 2 - 2\,\mathbf{q}\cdot\mathbf{d}$)
-  * 最大余弦相似度搜索
-  
-  三者的检索排序**完全一致**。因此向量数据库通常只需要实现一套最极致的点积引擎即可。
+1. **入库时（离线）**：把每个文档向量归一化，$\mathbf{d} \leftarrow \mathbf{d}/\|\mathbf{d}\|$，库中所有向量的长度都是 $1$；
+2. **检索时**：分母只剩 $\|\mathbf{q}\|$，它对同一个查询的所有文档都相同，不改变排序，所以直接按内积 $\mathbf{q}\cdot\mathbf{d}$ 检索即可，最大内积与最大余弦给出相同的结果。查询向量也归一化之后，分数才等于余弦值本身，便于设阈值或在不同查询之间比较：
+   $$\cos(\mathbf{q}, \mathbf{d}) = \hat{\mathbf{q}}\cdot\mathbf{d} \qquad (\lVert\mathbf{d}\rVert = 1)$$
+3. **批量计算**：多个查询与整个库的分数是一次矩阵乘法，可以直接调用高度优化的 GEMM（[Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §1）。
+
+* **为什么不在查询时算分母**：以 $1000$ 万个 $768$ 维向量为例，一个查询的内积要 $768 \times 10^7 \approx 7.7 \times 10^9$ 次乘加；每次都重新计算各文档的 $\|\mathbf{d}\|$，又要再做同样多的乘加。预先归一化（或至少缓存范数）就省掉了这部分。
+* **单位向量上三种检索等价**：由概念入门 §2，向量都是单位长度时，最大内积、最大余弦与最小欧氏距离给出相同的排序。
 
 ### 3. 剥离长度的代价：什么时候模长其实包含重要信息？
 
-“余弦相似度完全忽略长度”是一把双刃剑。在现代深度学习表征中，模长并非纯粹的噪音：
+余弦完全忽略长度：长度只是噪声时，这是优点；长度携带信息时，这就是损失（这时应与训练方式保持一致，改用 MIPS，见 [Problem 17](./17-interpret-dot-product-as-similarity.md) AI 拓展 §1）。
 
-* **嵌入模长编码语义特异性 (Specificity) 与置信度**：Schakel & Wilson (2015) 以及后续多项研究表明，词向量或句向量的 L2 范数往往与语义信息量正相关。涵盖宽泛语义的通用词（如 *entity*, *thing*）模长往往较小，而语义精确的专有名词（如 *mitochondria*, *Shakespeare*）模长往往较大。完全除掉范数，相当于强行抹平了模型对“该特征有多确定、信息密度有多高”的表达。
-* **高维各向异性 (Anisotropy) 与表示锥**：Ethayarajh (2019) 指出，预训练语言模型（如 BERT、GPT）深层的隐藏表示常常存在严重的各向异性现象——大部分向量挤在一个狭窄的高维圆锥体内。这时哪怕两个完全无关的句子，它们的余弦相似度也可能高达 $0.7 \sim 0.9$。在做相似度阈值判定时，绝不能想当然地认为“余弦大于 $0.7$ 就代表相似”，必须在特定模型上重新校准基准线。
-* **长度在多模态对齐中的作用**：在 CLIP 等图文对齐模型中，文本编码器与图像编码器输出的原始向量长度，往往反映了图文匹配的锐度。直接使用未归一化的点积可能会导致过长向量支配损失，因此 CLIP 采用将图文特征均做 L2 归一化、再乘以可学习的温度参数 $\tau$（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) AI 拓展 §3）的做法。
+* **词向量的模长与词频、特异性有关**：Schakel & Wilson (2015) 观察到，word2vec 词向量的模长与词频有关，但并非单调关系；在出现次数相近的词中，总在相似上下文里出现、**语义特异性 (Semantic Specificity)** 高的词往往模长更大，出现在各种上下文里的词（如功能词）模长较小。他们据此用模长衡量词的重要性，而余弦恰好把这部分信息丢掉了。
+* **各向异性 (Anisotropy) 让余弦的基线偏高**：实际模型的嵌入常常挤在一个狭窄的锥形区域里（[Problem 17](./17-interpret-dot-product-as-similarity.md) AI 拓展 §3）。Ethayarajh (2019) 发现，在 GPT-2 的最后一层，随机抽取的两个词的上下文表示，平均余弦接近 $1$。这时“余弦大于 $0.7$ 就算相似”这样的固定阈值没有意义，要在同一个模型上重新确定基线。
+* **CLIP 的做法**：CLIP 把图像与文本嵌入都做 L2 归一化，相似度就是余弦。余弦只在 $[-1, 1]$ 中，送进 Softmax 之前还要**除以**可学习的温度 $\tau$；实现上是乘以可学习的 logit scale $e^t = 1/\tau$，初始值对应 $\tau = 0.07$，并截断在 $100$ 以内（[Problem 20](./20-maximum-dot-product-parallel-inputs.md) AI 拓展 §3）。
 
 ### 4. 除零风险与数值稳定性：`clip` 与 $\epsilon$
 
-在编写余弦相似度的工程代码时，有两个致命的浮点陷阱：
+余弦相似度代码有两个常见的浮点陷阱：
 
-1. **除零崩溃 (Division by Zero)**：当遇到未初始化的特征、掩码全零填充 (Padding) 向量或全零嵌入时，$\|\mathbf{a}\| = 0$。直接除以 $0$ 会产生 `NaN`，反向传播时将导致整个网络的梯度全部崩塌。工程标准做法是在分母加上极小的常数 $\epsilon$（如 $10^{-8}$ 或 $10^{-12}$）：
+1. **除以零**：遇到全零的填充 (Padding) 向量或未初始化的特征时，$\|\mathbf{a}\| = 0$，直接相除得到 `NaN`（$0/0$）。`NaN` 一旦进入损失，就会在反向传播中扩散到所有参与计算的参数。常见做法是给分母设一个下限 $\epsilon$（如 $10^{-8}$ 或 $10^{-12}$）：
    $$\cos\theta \approx \frac{\mathbf{a}\cdot\mathbf{b}}{\max(\|\mathbf{a}\|\,\|\mathbf{b}\|,\ \epsilon)} \qquad\text{或}\qquad \frac{\mathbf{a}\cdot\mathbf{b}}{\|\mathbf{a}\|\,\|\mathbf{b}\| + \epsilon}$$
-2. **`arccos` 遭遇浮点越界**：理论上 $\cos\theta \le 1$。但在计算机中，两个完全相同的浮点向量（例如归一化后的自身）做点积，由于舍入误差，结果可能是 `1.0000000000000002`。如果直接调用 `np.arccos(1.0000000000000002)`，Python 会抛出 `RuntimeWarning: invalid value encountered in arccos` 并返回 `NaN`！因此在反求夹角前，必须调用数值截断：
+   两种写法在正常输入上几乎没有差别，零向量的余弦都是 $0$。
+2. **`arccos` 遇到浮点越界**：理论上 $\lvert\cos\theta\rvert \le 1$，但舍入误差可能让一个归一化后的向量与自己的点积算出 `1.0000000000000002`。`np.arccos` 对它发出 `RuntimeWarning: invalid value encountered in arccos` 并返回 `nan`，Python 标准库的 `math.acos` 则直接抛出 `ValueError`。所以反求夹角前先截断：
    $$\theta = \arccos\big(\operatorname{clip}(\cos\theta,\ -1.0,\ 1.0)\big)$$
 
 ### 5. 代码实现与数值细节
@@ -247,16 +234,10 @@ norm_b = np.linalg.norm(b)
 cos_sim = dot / (norm_a * norm_b)
 theta_deg = np.degrees(np.arccos(np.clip(cos_sim, -1.0, 1.0)))
 
-print(f"dot: {dot}, norm_a: {norm_a:.4f}, norm_b: {norm_b:.4f}, cos: {cos_sim:.4f}, theta: {theta_deg:.2f}°")
-# dot: 4.5, norm_a: 2.2361, norm_b: 2.6926, cos: 0.7474, theta: 41.63°
+print(dot, round(norm_a, 4), round(norm_b, 4))      # 4.5 2.2361 2.6926
+print(round(cos_sim, 4), round(theta_deg, 2))      # 0.7474 41.63
 
-# 2. 向量检索推荐做法：预先单位化，余弦即点积
-a_unit = a / norm_a
-b_unit = b / norm_b
-cos_sim_fast = a_unit @ b_unit
-print(f"pre-normalized dot: {cos_sim_fast:.4f}")  # 0.7474
-
-# 3. 批量查询与库的矩阵化计算
+# 2. 批量查询与库：预先单位化，余弦即点积
 # 2 个查询 Q (2, 2)，3 个候选文档 D (3, 2)
 Q = np.array([[2.0, 1.0], [0.0, 3.0]])
 D = np.array([[1.0, 2.5], [2.0, 1.0], [-1.0, 0.0]])
@@ -267,40 +248,26 @@ D_unit = D / np.maximum(np.linalg.norm(D, axis=1, keepdims=True), 1e-12)
 
 # 一次矩阵乘法算出 2x3 的成对余弦矩阵
 cos_matrix = Q_unit @ D_unit.T
-print("Cosine similarity matrix:\n", np.round(cos_matrix, 4))
-# [[ 0.7474  1.     -0.8944]
-#  [ 0.9285  0.4472  0.    ]]
+print(np.round(cos_matrix, 4))                      # [[ 0.7474  1.     -0.8944]
+                                                    #  [ 0.9285  0.4472  0.    ]]
 
-# 4. 浮点越界保护示范
+# 3. 浮点越界保护示范
 bad_cos = 1.0000000000000002
 safe_angle = np.degrees(np.arccos(np.clip(bad_cos, -1.0, 1.0)))
-print(f"Safe angle: {safe_angle}°")  # 0.0°，不会返回 NaN
+print(safe_angle)                                   # 0.0，不会返回 nan
 ```
 
-* **NumPy 中的广播归一化**：对二维矩阵执行 `np.linalg.norm(X, axis=1, keepdims=True)` 时，务必加上 `keepdims=True`，使结果保持 `(N, 1)` 形状，从而能利用广播机制正确除以每一行（[Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §5）。
-* **批量距离查询**：`Q_unit @ D_unit.T` 输出的每一行对应一个查询对所有文档的余弦相似度，配合 `np.argmax(cos_matrix, axis=1)` 即可瞬间完成 Top-1 匹配。
+* **广播归一化要加 `keepdims=True`**：`np.linalg.norm(X, axis=1, keepdims=True)` 保持 `(N, 1)` 形状，才能按行正确相除（[Problem 22](./22-batch-dot-product-across-four-inputs.md) AI 拓展 §5）。
+* **批量查询**：`Q_unit @ D_unit.T` 的每一行是一个查询对所有文档的余弦，`np.argmax(cos_matrix, axis=1)` 给出每个查询的 Top-1 文档。
 
 ### 6. 常见误区 (Common Pitfalls)
 
-* **以为点积大就代表方向相似**：若向量模长极大，即使方向偏了 $80^\circ$，点积依然可以是一个很大的正数；只有消除模长后的余弦才能衡量方向纯度（Step 6）。
-* **以为余弦相似度满足距离度量公理**：余弦相似度越大代表越近，反直觉的是，余弦距离 $1 - \cos\theta$ **并不满足三角不等式**。例如三个单位向量之间的余弦距离可以不满足 $d(A, C) \le d(A, B) + d(B, C)$。如果必须使用严格的度量空间算法，应使用单位超球面上的**角距离 (Angular Distance)** $\theta/\pi = \arccos(\cos\theta)/\pi$。
-* **在向量数据库检索时每次都临时算分母**：导致千万次不必要的开方除法运算；应在数据写入库时离线归一化（§2）。
-* **直接把 `arccos` 作用在未截断的浮点结果上**：导致偶尔偶发的除零或微小越界产生 `NaN`，破坏数据管道（§4）。
-* **把高维空间中的 $0.7$ 当成普通平面角**：忽略嵌入空间的各向异性导致阈值判定失真（§3）。
-
-### 7. 术语加油站 (Terminology Glossary)
-
-* **尺度不变性 (Scale Invariance)**：函数值在输入被任意正标量放大或缩小时保持不变的性质，即 $f(s\mathbf{x}, t\mathbf{y}) = f(\mathbf{x}, \mathbf{y})$。
-* **余弦相似度 (Cosine Similarity)**：通过将点积除以两向量范数乘积得到的方向重合度度量 $\cos\theta \in [-1, 1]$。
-* **余弦距离 (Cosine Distance)**：$1 - \cos\theta$，范围在 $[0, 2]$ 之间，用于将余弦相似度转化为“越近越小”的指标。
-* **角距离 (Angular Distance)**：$\arccos(\cos\theta)/\pi \in [0, 1]$，是单位超球面上连接两点的真实测地线距离，满足严格的度量三公理。
-* **单位超球面 (Unit Hypersphere)**：高维空间中所有满足 $\|\mathbf{x}\|_2 = 1$ 的点构成的集合；所有 L2 归一化后的向量都分布在其表面。
-* **语义特异性 (Semantic Specificity)**：概念在语义空间中的精确度与信息密度；在很多无监督嵌入中，它往往与向量范数正相关。
-* **各向异性 / 嵌入锥 (Anisotropy / Embedding Cone)**：高维嵌入向量未均匀分布在整个球面上，而是异常聚集在狭窄圆锥区域内的退化现象。
+* **以为余弦距离满足距离度量公理**：$1 - \cos\theta$ **不满足三角不等式**。例如方向角为 $0^\circ$、$45^\circ$、$90^\circ$ 的三个单位向量 $A$、$B$、$C$：$d(A, C) = 1$，而 $d(A, B) + d(B, C) = 2(1 - \cos 45^\circ) \approx 0.586$。需要严格度量时，用单位超球面上的**角距离 (Angular Distance)** $\theta/\pi = \arccos(\cos\theta)/\pi$。
+* **以为点积大就代表方向相似、每次检索都重新计算文档范数、把 `arccos` 直接作用在未截断的结果上，或脱离模型基线解读余弦**：分别见 Step 6、§2、§4 与 §3。
 
 ---
 
 > **核心要点 (Key Takeaway)**:  
-> **给定 $\mathbf{a} = [2, 1]$ 与 $\mathbf{b} = [1, 2.5]$，点积为 $4.5$，各自模长为 $\sqrt{5} \approx 2.236$ 与 $\sqrt{7.25} \approx 2.693$，代入公式算出余弦相似度为 $\cos\theta = \frac{4.5}{\sqrt{36.25}} \approx 0.7474$，对应几何夹角 $\theta \approx 41.63^\circ$。它完全等价于先将向量分别投影到单位圆（$\hat{\mathbf{a}}\cdot\hat{\mathbf{b}} \approx 0.7474$），剥离了向量自身的长度。**
+> **$\mathbf{a} = [2, 1]$ 与 $\mathbf{b} = [1, 2.5]$ 的点积为 $4.5$，模长为 $\sqrt{5} \approx 2.236$ 与 $\sqrt{7.25} \approx 2.693$，余弦相似度 $\cos\theta = 4.5/\sqrt{36.25} \approx 0.7474$，夹角 $\theta \approx 41.63^\circ$；它等于两个单位向量的点积 $\hat{\mathbf{a}}\cdot\hat{\mathbf{b}}$。**
 >
-> 余弦相似度的核心威力在于尺度不变性（$\cos(s\mathbf{a}, t\mathbf{b}) = \cos(\mathbf{a}, \mathbf{b})$），这使得它成为自然语言处理、文本检索中消除文档篇幅和词频规模差异的基准武器。在工业级向量数据库中，最佳实践并非在检索时计算分母，而是在向量入库与查询前离线做好 L2 归一化，将余弦检索完全转化为极致性能的最大内积搜索 (MIPS)。然而尺度并非纯噪音：在高级表征中，向量范数常承载语义特异性与置信度，高维嵌入也常面临各向异性基线漂移，工程使用时需结合场景权衡是否应当彻底丢弃长度。
+> 余弦相似度对两个向量各自的正数缩放不变（$\cos(s\mathbf{a}, t\mathbf{b}) = \cos(\mathbf{a}, \mathbf{b})$），所以文本检索用它消除文档篇幅的影响；向量数据库通常在入库时就把向量归一化，检索时直接算内积。代价是丢掉了长度携带的信息，而且在各向异性的嵌入中，余弦的绝对数值要与同一模型上的基线比较才有意义。

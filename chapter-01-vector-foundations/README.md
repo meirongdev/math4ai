@@ -12,13 +12,13 @@
 | --- | --- | --- | --- |
 | 1 | **标量与向量 (Scalars vs. Vectors)** | 标量是单个数值（学习率、偏置）；向量是有序的一组数（输入、权重）。 | [P1](./01-introduction-to-scalars-and-vectors.md) |
 | 2 | **向量运算 (Vector Operations)** | 加法汇聚信号，减法度量位移，标量乘法放大或抑制特征；三者组合起来就是线性组合（神经元的加权求和）。 | [P2](./02-vector-addition-combining-signals.md)、[P3](./03-vector-subtraction-measuring-displacement.md)、[P4](./04-scalar-vector-multiplication-scaling-signals.md)、[P14](./14-add-three-input-feature-vectors.md)、[P12](./12-linear-combination-neuron-input.md) |
-| 3 | **L2 范数 (L2 Norm)** | 欧几里得长度。用于权重衰减，惩罚过大的权重。 | [P5](./05-vector-magnitude-l2-norm-weight-decay.md) |
+| 3 | **L2 范数 (L2 Norm)** | 欧几里得长度。L2 权重衰减惩罚平方范数 $\lVert\mathbf{w}\rVert_2^2$，梯度裁剪限制梯度的范数。 | [P5](./05-vector-magnitude-l2-norm-weight-decay.md) |
 | 4 | **L1 范数 (L1 Norm)** | 绝对值之和。通过把权重压成 $0$ 来促进稀疏性。 | [P9](./09-comparing-l1-and-l2-norms.md) |
 | 5 | **归一化 (Normalization)** | 除以范数得到单位向量（零向量除外），是 Layer / Batch Normalization 思想的基础（二者实际做的是减均值、除以标准差的标准化，并非严格的单位长度归一化）；RMSNorm 不减均值，恰为单位向量的 $\sqrt{d}$ 倍。 | [P6](./06-vector-normalization-unit-length-stabilizing-training.md)、[P8](./08-feature-space-data-points-as-vectors.md) |
 | 6 | **夹角与相似度 (Angle & Similarity)** | $\cos\theta$ 衡量两个向量方向的一致程度。注意力分数基于 Query 与 Key 的（缩放）点积，与余弦相似度密切相关。 | [P7](./07-vector-angle-cosine-similarity-attention-mechanisms.md) |
 | 7 | **投影 (Projection)** | 把信号分解为沿目标方向的相关分量与正交残差；点积 $\mathbf{a}\cdot\mathbf{b}$ 本质上是 $\mathbf{a}$ 在 $\mathbf{b}$ 方向上的投影长度乘以 $\lVert\mathbf{b}\rVert$。 | [P11](./11-vector-projection-decomposing-signals.md) |
 | 8 | **基向量 (Basis Vectors)** | 任何向量都是基向量的线性组合，系数就是它的坐标。权重矩阵 $\mathbf{W}$ 的各列是标准基向量的像，训练是在为任务寻找更有用的坐标框架（学到的列通常并不正交，且仅在方阵可逆时才构成基底）。 | [P13](./13-identify-basis-vectors-in-2d-space.md) |
-| 9 | **距离比较 (Distance Comparison)** | 到原点的距离就是范数。权重向量的范数决定信号被放大的倍数（$\operatorname{Var}(\mathbf{w}\cdot\mathbf{x}) = \lVert\mathbf{w}\rVert_2^2$），Xavier / He 初始化正是据此控制信号量级。 | [P15](./15-which-vector-is-closer-to-the-origin.md) |
+| 9 | **距离比较 (Distance Comparison)** | 到原点的距离就是范数。权重向量的范数决定信号被放大的倍数（输入各分量互不相关、零均值、单位方差时 $\operatorname{Var}(\mathbf{w}\cdot\mathbf{x}) = \lVert\mathbf{w}\rVert_2^2$），Xavier / He 初始化正是据此控制信号量级。 | [P15](./15-which-vector-is-closer-to-the-origin.md) |
 
 **支撑性内容**：特征空间与坐标（[P8](./08-feature-space-data-points-as-vectors.md)）、三维 RGB 向量与 CNN 的滑动点积（[P10](./10-plotting-3d-input-vectors.md)）、线性组合与神经元输入（[P12](./12-linear-combination-neuron-input.md)）。
 
