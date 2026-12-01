@@ -34,8 +34,8 @@
 | 非交换性 (Non-commutativity) | 一般 $\mathbf{A}\mathbf{B} \ne \mathbf{B}\mathbf{A}$，交换后形状可能改变，甚至无法相乘。乘法的顺序对应线性变换（层）的先后。 | [P31][p31], [P32][p32] |
 | 矩阵乘法结合律 (Associativity of Matrix Multiplication) | $(\mathbf{A}\mathbf{B})\mathbf{C} = \mathbf{A}(\mathbf{B}\mathbf{C})$，结果相同，但两种计算顺序的代价可能相差很大。 | [P31][p31], [P42][p42] |
 | 外积展开 (Outer-Product Expansion) | $\mathbf{A}\mathbf{B} = \sum_k \mathbf{A}_{:,k}\mathbf{B}_{k,:}$，把矩阵乘积写成 $n$ 个秩不超过 $1$ 的外积之和。 | [P31][p31], [P32][p32], [P45][p45] |
-| 秩的上界 / 信息瓶颈 (Rank Bottleneck) | $\operatorname{rank}(\mathbf{A}\mathbf{B}) \le \min(m, n, p)$；内侧维度 $n$ 较小会把输出矩阵限制在至多 $n$ 维的子空间内。 | [P32][p32], [P34][p34] |
-| 零空间 (Nullspace / Kernel) | 满足 $\mathbf{W}\mathbf{n} = \mathbf{0}$ 的输入向量集合 $\ker(\mathbf{W})$；$\mathbf{x}$ 沿零空间偏移，输出 $\mathbf{W}\mathbf{x}$ 不变。 | [P34][p34] |
+| 秩的上界 / 信息瓶颈 (Rank Bottleneck) | $\operatorname{rank}(\mathbf{A}\mathbf{B}) \le \min(m, n, p)$；内侧维度 $n$ 较小会把输出矩阵限制在至多 $n$ 维的子空间内。 | [P32][p32], [P34][p34], [P49][p49] |
+| 零空间 (Nullspace / Kernel) | 满足 $\mathbf{W}\mathbf{n} = \mathbf{0}$ 的输入向量集合 $\ker(\mathbf{W})$；$\mathbf{x}$ 沿零空间偏移，输出 $\mathbf{W}\mathbf{x}$ 不变。 | [P34][p34], [P49][p49] |
 | 秩-零度定理 (Rank-Nullity Theorem) | $\operatorname{rank}(\mathbf{W}) + \dim\ker(\mathbf{W}) = n_{\text{in}}$；输入维度等于有效输出维数加上被压缩丢失的维数。 | [P34][p34] |
 | 有损压缩 / 多对一 (Lossy Compression / Many-to-One) | $\dim\ker(\mathbf{W}) > 0$ 时不同输入映射到同一输出，无法由输出唯一还原输入。 | [P34][p34] |
 | 乘积的转置 (Transpose of a Product) | $(\mathbf{A}\mathbf{B})^T = \mathbf{B}^T\mathbf{A}^T$，顺序必须反过来。`nn.Linear` 的 $\mathbf{X}\mathbf{W}^T$ 就是 $(\mathbf{W}\mathbf{X}^T)^T$。 | [P31][p31], [P32][p32], [P35][p35] |
@@ -50,6 +50,7 @@
 | 零矩阵 (Zero Matrix) | 所有元素都为 $0$ 的矩阵；任何矩阵左乘或右乘零矩阵都只得到零矩阵，且无法还原原矩阵。 | [P37][p37] |
 | 信息湮灭 (Information Collapse) | 如 $\mathbf{W}\mathbf{0} = \mathbf{0}$ 将不同权重矩阵一律压成同一个零向量，使输出彻底丢失权重信息。 | [P37][p37] |
 | 完全二分图 (Complete Bipartite Graph) | 两节点集之间每对节点皆有边相连的图；$n$ 输入、$m$ 输出的全连接层含 $nm$ 条权重边。 | [P39][p39] |
+| 参数量 (Parameter Count) | 模型中可学习标量的总数；$n$ 输入、$m$ 输出的线性层为 $nm + m$，`bias=False` 时为 $nm$。 | [P39][p39], [P46][p46], [P50][p50] |
 | 特征混合 / 通道混合 (Feature Mixing / Channel Mixing) | 通过矩阵乘法把同一位置内部的多个特征分量线性加权重组，生成新特征表示的操作。 | [P41][p41] |
 | 一阶泰勒近似 (First-Order Taylor Approximation) | 在基准点附近用切平面 $f(\mathbf{x}_0) + \nabla f \cdot \Delta\mathbf{x}$ 局部近似非线性函数；离基准点越远误差越大。 | [P41][p41] |
 | 分块矩阵乘法 (Block Matrix Multiplication) | 把矩阵切成子块，把子块当作元素做行乘列：$\mathbf{C}_{IJ} = \sum_K \mathbf{A}_{IK}\mathbf{B}_{KJ}$；要求相容分块。 | [P43][p43] |
@@ -65,7 +66,7 @@
 | 批维度 (Batch Dimension) | 高维张量前几维（如 `(B, T)`）在 `matmul` 中按批并行保留，仅最后两维参与 $(m \times n)(n \times p)$ 相乘。 | [P32][p32] |
 | 内存步幅 (Stride) | 多维数组沿各维度跳一格需跨过的字节数；`.T` 只交换步幅、不复制数据，常得到非连续视图。 | [P35][p35] |
 | 分块转置 (Tiled Transpose) | 把大矩阵切进 L1 Cache 或共享内存小块连续读写、片上换位再写回的物理转置算法。 | [P35][p35] |
-| 权重绑定 (Weight Tying) | 语言模型把输入词嵌入矩阵 $\mathbf{E}$ 转置为 $\mathbf{E}^T$ 直接用作输出层权重以大幅省参的架构技巧。 | [P35][p35] |
+| 权重绑定 (Weight Tying) | 语言模型把输入词嵌入矩阵 $\mathbf{E}$ 转置为 $\mathbf{E}^T$ 直接用作输出层权重以大幅省参的架构技巧。 | [P35][p35], [P50][p50] |
 | 分块 GEMM (Tiled GEMM) | GPU 上的分块矩阵乘法实现：把子块装入共享内存与寄存器反复复用，减少 HBM 访问、提高算术强度。 | [P38][p38], [P43][p43] |
 | 拐点 (Ridge Point) | 峰值算力除以显存带宽；算术强度低于它为内存受限、高于它为计算受限（A100 FP16 约 $156$ FLOP/byte）。 | [P38][p38] |
 | 梯度累积 (Gradient Accumulation) | 显存受限时把大批量拆成微批次依次反传并累加梯度后再更新；损失按样本求和或按微批次数缩放时才等于整批梯度。 | [P38][p38] |
@@ -139,3 +140,6 @@
 [p43]: ./43-block-matrix-multiplication.md
 [p44]: ./44-sparse-matrix-zero-weights.md
 [p45]: ./45-reconstruct-matrix-from-outer-product.md
+[p46]: ../chapter-04-linear-layers/46-design-a-linear-layer-3-inputs-2-outputs.md
+[p49]: ../chapter-04-linear-layers/49-stack-two-linear-layers.md
+[p50]: ../chapter-04-linear-layers/50-count-total-parameters-in-a-linear-layer.md

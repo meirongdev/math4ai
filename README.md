@@ -115,6 +115,26 @@
 ### 7. 外积与低秩分解 (Outer Products & Low-Rank Factorization)
 *   **[从外积重构矩阵](./chapter-03-matrix-multiplication/45-reconstruct-matrix-from-outer-product.md)**: 外积构成秩 1 矩阵，SVD 低秩近似与 LoRA。
 
+## 第 4 章：线性层 (Chapter 4: Linear Layers)
+
+本章的文章位于 [`chapter-04-linear-layers/`](./chapter-04-linear-layers/)，正在陆续加入；章节说明以及前三章中已经用到线性层的位置见 [第 4 章说明](./chapter-04-linear-layers/README.md)。本章包含以下知识模块：
+
+### 1. 线性层的设计与参数量 (Designing a Linear Layer & Counting Parameters)
+*   **[设计一个线性层：3 个输入、2 个输出](./chapter-04-linear-layers/46-design-a-linear-layer-3-inputs-2-outputs.md)**: 线性层的设计决定与参数量，换算显存、FLOPs 与有效参数。
+*   **[统计线性层的全部参数](./chapter-04-linear-layers/50-count-total-parameters-in-a-linear-layer.md)**: 参数清单法，Transformer 块的参数公式，GPT-2 与 LLaMA-7B 的参数分布。
+
+### 2. 前向计算 (Forward Computation)
+*   **[计算线性层的预激活输出 z = Wx + b](./chapter-04-linear-layers/47-compute-pre-activation-output-z-wx-plus-b.md)**: 手算前向与验算，雅可比 $\mathbf{W}$、框架写法与 BF16 误差。
+
+### 3. 偏置与决策边界 (Bias & Decision Boundaries)
+*   **[给线性层加上偏置](./chapter-04-linear-layers/48-add-bias-term-to-a-linear-layer.md)**: 偏置平移决策边界，无偏置网络的射线限制，偏置的初始化与衰减。
+
+### 4. 叠加线性层与线性坍塌 (Stacking Linear Layers & Linear Collapse)
+*   **[叠加两个线性层](./chapter-04-linear-layers/49-stack-two-linear-layers.md)**: 无激活的两层坍塌为一层，瓶颈限制秩，低秩分解与训练动力学。
+
+### 5. 读懂权重矩阵 (Reading Weight Matrices)
+*   **[把权重矩阵画成热图](./chapter-04-linear-layers/51-visualize-weight-matrix-as-a-heatmap.md)**: 对称色标与行列读法，灵敏度与贡献之别，热图能说明什么。
+
 ## AI 背景知识 (AI Primers)
 
 位于 [`ai-primers/`](./ai-primers/)，与数学文章分开存放：不编号，专门解释数学文章中提到、但没有展开的 AI 概念。索引见 [AI 背景知识说明](./ai-primers/README.md)。

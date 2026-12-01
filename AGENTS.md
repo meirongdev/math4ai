@@ -18,7 +18,7 @@ Guidelines for authoring and reviewing math-for-AI articles in this repository.
 3. **Chapter README**: add a row to the `Problem 索引` table; if the article builds on earlier chapters, add or extend a row of the 衔接 table (see the chapter README skeleton).
 4. **Root README**: add a bullet with a relative link (including the chapter directory) and a one-line summary (at most about 60 characters; details belong in the chapter README's 主题 column) under the right module of the chapter, creating a new `### k.` module if none fits.
 5. **Glossaries**: in the chapter glossary, add new terms to the matching topic section, symbols to 符号速查, confusing pairs to 易混淆概念对照, and English-only terms to 保留英文的术语. For a term that already exists in this or an earlier chapter's glossary (grep for it), append `[PN][pN]` to its 出处 there instead of adding a row, if the article explains or applies the term rather than just mentioning it. Every glossary that cites `[PN]` defines it at the bottom: `[pN]: ./NN-slug.md` in the article's own chapter, `[pN]: ../chapter-NN-.../NN-slug.md` elsewhere.
-6. **SOURCE-ERRATA.md**: if the source has any error or imprecision, add a `## Problem N：中文标题` section with a link to the article and a `原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置` table; bare references such as `AI 拓展 §2` in the last column mean that article. Errors in a chapter intro go in the section of the problem it arrived with (原题位置 `章节引言`); errors in a chapter summary go in a `## Chapter N 总结` section after the chapter's last problem. A blank Diagram section in the paste is usually an image lost in copying, not a source error: draw your own diagram and do not log it.
+6. **SOURCE-ERRATA.md**: if the source has any error or imprecision, add a `## Problem N：中文标题` section with a link to the article and a `原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置` table; bare references such as `AI 拓展 §2` in the last column mean that article. Errors in a chapter intro go in the section of the problem it arrived with (原题位置 `章节引言`), or, if the intro arrived alone, in a `## Chapter N 章节引言` section before the chapter's first problem; errors in a chapter summary go in a `## Chapter N 总结` section after the chapter's last problem. A blank Diagram section in the paste is usually an image lost in copying, not a source error: draw your own diagram and do not log it.
 7. **Back-links**: if the article corrects or deepens a statement in an earlier article, fix or link it there. If it fills a gap listed in a reading guide (`grep -n '✗\|◐' reading-guides/*.md`), update that row.
 8. **Run** `python3 scripts/check.py` and `uv run --with numpy python -I scripts/verify.py` until both pass, then go through "Reviewing an article" below for what they cannot check.
 
@@ -142,12 +142,18 @@ Each topic below is taught in full in one place; elsewhere, write the 1–2 sent
 | GPU arithmetic intensity, roofline, GEMV vs. GEMM | Problem 38 AI 拓展 §1 |
 | Tiling, SRAM/HBM, FlashAttention | Problem 43 |
 | `nn.Linear` (out, in) vs. Keras (in, out) layout | Problem 39 AI 拓展 §1 |
-| Linear collapse (stacked linear layers = one layer) | Problem 42 |
+| Linear collapse (stacked linear layers = one layer) | Problem 42 (bottleneck rank, output plane, degrees of freedom, what breaks the collapse: Problem 49) |
 | LoRA, low rank, SVD | Problem 45 |
 | Residual connections, $\mathbf{I} + \mathbf{J}_F$ | Problem 14 AI 拓展 §1 |
 | CNN basics (channels, weight sharing, cross-correlation) | [ai-primers/convolutional-neural-networks.md](ai-primers/convolutional-neural-networks.md) |
 | Derivatives, chain rule, backpropagation | [ai-primers/backpropagation.md](ai-primers/backpropagation.md) |
 | Softmax: definition and saturation; relative scores | Problem 15 AI 拓展 §2; Problem 17 AI 拓展 §2 |
+| Decision boundary: w is its normal, b moves it by abs(b)/‖w‖ | Problem 12 AI 拓展 §3 (nearest point, axis vs. normal shift: Problem 48 概念入门 §1) |
+| No bias: points on a ray from the origin get the same sign | [ai-primers/neuron-forward-pass.md](ai-primers/neuron-forward-pass.md) §2.2 (deep bias-free networks: Problem 48 AI 拓展 §1) |
+| Checking a hand-computed Wx: row and column views, checksum | Problem 34 概念入门 §1; Problem 31 Step 8 |
+| Parameter inventory: a Transformer block (12d² + 13d), whole-model counts (GPT-2 small, LLaMA-7B) | Problem 50 AI 拓展 §1–§2 |
+| Reading a weight heatmap: symmetric diverging colour scale, sensitivity vs. contribution, permutation symmetry of hidden units | Problem 51 |
+| Parameter count → memory (weights, gradients, optimizer states) and FLOPs (2 per weight forward, ≈ 6 training) | Problem 46 AI 拓展 §2–§3 |
 
 ## Reviewing an article
 

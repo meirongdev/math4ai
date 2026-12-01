@@ -171,7 +171,7 @@ $\tilde{\mathbf{W}}$ 的形状为 $2 \times 4$，元素总数正好是 $8$ 个�
 
 $$\text{权重数} = 512 \times 256 = 131{,}072, \qquad \text{偏置数} = 256, \qquad \text{总参数量} = 131{,}072 + 256 = 131{,}328$$
 
-这仅占 $513.00\text{ KiB}$（FP32，每个参数 $4$ 字节）或 $256.50\text{ KiB}$（FP16/BF16）。两大框架的接口参数与内存布局不同（[Problem 32](./32-multiply-3x2-by-2x4-weight-matrix.md) AI 拓展 §2 在 `nn.Linear(2, 4)` 上初次遇到，本节给出完整对照）：
+这仅占 $513.00\text{ KiB}$（FP32，每个参数 $4$ 字节）或 $256.50\text{ KiB}$（FP16/BF16）；训练时还要为每个参数存梯度与优化器状态（[Problem 46](../chapter-04-linear-layers/46-design-a-linear-layer-3-inputs-2-outputs.md) AI 拓展 §2）。两大框架的接口参数与内存布局不同（[Problem 32](./32-multiply-3x2-by-2x4-weight-matrix.md) AI 拓展 §2 在 `nn.Linear(2, 4)` 上初次遇到，本节给出完整对照）：
 
 | 写法 | 参数含义 | 内部权重与偏置形状 | 批处理前向运算（输入 `X` 为 `(N, 512)`） | 参数量 |
 | --- | --- | --- | --- | --- |

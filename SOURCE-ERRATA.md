@@ -383,3 +383,87 @@ $9$ 次乘法、$6$ 次加法以及 $4$ 个非零元对应 $5/9 \approx 55.6\%$ 
 | 8. Feature Mixing | “Each output feature is a weighted combination of ALL input features.” | 补充：可学出稀疏零权重；须按列做 Z-score 标准化才能比较权重大小；多层抽象须配合非线性激活与空间/词元混合算子 | 第 3 章小结 #8 |
 | 10. Sparsity | “Setting weights to zero (pruning) reduces computation with minimal accuracy loss.” | 补充：置零本身不省显存和计算；CSR 索引有盈亏线（低稀疏度或小矩阵反超稠密），且现代 LLM 一次性剪枝常止步于 $\sim 50\%$ 非结构化稀疏，同为 $50\%$ 的 2:4 掉点更多 | 第 3 章小结 #10 |
 | 11. Outer Product | “a ⊗ b creates a rank-1 matrix. Foundation of attention and low-rank methods.” | 补充：规范记号为 $\mathbf{a}\mathbf{b}^T$ 或 $\mathbf{a}\otimes\mathbf{b}$（含零向量秩为 $0$）；整段注意力 $\mathbf{P}\mathbf{V}=\sum_j \mathbf{P}_{:,j}\mathbf{v}_j^T$ 是外积之和而非单 Query 形式；一维数组勿误写 `a @ b.T` | 第 3 章小结 #11 |
+
+## Chapter 4 章节引言
+
+章节说明：[chapter-04-linear-layers/README.md](./chapter-04-linear-layers/README.md)
+
+章节标题、引言与核心公式单独到来，还没有对应的 Problem，所以单独成节。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 章节说明中的对应位置 |
+| --- | --- | --- | --- |
+| 章节引言 | “A linear layer is the fundamental building block of neural networks. It takes an input vector, multiplies it by a weight matrix, adds a bias, and produces an output.” | 不严谨。含偏置的 $\mathbf{W}\mathbf{x}+\mathbf{b}$ 满足 $f(\mathbf{0})=\mathbf{b}$，数学上是仿射变换而不是线性变换，只是工程上习惯叫线性层；许多大模型的线性层不设偏置。“the fundamental building block” 也偏绝对：线性层是最基本的组成部分之一，网络还离不开激活函数、归一化等部件 | 引言，核心公式下方说明 |
+| 章节引言 | “Every fully connected layer, every embedding projection, and every attention output projection is a linear layer.” | “embedding projection” 含义不清。输入端的词嵌入查表等价于 One-Hot 向量乘嵌入矩阵（无偏置），实现上按行取值而不做矩阵乘法；把隐藏向量映射成词表 logit 的输出头 (LM Head) 才是执行矩阵乘法的线性层。注意力输出投影 $\mathbf{W}_O$ 是线性层，但部分模型（如 LLaMA 系列）不设偏置 | 引言 |
+| 章节引言 | “understand why stacking linear layers without activation functions is mathematically pointless” | 说法过强。层间无激活时，$\mathbf{W}_2(\mathbf{W}_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2 = \mathbf{W}_2\mathbf{W}_1\mathbf{x}+(\mathbf{W}_2\mathbf{b}_1+\mathbf{b}_2)$ 坍塌为一个仿射变换，表达能力不超过单层；但中间维度较窄时它是秩受限的低秩分解，能减少参数与计算（如 LoRA、瓶颈结构），所以应说“不增加表达能力”而不是“毫无意义” | 引言；线性坍塌见 Problem 42 概念入门 §2、Problem 42 AI 拓展 §2，瓶颈的限制见 Problem 49 Step 7–8、Problem 49 AI 拓展 §1 |
+| 核心公式 | “Parameters = n_in × n_out + n_out” 与 “Output shape = (n_out × 1)” | 有前提。参数量公式只在设偏置时成立，不设偏置为 $n_{\text{in}}n_{\text{out}}$；输出形状 $n_{\text{out}}\times 1$ 只对单个列向量输入成立：$N$ 个样本按行堆叠时为 $N\times n_{\text{out}}$，PyTorch `nn.Linear` 对一维输入 `(n_in,)` 返回 `(n_out,)` | 核心公式下方说明 |
+
+## Problem 46：设计一个 3 输入、2 输出的线性层
+
+文章：[46-design-a-linear-layer-3-inputs-2-outputs.md](./chapter-04-linear-layers/46-design-a-linear-layer-3-inputs-2-outputs.md)
+
+计算（$6$ 个权重、$2$ 个偏置、共 $8$ 个参数，$\mathbf{W}$ 为 $2\times 3$、$\mathbf{b}$ 为 $2\times 1$）完全正确，问题在 Key Takeaway 的两处概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “A layer with n inputs and m outputs always has n×m + m learnable parameters.” | “always” 不成立：公式只在设偏置时成立，`bias=False`（许多大模型的线性层）时为 $nm$ | Step 5，Step 6 |
+| Key Takeaway | “Counting parameters is essential for understanding model capacity and memory requirements.” | 不严谨。① 参数量只直接决定权重显存；训练显存还包括梯度、优化器状态（混合精度 Adam 约 $16$ 字节/参数），以及随批大小与序列长度增长的激活；② 参数量不等于表达能力：两个 logit 的二分类输出层 $8$ 个参数中只有 $4$ 个有效自由度，层间没有激活函数的多层也只相当于一层 | AI 拓展 §2、AI 拓展 §4，核心要点 |
+
+## Problem 47：计算线性层的预激活输出 z = Wx + b
+
+文章：[47-compute-pre-activation-output-z-wx-plus-b.md](./chapter-04-linear-layers/47-compute-pre-activation-output-z-wx-plus-b.md)
+
+数值计算（$z_1 = 3.4$、$z_2 = -0.9$）完全正确，问题在 Key Takeaway 对框架行为的概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “Every Dense/Linear layer in any framework (PyTorch, TensorFlow) performs exactly this: matrix multiply inputs by weights, then add bias.” | 不严谨。① 框架按行存放样本：PyTorch `nn.Linear` 存 $\mathbf{W}$（`(out, in)`）并算 `X @ weight.T + bias`，Keras `Dense` 存 `kernel` $= \mathbf{W}^T$ 并算 `X @ kernel + bias`，与列向量写法 $\mathbf{W}\mathbf{x} + \mathbf{b}$ 数学上等价；② Keras `Dense` 的 `activation` 参数不为空时，层输出的是激活值而不是 $\mathbf{z}$；③ `bias=False` / `use_bias=False` 时没有加偏置这一步，PyTorch 对二维输入用 `addmm` 在同一次 GEMM 中加偏置，并非单独的第二步；④ “exactly” 只在数学上成立，浮点下结果随数据类型（如 BF16 得到 $[3.40625, -0.8984375]$）与求和顺序在末几位不同 | AI 拓展 §2、AI 拓展 §3 |
+
+## Problem 48：给线性层加上偏置
+
+文章：[48-add-bias-term-to-a-linear-layer.md](./chapter-04-linear-layers/48-add-bias-term-to-a-linear-layer.md)
+
+两条边界（$x_2 = x_1$ 与 $x_1 = x_2 - 1$）都正确，问题在平移量的说法与 Key Takeaway 的概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 2 | “The boundary z = 0 is x₁ = x₂ - 1, shifted by 1 unit.” | 不严谨。$1$ 个单位是沿坐标轴（沿 $x_1$ 为 $-1$，沿 $x_2$ 为 $+1$）的移动量；两条平行边界之间的真实距离是 $\lvert b\rvert/\lVert\mathbf{w}\rVert = 1/\sqrt{2} \approx 0.7071$，方向为 $-\mathbf{w}$（左上方） | 概念入门 §1，Step 3 |
+| Step 4 | “With bias, the boundary can be placed anywhere” | 不严谨。$\mathbf{w}$ 固定时，偏置只能让边界沿法向平行移动；边界的方向由 $\mathbf{w}$ 决定，$\mathbf{w}$ 与 $b$ 一起才能放出任意位置、任意方向的直线（超平面） | 概念入门 §1 |
+| Key Takeaway | “Without it, every decision boundary must pass through the origin—a severe limitation that prevents learning many real-world patterns.” | 只对直接处理原始特征的单层成立。① 深层网络中，常数项也可以来自常数特征（Bias Trick）、归一化层的平移 $\beta$ 或可学习的嵌入，LLaMA 系列的线性层就都不设偏置；② 反过来，若所有层都无偏置且激活满足 $f(0) = 0$（ReLU、tanh、GELU），层数再多，输出边界仍过原点，ReLU 网络还整体正齐次，同一射线上的点同号 | AI 拓展 §1、AI 拓展 §2 |
+
+## Problem 49：叠加两个线性层
+
+文章：[49-stack-two-linear-layers.md](./chapter-04-linear-layers/49-stack-two-linear-layers.md)
+
+推导（$\mathbf{W}' = \mathbf{W}_2\mathbf{W}_1$ 为 $3 \times 3$，$\mathbf{b}' = \mathbf{W}_2\mathbf{b}_1 + \mathbf{b}_2$ 为 $3 \times 1$）正确；原题没有给出数值，文章自选数值验证。问题在题面措辞与 Key Takeaway 的结论。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Problem Statement | “Show that without nonlinear activation, the composition equals a single matrix.” | 不严谨。含偏置时复合是仿射变换 $\mathbf{W}'\mathbf{x} + \mathbf{b}'$，等于单个线性层（一个矩阵加一个偏置）；只有在增广写法中才是单个矩阵 | 问题描述，Step 5 |
+| Key Takeaway | “Stacking linear layers without activation is mathematically pointless—they collapse into one layer.” | 说法过强。① 坍塌后的 $\mathbf{W}'$ 秩不超过中间维度：$3 \to 2 \to 3$ 只能表达秩 $\le 2$ 的 $3 \times 3$ 矩阵，是受限的单层（有效自由度 $11$，普通 $3 \times 3$ 层为 $12$），不是任意单层；② 这种受限正是低秩分解的用途（LoRA、注意力的 $\mathbf{W}_Q^T\mathbf{W}_K$）；③ 能表达的函数相同，但训练动力学不同（参数空间中原点是鞍点） | Step 7，Step 8，AI 拓展 §1、AI 拓展 §2 |
+| Key Takeaway | “Nonlinear activations (ReLU, sigmoid) between layers are what give deep networks their power to learn complex functions.” | 不完整。打断坍塌的是层间任何非线性：除激活函数外，LayerNorm、门控的逐元素乘积、注意力的 Softmax 也都是非线性的；而 Dropout、推理模式的 BatchNorm 与残差连接本身是线性（仿射）的，夹在中间挡不住坍塌 | AI 拓展 §3 |
+
+## Problem 50：统计线性层的全部参数
+
+文章：[50-count-total-parameters-in-a-linear-layer.md](./chapter-04-linear-layers/50-count-total-parameters-in-a-linear-layer.md)
+
+计算（$12 + 4 = 16$，以及 $1024 \to 1024$ 的层超过一百万个参数）正确，问题在 Key Takeaway 的两处概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “Modern LLMs have billions, mostly in linear layers.” | 有条件。LLaMA-7B 的线性层（含输出头）约占 $98.05\%$，但 GPT-2 small 的词嵌入与位置嵌入约占 $31.6\%$、线性层只占约 $68.3\%$：块中线性层约为 $12d^2L$，词嵌入为 $Vd$，词表大而模型小时嵌入不可忽略 | AI 拓展 §2，核心要点 |
+| Key Takeaway | “Understanding this helps you estimate memory, compute cost, and model capacity.” | 不严谨。参数量直接给出权重显存与每个 token 的大致计算量，但训练显存还包括梯度、优化器状态与激活；参数量也不等于表达能力（冗余参数、秩受限的结构） | 常见误区 |
+
+## Problem 51：把权重矩阵画成热图
+
+文章：[51-visualize-weight-matrix-as-a-heatmap.md](./chapter-04-linear-layers/51-visualize-weight-matrix-as-a-heatmap.md)
+
+三个极值（$0.9$、$-0.7$、$0.1$）选对了，但其中两处下标或解释与 Step 1 的（行，列）记法不一致，颜色约定与 Key Takeaway 也不严谨。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 2 | “Strongest inhibitory: W(2,3) = -0.7 (Input 2 strongly suppresses Output 3)” | 下标写反。按 Step 1 的记法（行 = 输出，列 = 输入），$-0.7$ 位于第 $3$ 行第 $2$ 列，应为 $W_{32}$；$W_{23}$ 是 $-0.2$ | Step 3 |
+| Step 3 | “Weakest connection: W(1,4) = 0.1 (Input 1 barely affects Output 4)” | 解释写反。$W_{14}$ 位于第 $1$ 行第 $4$ 列，是输入 $4$ 对输出 $1$ 的权重；$3 \times 4$ 的 $\mathbf{W}$ 只有 $3$ 个输出，不存在输出 $4$ | Step 4 |
+| Step 4 | “Red/warm = positive (excitatory), Blue/cool = negative (inhibitory), White = near zero” | 有前提：色标须以 $0$ 为中心、上下限对称。若按数据取 $v_{\min} = -0.7$、$v_{\max} = 0.9$，白色落在 $0.1$，真正的 $0$ 显示为浅蓝 | Step 5，Step 8 |
+| Problem Statement | “Identify which input-output connections are strongest (largest magnitude)” | 有前提：幅值只在各输入尺度相同时可比；输入 $4$ 的标准差若为 $10$，按 $W_{ij}\sigma_j$ 最强的连接变成 $W_{34}$。此外负权重只在输入非负时才总是“抑制” | AI 拓展 §1、AI 拓展 §2 |
+| Key Takeaway | “structured weights suggest the network has learned meaningful features; random-looking weights may indicate underfitting or poor initialization.” | 不可靠。只有第一层（如图像输入）的权重常能直接看出结构；隐藏层神经元的顺序是任意的（$h!$ 种排列表示同一个函数），特征也常由多个神经元共同表示，训练良好的网络的权重热图也常显得杂乱。热图能可靠发现的是相同的行（对称性未打破）、全零的行列与数值爆炸 | AI 拓展 §3 |
+

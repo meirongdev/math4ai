@@ -8,7 +8,7 @@ $$(m \times n)\,(n \times p) = (m \times p), \qquad C_{ij} = \sum_{k=1}^{n} A_{i
 
 结果中的每个元素，都是 $\mathbf{A}$ 的一行与 $\mathbf{B}$ 的一列的一次点积。
 
-本章的术语、符号与易混淆概念见 [第 3 章术语表](./GLOSSARY.md)（全部术语表见 [术语表索引](../GLOSSARY.md)）；全部章节的索引见 [仓库首页](../README.md)，上一章见 [第 2 章：点积](../chapter-02-dot-product/README.md)。
+本章的术语、符号与易混淆概念见 [第 3 章术语表](./GLOSSARY.md)（全部术语表见 [术语表索引](../GLOSSARY.md)）；全部章节的索引见 [仓库首页](../README.md)，上一章见 [第 2 章：点积](../chapter-02-dot-product/README.md)，下一章见 [第 4 章：线性层](../chapter-04-linear-layers/README.md)。
 
 ---
 

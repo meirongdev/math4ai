@@ -71,8 +71,8 @@
 | 前馈层：$d \to 4d \to d$ | 两层矩阵乘法的形状追踪；没有激活时会线性坍塌 | [P42](../chapter-03-matrix-multiplication/42-compute-output-shape-after-two-layer-multiplications.md) | ✅ |
 | 残差连接 (shortcut connections) | $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$，梯度多一条 $\mathbf{I}$ 直通路；梯度消失 | [P14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md) AI 拓展 §1、[P36](../chapter-03-matrix-multiplication/36-identity-matrix-no-transformation.md)、[反向传播入门](../ai-primers/backpropagation.md) §4.3 | ✅ |
 | Transformer 块（Pre-LN 串联） | $\mathbf{h} = \mathbf{x} + \operatorname{Attn}(\operatorname{LN}(\mathbf{x}))$，$\mathbf{x}' = \mathbf{h} + \operatorname{MLP}(\operatorname{LN}(\mathbf{h}))$ | [P14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md) AI 拓展 §1 | ✅ |
-| 参数量统计与权重绑定（约 1.63 亿 vs. 1.24 亿） | 线性层参数量 $nm + m$；输出头复用嵌入矩阵 | [P39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) 概念入门 §3、[P35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md) AI 拓展 §4 | ✅ |
-| 模型占用的内存 | 参数个数 × 每个数的字节数 | [P38](../chapter-03-matrix-multiplication/38-multiply-batch-of-4-inputs-by-weight-matrix.md) AI 拓展 §1 | ✅ |
+| 参数量统计与权重绑定（约 1.63 亿 vs. 1.24 亿） | 线性层参数量 $nm + m$；输出头复用嵌入矩阵 | [P39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) 概念入门 §3、[P35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md) AI 拓展 §4、[P50](../chapter-04-linear-layers/50-count-total-parameters-in-a-linear-layer.md) AI 拓展 §2（逐项清单：两个数分别来自绑定与不绑定输出头） | ✅ |
+| 模型占用的内存 | 参数个数 × 每个数的字节数 | [P38](../chapter-03-matrix-multiplication/38-multiply-batch-of-4-inputs-by-weight-matrix.md) AI 拓展 §1、[P46](../chapter-04-linear-layers/46-design-a-linear-layer-3-inputs-2-outputs.md) AI 拓展 §2（训练还要存梯度与优化器状态） | ✅ |
 | 贪心解码：取概率最大的 token | Softmax 后取 argmax | [P24](../chapter-02-dot-product/24-compare-two-dot-products-choose-larger.md) AI 拓展 §1 | ✅ |
 | 权重初始化 | 初始化尺度与方差 | [P15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md) AI 拓展 §3、[P37](../chapter-03-matrix-multiplication/37-matrix-times-a-zero-vector.md) AI 拓展 §1 | ✅ |
 

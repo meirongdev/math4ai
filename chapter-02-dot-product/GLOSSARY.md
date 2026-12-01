@@ -24,7 +24,7 @@
 | $\mathbf{a}_\perp$ | $\mathbf{a}$ 逆时针旋转 $90^\circ$ 的结果 $(-a_2, a_1)$ | [P17][p17] |
 | $e^{t},\ \ln t$ | 指数函数（$e \approx 2.71828$）与它的反函数自然对数 | [P18][p18] |
 | $\sigma'(z)$ | Sigmoid 的斜率 $\sigma(z)(1 - \sigma(z))$，最大值为 $\tfrac{1}{4}$ | [P18][p18] |
-| $\tilde{\mathbf{x}},\ \tilde{\mathbf{w}}$ | 增广向量 $[\mathbf{x};\,1]$ 与 $[\mathbf{w};\,b]$，满足 $\tilde{\mathbf{w}}\cdot\tilde{\mathbf{x}} = \mathbf{w}\cdot\mathbf{x} + b$ | [P18][p18] |
+| $\tilde{\mathbf{x}},\ \tilde{\mathbf{w}}$ | 增广向量 $[\mathbf{x};\,1]$ 与 $[\mathbf{w};\,b]$，满足 $\tilde{\mathbf{w}}\cdot\tilde{\mathbf{x}} = \mathbf{w}\cdot\mathbf{x} + b$ | [P18][p18], [P48][p48] |
 | $\mathbf{X}$ | 批量输入矩阵 $\mathbf{X} \in \mathbb{R}^{N\times n}$，每行一个样本 | [P18][p18], [P22][p22] |
 | $\mathbf{X}_{i,:},\ \mathbf{X}_{:,j}$ | $\mathbf{X}$ 的第 $i$ 行（第 $i$ 个样本）与第 $j$ 列（第 $j$ 个特征在整批上的取值） | [P22][p22] |
 | $\mathbf{z} = \mathbf{X}\mathbf{w}$ | 批量输出，$z_i = \mathbf{x}_i\cdot\mathbf{w}$，每个样本一个值 | [P22][p22] |
@@ -119,14 +119,14 @@
 | 零均值归一化互相关 (Zero-mean NCC, ZNCC) | 先减去各自的均值再算余弦，等于皮尔逊相关系数；对亮度偏移与对比度缩放都不变。 | [P26][p26] |
 | 激活最大化 (Activation Maximization) | 在限定输入长度等条件下寻找使某个单元输出最大的输入；对第一层单元，答案与权重向量同向。 | [P20][p20] |
 | 多义神经元 (Polysemantic Neuron) | 对多种互不相关的输入都有强响应的神经元，所以“一个神经元检测一种特征”只是理想化。 | [P20][p20] |
-| 兴奋性 / 抑制性连接 (Excitatory / Inhibitory Connection) | 使下游神经元更容易 / 更难被激活的连接。在人工网络中，正 / 负权重只在输入非负时才总是起这种作用。 | [P21][p21] |
+| 兴奋性 / 抑制性连接 (Excitatory / Inhibitory Connection) | 使下游神经元更容易 / 更难被激活的连接。在人工网络中，正 / 负权重只在输入非负时才总是起这种作用。 | [P21][p21], [P51][p51] |
 | 戴尔原则 (Dale's Principle) | 生物神经元在所有突触上释放相同的递质，对下游的作用大体全是兴奋性或全是抑制性；人工神经元不受此限。 | [P21][p21] |
 | 零和卷积核 (Zero-Sum Kernel) | 权重之和为 $0$，即 $\mathbf{w}\perp\mathbf{1}$：对整体亮度不敏感、只对变化敏感，如 $[-1, 0, 1]$ 与 Sobel 算子。 | [P21][p21], [P26][p26] |
 | 特征图 (Feature Map) | 一个卷积核在所有位置的输出排成的二维图，标出“这种图案在哪里”。 | [P26][p26], [CNN][cnn] |
 | 中心-周边感受野 (Center-Surround Receptive Field) | 中心兴奋、周边抑制的感受野，对均匀的光照几乎没有反应，与零和卷积核思路相同。 | [P21][p21] |
 | 激活门槛 (Activation Threshold) | 输入在 $\mathbf{w}$ 方向上的投影越过 $-b/\lVert\mathbf{w}\rVert$ 时，Sigmoid 输出才大于 $0.5$。 | [P18][p18] |
 | 逻辑回归 (Logistic Regression) | 单个 Sigmoid 神经元构成的二分类模型，$a = \sigma(\mathbf{w}\cdot\mathbf{x} + b)$ 被解释为属于正类的概率。 | [P18][p18] |
-| 几率 / 对数几率 (Odds / Log-odds) | 几率 $a/(1 - a)$ 是正负两类的可能性之比，对 Sigmoid 输出恒等于 $e^{z}$；所以对数几率恰好等于 $z$。 | [P18][p18] |
+| 几率 / 对数几率 (Odds / Log-odds) | 几率 $a/(1 - a)$ 是正负两类的可能性之比，对 Sigmoid 输出恒等于 $e^{z}$；所以对数几率恰好等于 $z$。 | [P18][p18], [P48][p48] |
 | 批 / 小批量 (Batch / Mini-batch) | 一次前向计算中一起处理的一组样本；训练时每一步只取数据集中的一小批来计算梯度。 | [P18][p18], [P22][p22], [P38][p38] |
 | 行视角 / 列视角 (Row View / Column View) | 矩阵乘向量的两种读法：$z_i$ 是第 $i$ 行与 $\mathbf{w}$ 的点积；$\mathbf{X}\mathbf{w}$ 是以 $w_j$ 为系数、对各列的线性组合。 | [P22][p22], [P31][p31], [P34][p34] |
 | 置换等变 (Permutation Equivariance) | 输入的行重新排列，输出按同样方式重新排列。线性层、逐元素激活和 LayerNorm 沿批维度都满足它。 | [P22][p22], [P38][p38] |
@@ -159,7 +159,7 @@
 | 分布假说 (Distributional Hypothesis) | 出现在相似上下文中的词含义相近；所以反义词的嵌入余弦往往较高，而不是负数。 | [P17][p17] |
 | 对比学习 (Contrastive Learning) | 把匹配的样本对拉近、把不匹配的样本对推远的训练方法。 | [P17][p17] |
 | 温度 (Temperature) | Softmax 之前把 logit 除以 $\tau$。余弦 logit 只在 $[-1, 1]$ 中，需除以较小的 $\tau$ 才能给出有把握的概率。 | [P20][p20] |
-| 乘加 (Multiply-Accumulate, MAC) | $s \leftarrow s + a_ib_i$，点积与矩阵乘法在硬件中的基本操作；一次 $n$ 维点积需要 $n$ 次乘加。 | [P16][p16], [P31][p31], [P32][p32], [P38][p38] |
+| 乘加 (Multiply-Accumulate, MAC) | $s \leftarrow s + a_ib_i$，点积与矩阵乘法在硬件中的基本操作；一次 $n$ 维点积需要 $n$ 次乘加。 | [P16][p16], [P31][p31], [P32][p32], [P38][p38], [P46][p46] |
 | 广播 (Broadcasting) | 把标量或较小的数组自动扩展成与较大数组同形状再逐元素运算，如 `X @ w + b`。 | [P18][p18], [P22][p22], [P28][p28], [P32][p32], [P33][p33] |
 | 算术强度 (Arithmetic Intensity) | 每从内存读取 $1$ 字节所做的浮点运算次数。共享权重的批量计算让它随批大小增长。 | [P22][p22], [P32][p32], [P38][p38] |
 | 内存受限 / 计算受限 (Memory-Bound / Compute-Bound) | 耗时主要由读写数据决定 / 由计算量决定。屋顶线模型 (Roofline Model) 用算术强度区分两者。 | [P22][p22], [P38][p38] |
@@ -175,7 +175,7 @@
 | 门控机制 (Gating Mechanism) | 用门控信号 $\mathbf{g}$ 与信息载体 $\mathbf{h}$ 做 Hadamard 积 $\mathbf{g}\odot\mathbf{h}$，按分量控制信息通过比例。 | [P28][p28] |
 | Value 向量 (Value Vector) | 注意力机制中实际被加权求和的信息载体 $\mathbf{v}_i$；Query 与 Key 只决定权重，输出则是 $\sum \alpha_i \mathbf{v}_i$。 | [P29][p29] |
 | 因果掩码 (Causal Mask) | 自回归生成中在 Softmax 前把未来位置的分数置为 $-\infty$，使其注意力权重严格归 $0$，防止信息泄露。 | [P29][p29] |
-| 多头注意力 (Multi-Head Attention, MHA) | 把 Q、K、V 拆成多个低维子空间并行做缩放点积与 Softmax，再把各头 Value 输出拼接并经 $\mathbf{W}_O$ 投影融合。 | [P29][p29], [P30][p30] |
+| 多头注意力 (Multi-Head Attention, MHA) | 把 Q、K、V 拆成多个低维子空间并行做缩放点积与 Softmax，再把各头 Value 输出拼接并经 $\mathbf{W}_O$ 投影融合。 | [P29][p29], [P30][p30], [P50][p50] |
 | 输出投影矩阵 ($\mathbf{W}_O$) | 多头注意力末尾的线性矩阵，把各头拼接后的 Value 输出混合回统一的隐藏维度，而非投影原始分数。 | [P30][p30] |
 | 分组查询注意力 (Grouped-Query Attention, GQA) | 让多个 Query 头共享同一组 Key 和 Value 头，以在不显著降质的前提下大幅压缩推理时的 KV Cache 显存。 | [P30][p30] |
 | 多查询注意力 (Multi-Query Attention, MQA) | 所有 Query 头共享同一组 Key 和 Value 头，`KV Cache` 缩为 MHA 的 $1/H$，质量略降。 | [P30][p30] |
@@ -218,7 +218,7 @@
 | SiLU (Swish) | $z\,\sigma(z)$；LLaMA 等模型的 SwiGLU 前馈层以它为门控部件。 | [P18][p18] |
 | bias trick | 在输入末尾追加常数 $1$、在权重末尾追加 $b$，把 $\mathbf{w}\cdot\mathbf{x} + b$ 写成一次点积 $\tilde{\mathbf{w}}\cdot\tilde{\mathbf{x}}$。 | [P18][p18], [P39][p39] |
 | unembedding | 语言模型输出层的矩阵 $\mathbf{W}_U$：第 $k$ 行与最后的隐藏向量的点积就是第 $k$ 个词的 logit。 | [P16][p16] |
-| FLOPs | 浮点运算次数 (Floating-Point Operations)，衡量计算量；1 次乘加通常计为 2 FLOPs。 | [P16][p16], [P31][p31], [P32][p32] |
+| FLOPs | 浮点运算次数 (Floating-Point Operations)，衡量计算量；1 次乘加通常计为 2 FLOPs。 | [P16][p16], [P31][p31], [P32][p32], [P46][p46] |
 | FGSM | Fast Gradient Sign Method：$\boldsymbol{\delta} = \varepsilon\operatorname{sign}(\nabla_{\mathbf{x}}L)$，每个分量改动不超过 $\varepsilon$ 时最坏的扰动方向。 | [P20][p20] |
 | GAN | 生成对抗网络 (Generative Adversarial Network)：生成器负责造样本，判别器负责区分真假，两者对抗训练。 | [P19][p19], [P20][p20] |
 | Leaky ReLU | $z \ge 0$ 时输出 $z$，$z < 0$ 时输出 $\alpha z$（如 $\alpha = 0.01$），负半轴保留少量信号与梯度。 | [P21][p21] |
@@ -233,7 +233,7 @@
 | MoE | Mixture of Experts（混合专家架构）：用路由器根据 token 与各专家的点积得分分发计算。 | [P24][p24], [P27][p27] |
 | im2col | 把卷积层的所有滑动局部窗口展开为矩阵的行，从而把卷积转化为一次高算术强度的 GEMM 矩阵乘法。 | [P26][p26] |
 | Implicit GEMM | 不显式写出 im2col 矩阵、在矩阵乘法内部按需读取窗口的卷积实现。 | [P26][p26] |
-| Dropout | 训练时随机生成 $0/1$ 掩码向量 $\mathbf{m}$ 并计算 $\mathbf{m}\odot\mathbf{x}/(1-p)$，随机屏蔽部分神经元以防止过拟合。 | [P28][p28] |
+| Dropout | 训练时随机生成 $0/1$ 掩码向量 $\mathbf{m}$ 并计算 $\mathbf{m}\odot\mathbf{x}/(1-p)$，随机屏蔽部分神经元以防止过拟合。 | [P28][p28], [P49][p49] |
 | LSTM | Long Short-Term Memory（长短期记忆网络）：用遗忘门、输入门和输出门三组 Hadamard 门控维护长程记忆的循环网络。 | [P28][p28] |
 | KV Cache | 自回归生成时把历史 token 算好的 Key 与 Value 向量缓存在显存中，每生成新词只算当前词的 Query 与其做点积。 | [P30][p30] |
 
@@ -263,5 +263,10 @@
 [p39]: ../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md
 [p42]: ../chapter-03-matrix-multiplication/42-compute-output-shape-after-two-layer-multiplications.md
 [p45]: ../chapter-03-matrix-multiplication/45-reconstruct-matrix-from-outer-product.md
+[p46]: ../chapter-04-linear-layers/46-design-a-linear-layer-3-inputs-2-outputs.md
+[p48]: ../chapter-04-linear-layers/48-add-bias-term-to-a-linear-layer.md
+[p49]: ../chapter-04-linear-layers/49-stack-two-linear-layers.md
+[p50]: ../chapter-04-linear-layers/50-count-total-parameters-in-a-linear-layer.md
+[p51]: ../chapter-04-linear-layers/51-visualize-weight-matrix-as-a-heatmap.md
 [cnn]: ../ai-primers/convolutional-neural-networks.md
 [neuron]: ../ai-primers/neuron-forward-pass.md
