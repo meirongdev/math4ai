@@ -14,4 +14,5 @@
 | 文章 | 内容 | 建议先读 |
 | --- | --- | --- |
 | [神经元为什么这样计算](./neuron-forward-pass.md) | 零基础入门：用“判断学生能否通过”和“楼梯灯”两个例子，从零设计一个神经元，理解 $a = \sigma(\mathbf{w}\cdot\mathbf{x} + b)$ 中加权求和、偏置与激活函数为什么缺一不可 | 无需前置知识 |
+| [反向传播入门](./backpropagation.md) | 零基础入门：用两层数字小网络手算“前向 → 算损失 → 链式法则倒推梯度 → 更新权重”，看懂 ReLU 阀门、$\mathbf{W}^T$、显存占用与残差通道 | [神经元为什么这样计算](./neuron-forward-pass.md)、[P35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md) |
 | [卷积神经网络入门](./convolutional-neural-networks.md) | 层、通道、全连接层与权重数、卷积核的滑动点积、步幅与填充、池化、感受野、完整 CNN 的形状变化与代表模型 | [P10](../chapter-01-vector-foundations/10-plotting-3d-input-vectors.md)、[P12](../chapter-01-vector-foundations/12-linear-combination-neuron-input.md)、[P16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md) |

@@ -1,6 +1,6 @@
 # 原题勘误记录 (Source Problem Errata)
 
-本仓库的每篇 Problem 文章，都是根据一道外部的英文练习题改写的。读者看不到原题，所以**文章只呈现正确的内容**：直接给出正确的计算与表述，不引用原题，也不指出原题的错误。
+本仓库的每篇 Problem 文章，均基于 ***Mathematics Behind Neural Networks*** 一书对应章节的英文练习题进行扩展改写。读者看不到原题，所以**文章只呈现正确的内容**：直接给出正确的计算与表述，不引用原题，也不指出原题的错误。
 
 本文件供维护者使用，记录写作时在原题中发现的错误与不严谨之处，以及文章中给出正确内容的位置。
 
@@ -210,3 +210,176 @@
 | --- | --- | --- | --- |
 | Key Takeaway | “This is how an entire layer of neurons computes all its outputs simultaneously.” | 不严谨。一层神经元处理**一个**输入是矩阵乘向量 $\mathbf{W}\mathbf{x}$；矩阵乘矩阵对应一层神经元处理**一批**输入（$\mathbf{A}$ 的行是各神经元的权重，$\mathbf{B}$ 的列是各样本，$C_{ij}$ 是神经元 $i$ 对样本 $j$ 的预激活值）。“同时”应理解为这些点积互不依赖、可以并行，GPU 实际上分块计算 | AI 拓展 §1，核心要点 |
 | 章节引言 | “When you multiply a weight matrix W by an input vector x, you compute every neuron’s dot product simultaneously.” | 不严谨，理由同上：“simultaneously” 指互不依赖、可以并行，而不是字面上在同一时刻完成 | AI 拓展 §1 |
+
+## Problem 32：3×2 矩阵乘以 2×4 权重矩阵
+
+文章：[32-multiply-3x2-by-2x4-weight-matrix.md](./chapter-03-matrix-multiplication/32-multiply-3x2-by-2x4-weight-matrix.md)
+
+数值计算（输出形状 $3 \times 4$ 与全部 $12$ 个元素 $[[11,14,17,20],[23,30,37,44],[35,46,57,68]]$）完全正确，问题在于核心要点的表述不严谨以及工程约定的语境省略。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “the outer dimensions determine the output shape. This governs how many neurons each layer can have.” | 不严谨。① 按标题把 $2 \times 4$ 视作权重矩阵，对应行样本批处理 $\mathbf{X}\mathbf{W}_{\text{row}}$：左外侧维度 $m = 3$ 是**批大小（样本数）**而非神经元数，只有右外侧维度 $p = 4$ 是本层神经元数；② 维度规则**并不限制**单层能有多少个神经元（每层宽度 $d_l$ 可自由设计），它约束的是**相邻两层的接口必须对齐**（前一层输出宽度 $=$ 后一层输入宽度） | 概念入门 §2，AI 拓展 §1、§5，核心要点 |
+| 标题与场景设定 | “Multiply 3×2 by 2×4 Weight Matrix” | 语境省略易生混淆。把权重矩阵放在右侧 $(2 \times 4)$ 属于 TensorFlow/Keras `Dense` 的 `X @ kernel` 约定；而主流 PyTorch `nn.Linear(2, 4)` 实际上按 `(4, 2)` 存储并在前向时执行 `X @ weight.T`，数学教材也常用权重在左的列样本约定 $\mathbf{W}\mathbf{X}_{\text{col}}$。此外内侧维度 $n = 2$ 还会把 $3 \times 4$ 输出的秩限制在 $\le 2$ | 概念入门 §2–§3，Step 7–8，AI 拓展 §2 |
+
+## Problem 33：判断矩阵形状是否相容并预测输出形状
+
+文章：[33-identify-valid-vs-invalid-matrix-shapes.md](./chapter-03-matrix-multiplication/33-identify-valid-vs-invalid-matrix-shapes.md)
+
+五对矩阵的合法性判定（$2\times2$、$4\times5$、非法、非法、$1\times1$）完全正确，问题在于 Step 5 对 `1×1` 与标量的等同以及 Key Takeaway 对“形状错误必定报错崩溃”的绝对化表述。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 5 | “Output = 1×1 (a scalar! This is a dot product)” | 不严谨。数学上 $1 \times 1$ 矩阵与标量同构、唯一元素即点积；但在 NumPy / PyTorch 中，`(1, 6) @ (6, 1)` 返回形状为 `(1, 1)` 的**二维数组**，并非零维标量 `()`（一维 `(6,) @ (6,)` 才是标量），直接与 `(6,)` 相加会广播成 `(1, 6)` | 概念入门 §2，Step 5，AI 拓展 §2 |
+| Key Takeaway | “Always verify that the output dimension of one layer matches the input dimension of the next. Shape mismatches cause runtime crashes.” | 不完整且过于绝对。① 常见形状问题还包括漏写转置（如 `nn.Linear` 或 `Q @ K.T`）、展平尺寸算错与轴顺序混淆；② **形状或运算写错并不总是触发运行期崩溃**：当两维碰巧相等（如批大小等于特征维、方阵漏写 `.T`）或误将 `@` 写成 `*` 触发广播（如 `(1, 6) * (6, 1) -> (6, 6)`）时，程序会静默跑通并算出错误结果 | AI 拓展 §1、§3、§5，核心要点 |
+
+## Problem 34：权重矩阵对输入向量的逐层变换
+
+文章：[34-layer-wise-matrix-transform-of-input.md](./chapter-03-matrix-multiplication/34-layer-wise-matrix-transform-of-input.md)
+
+数值计算（$z_1 = 3.7$、$z_2 = -0.6$、$\mathbf{z} = [3.7, -0.6]^T$）完全正确，问题在于核心要点把所有网络层简化为纯 $\mathbf{W}\mathbf{x}$ 且把“线性升维”直接等同于“更丰富的表征”。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “Each layer in a neural network performs exactly this operation.” | 范围过宽。标准全连接层需在 $\mathbf{W}\mathbf{x}$ 后加偏置并施加非线性激活（否则多层会线性坍塌）；此外残差连接、LayerNorm、卷积和注意力等并不等同于单一静态 $\mathbf{W}\mathbf{x}$；批处理时框架常执行行样本形式 `X @ W.T` | AI 拓展 §1、§4，核心要点 |
+| Key Takeaway | “expanding dimensions creates richer representations.” | 缺少前提条件。仅靠纯线性升维（如 $2\text{D} \to 4\text{D}$ 无激活函数），输出仍被困在 $2$ 维平面内（$\operatorname{rank} \le 2$），不增加线性可分性；必须配合非线性激活函数折弯空间，升维才真正扩展表征能力 | 概念入门 §3，AI 拓展 §2、§4，核心要点 |
+
+## Problem 35：权重矩阵的转置
+
+文章：[35-transpose-a-weight-matrix.md](./chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md)
+
+数值计算（$\mathbf{W}^T = [[1, 4], [2, 5], [3, 6]]$，形状 $2\times3 \to 3\times2$，$(\mathbf{W}^T)^T = \mathbf{W}$）完全正确，问题在于核心要点只从列向量数学约定谈反向传播中的 $\mathbf{W}^T$，忽略了框架约定与激活导数。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “During the backward pass, gradients flow through the transpose of the weight matrix.” | 不完整且未区分框架约定。① 在数学列约定 $\mathbf{z}=\mathbf{W}\mathbf{x}$ 中反向传给输入确为 $\mathbf{W}^T\boldsymbol{\delta}_{\mathbf{z}}$（算权重梯度则用 $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T$）；但在 PyTorch `nn.Linear` 的行样本约定 $\mathbf{Z}=\mathbf{X}\mathbf{W}^T$ 中，前向已使用 $\mathbf{W}^T$，反向传给输入用的是 $(\mathbf{W}^T)^T=\mathbf{W}$（转置输出梯度以算 $\mathbf{G}_Z^T\mathbf{X}$）；② 真实反向传播还须在层间逐元素乘以激活导数 $\odot\sigma'(\mathbf{z})$，而非只有乘矩阵转置 | AI 拓展 §1、§6，核心要点 |
+
+## Problem 36：单位矩阵与恒等变换
+
+文章：[36-identity-matrix-no-transformation.md](./chapter-03-matrix-multiplication/36-identity-matrix-no-transformation.md)
+
+数值计算（$\mathbf{I}_3\mathbf{x} = [3, -1, 7]^T = \mathbf{x}$）完全正确，问题在于 Step 5 对“每行只有一个 $1$”的充分性表述不完整，以及 Key Takeaway 对残差连接工程实现与深层可训性的简化。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 5 | “Each row of I has a single 1 that selects exactly one component of x, passing it through unchanged.” | 不完整。仅有“每行只有一个 $1$、其余为 $0$”并不足以保持向量不变（例如置换矩阵 $[[0,1,0],[0,0,1],[1,0,0]]$ 会把 $\mathbf{x}$ 重排为 $[-1,7,3]^T$）；这个 $1$ 必须严格位于**主对角线**（第 $i$ 行第 $i$ 列，即 $I_{ij} = \delta_{ij}$），才能将第 $i$ 个分量原位传出 | 概念入门 §1，Step 5，AI 拓展 §4 |
+| Key Takeaway | “The identity matrix is the neural network equivalent of a skip connection with no transformation. Residual networks add the identity (input) to the layer output: y = f(x) + Ix.” | 不严谨且缺少边界条件。① 数学上同形跳连的雅可比矩阵为 $\mathbf{J}_F + \mathbf{I}$，但代码中从不存储和乘以显式 $d \times d$ 矩阵 $\mathbf{I}$，而是做零参数、$O(d)$ 的直接相加 `x + F(x)`；② 只有输入输出同形时跳连才是恒等映射，改变通道数或空间步幅时须改用投影捷径 $\mathbf{W}_s\mathbf{x}$（如 $1\times 1$ 卷积）；③ 原始 ResNet v1 在相加后仍接 ReLU，直到 Pre-activation ResNet (v2) 与 Transformer 才保持无截断的纯恒等主干 | 概念入门 §3，AI 拓展 §1、§4，核心要点 |
+| Key Takeaway | “This seemingly simple idea enabled training of networks hundreds of layers deep.” | 不完整。残差连接提供 $\mathbf{I} + \mathbf{J}_F$ 梯度通道是关键因素之一，但仅靠跳连本身并不足以训数百层网络——仍需结合归一化层（BatchNorm / LayerNorm / RMSNorm）与恰当的初始化或残差分支缩放，否则残差流方差随深度累积仍会引发失稳 | AI 拓展 §1、§4，核心要点 |
+
+## Problem 37：矩阵乘以零向量
+
+文章：[37-matrix-times-a-zero-vector.md](./chapter-03-matrix-multiplication/37-matrix-times-a-zero-vector.md)
+
+数值计算（$\mathbf{W}\mathbf{0} = [0, 0]^T = \mathbf{0}$）完全正确，问题在于核心概念与 Key Takeaway 对“偏置与非零激活”“零初始化对象与对称性破缺”以及“穿透梯度流向”的混淆与过度简化。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “If all inputs to a layer are zero, every neuron outputs zero regardless of its weights.” | 不完整。$\mathbf{W}\mathbf{0} = \mathbf{0}$ 只清零权重线性项；完整神经层 $\sigma(\mathbf{W}\mathbf{x} + \mathbf{b})$ 在 $\mathbf{b} \ne \mathbf{0}$ 或 $\sigma(0) \ne 0$（如 Sigmoid 输出 $0.5$、Softmax 输出均匀分布）时输出并不为零 | 概念入门 §2，AI 拓展 §4 |
+| Concept & Key Takeaway | “Why zero initialization fails... zero initialization of activations can kill learning” | 概念混淆且不完整。① 前馈层初始化的是**权重 $\mathbf{W}$ 与偏置 $\mathbf{b}$**，并非“初始化激活值”（RNN 初始隐状态 $\mathbf{h}_0=\mathbf{0}$ 在非零输入下也不阻止学习）；② 隐藏层权重全零初始化（$\mathbf{W}=\mathbf{0}$）失效的首要原因是**对称性破缺失败**及 $\mathbf{W}^T\boldsymbol{\delta}=\mathbf{0}$；③ 偏置 $\mathbf{b}=\mathbf{0}$ 及 LoRA $\mathbf{B}=\mathbf{0}$（配合非零 $\mathbf{A}\mathbf{x}$）等局部零初始化可正常更新 | AI 拓展 §1、§4，核心要点 |
+| Key Takeaway | “no gradient signal can flow through a layer that produces all zeros.” | 不严谨。输入 $\mathbf{x}=\mathbf{0}$ 必然清零**本层权重梯度** $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T = \mathbf{0}$（以及下一层接收全零激活时的权重梯度）；但若本层 $\mathbf{W} \ne \mathbf{0}$ 且 $\sigma'(0) \ne 0$（如线性层或 $\tanh$），反向梯度仍能通过 $\mathbf{W}^T\boldsymbol{\delta}_{\mathbf{z}}$ **穿过本层**回传。只有当 $\sigma'(0)=0$（如 ReLU）或 $\mathbf{W}=\mathbf{0}$ 时穿透梯度才被切断 | 概念入门 §3，Step 6，AI 拓展 §3–§4 |
+
+## Problem 38：4 个输入样本批量乘以权重矩阵
+
+文章：[38-multiply-batch-of-4-inputs-by-weight-matrix.md](./chapter-03-matrix-multiplication/38-multiply-batch-of-4-inputs-by-weight-matrix.md)
+
+数值计算（4 个样本输出 `[3, 2]`、`[1, 2]`、`[2, 1]`、`[2, 2]` 以及 $\mathbf{Z} = [[3,2],[1,2],[2,1],[2,2]]$）完全正确，问题在于向量行记号不严谨、把纯线性 $\mathbf{X}\mathbf{W}$ 等同于完整神经层输出，以及 Key Takeaway 对 GPU 批处理提速原因的过度简化。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 1–4 | “Row 1: x₁W = (1)(1,0)+(0)(0,1)+(2)(1,1) = [1+0+2, 0+0+2] = [3, 2]” | 记号不严谨。按列向量默认约定 $\mathbf{x}_1 \in \mathbb{R}^{3\times 1}$ 时，直接写 $\mathbf{x}_1\mathbf{W}$ 形状 $(3\times 1)(3\times 2)$ 不相容；应写为转置行向量 $\mathbf{x}_1^T\mathbf{W}$ 或行切片 $\mathbf{X}_{1,:}\mathbf{W}$。同时混用了圆括号 `(1,0)` 与方括号 `[3, 2]` | 概念入门 §1，Step 2–5，AI 拓展 §5 |
+| Problem Statement & Step 5 | “Multiply by weight matrix W (3×2) to get all outputs at once.” | 不完整。$\mathbf{X}\mathbf{W}$ 只是纯线性预激活部分；完整全连接层还须加广播偏置 $+\,\mathbf{1}_N\mathbf{b}^T$ 并经非线性激活 $\sigma(\cdot)$，且 PyTorch `nn.Linear(3, 2)` 将权重存成转置形状 `(2, 3)` 并执行 `X @ weight.T + bias` | 概念入门 §3，Step 8，AI 拓展 §2、§5 |
+| Key Takeaway | “This single matrix multiplication replaces N separate vector operations, achieving massive parallelism.” | 归因不准确且缺少工程边界。① 合并成 $\mathbf{X}\mathbf{W}$ 并未减少乘加次数（仍为 $24$ 次 MAC），且单个样本的 GEMV 内部原本就能在 GPU 上并行；② 批处理真正提速的原因是通过分块 GEMM 让同一份权重只从 HBM 读取一次即被 $N$ 个样本复用，推高算术强度、喂饱 Tensor Core 并摊薄 Kernel 启动开销；③ 批处理提升吞吐量而非单样本延迟，且受激活显存 $O(N)$（可用微批次梯度累积缓解）、填充浪费与泛化性能制约，并非越大越好 | 文章引言，Step 1，AI 拓展 §1、§3、§5，核心要点 |
+
+## Problem 39：线性层的矩阵方程表示
+
+文章：[39-linear-layer-as-a-matrix-equation.md](./chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md)
+
+维度与参数计数（$\mathbf{x}\in\mathbb{R}^{3\times 1}$、$\mathbf{W}\in\mathbb{R}^{2\times 3}$、$\mathbf{b},\mathbf{z}\in\mathbb{R}^{2\times 1}$、总计 $6+2=8$ 个参数，通式 $nm+m$，以及 $512\times 256+256=131{,}328$）均正确，问题在于 Key Takeaway 混淆了 PyTorch 与 Keras 的全连接层 API，且把真实全连接层过度简化为纯 $\mathbf{W}\mathbf{x}+\mathbf{b}$。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “When you see 'Dense(512, 256)' in code, that’s a 256×512 matrix W with 256 biases—131,328 learnable parameters.” | **API 与存储约定混淆**。① TensorFlow/Keras 的 `Dense(units, activation=None, ...)` 第 $1$ 个参数就已经是输出神经元数 `units=256`（输入维度自动推断），第 $2$ 个参数是激活函数而非输出维，不存在 `Dense(512, 256)` 的双维度写法，且 Keras 把权重内核存成转置后的 `(512, 256)`；② 接收 `(in_features, out_features)` 双参数并按 `(256, 512)` 存储权重的是 PyTorch 的 `nn.Linear(512, 256)` | 文章引言，AI 拓展 §1、§5，核心要点 |
+| Key Takeaway | “Every fully connected (dense) layer in a neural network is exactly one matrix multiplication plus a bias addition.” | 不完整且概念不严谨。① 数学上带非零偏置的 $\mathbf{W}\mathbf{x}+\mathbf{b}$ 是**仿射变换**而非纯线性变换；② 隐藏层通常还须在之后接非线性激活函数 $\sigma(\cdot)$（否则多层会线性坍塌）；③ LLaMA 等现代大模型线性投影与 BN 前的层常设 `bias=False`，此时参数量为 $n\times m$ 而非 $n\times m + m$ | 文章引言，概念入门 §2，Step 5，AI 拓展 §2、§5，核心要点 |
+
+## Problem 40：从单个输出神经元回溯输入
+
+文章：[40-trace-single-output-neuron-back-to-inputs.md](./chapter-03-matrix-multiplication/40-trace-single-output-neuron-back-to-inputs.md)
+
+$z_1 = 0.5x_1 - 0.3x_2 + 0.8x_3$ 以及“第 1 行权重有贡献、第 2 行权重无贡献”的核心结论完全正确，主要问题在于未交代全连接、跨神经元耦合层与权重共享结构的适用边界。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 4 | “Each output neuron ‘sees’ all inputs but through its own unique set of weights (its row of W).” | 缺少架构适用边界。仅对**无权重共享的全连接层**成立；在 CNN 中每个输出只看局部感受野且整张特征图共享卷积核权重，在因果自注意力中未来位置被掩码屏蔽 | 概念入门 §3，Step 4，AI 拓展 §2、§4 |
+| Key Takeaway | “During the backward pass, the gradient of the loss with respect to each weight depends on which output and which input that weight connects.” | 表述偏定性且缺少耦合边界。① 精确公式为 $\partial L / \partial W_{ij} = \delta_i x_j$（外积 $\boldsymbol{\delta}\mathbf{x}^T$，批量时对样本求和 $\mathbf{G}_{\mathbf{Z}}^T\mathbf{X}$），当 $x_j=0$ 或神经元 $i$ 导数为零时梯度仍为 $0$；② 若层后接 Softmax、LayerNorm 等跨神经元耦合算子（或进入下一层），第 $2$ 行权重也会通过 $z_2$ 耦合进第 $1$ 路下游输出并获得非零梯度 | 概念入门 §2–§3，Step 6，AI 拓展 §1–§2、§4，核心要点 |
+
+## Problem 41：把矩阵乘法理解为特征混合
+
+文章：[41-matrix-multiplication-as-feature-mixing.md](./chapter-03-matrix-multiplication/41-matrix-multiplication-as-feature-mixing.md)
+
+符号加权形式（`BMI-like` 与 `Risk` 各自为 $3$ 个输入特征的线性组合）正确，问题在于 Step 3–4 忽略了特征量纲与稀疏零权重，且 Key Takeaway 省略了深度网络“逐层抽象”所必需的非线性激活条件。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 3 | “Each output is a weighted combination of ALL inputs, not just one.” | 过于绝对。全连接层提供了连接所有输入的通路，但训练或 L1 正则化完全可以把与任务无关特征的权重（如 `BMI-like` 中的 `Age` 权重 $W_{13}$）学成接近 $0$ | Step 3，AI 拓展 §4 |
+| Step 4 | “The weights determine how much each input contributes to each output.” | 缺少量纲前提。在未按列做 Z-score 标准化且存在共线性时，$\lvert W_{ij}\rvert$ 受单位缩放支配（如身高用米与厘米时权重差 $100$ 倍），并不能直接反映真实贡献大小 | 概念入门 §3，Step 4，AI 拓展 §3–§4 |
+| Key Takeaway | “Each layer in a deep network creates increasingly abstract features by recombining the features from the previous layer.” | 缺少非线性前提。纯矩阵乘法连乘会线性坍塌成单层线性混合，既无法真正逐层抽象，也算不出 $\text{Weight}/\text{Height}^2$（只能局部近似 `BMI-like`）；必须与 ReLU/GELU 等非线性激活函数交替组合（并配合空间/词元混合算子）才能构造抽象特征 | 文章引言，概念入门 §2，Step 6，AI 拓展 §1–§4，核心要点 |
+
+## Problem 42：两层矩阵乘法后的输出形状追踪
+
+文章：[42-compute-output-shape-after-two-layer-multiplications.md](./chapter-03-matrix-multiplication/42-compute-output-shape-after-two-layer-multiplications.md)
+
+两层维度追踪（$3\times 1$、$2\times 1$、$4\text{D}\to 3\text{D}\to 2\text{D}$、$\mathbf{W}_2\mathbf{W}_1$ 为 $2\times 4$）与 Step 5 的线性坍塌提示均正确，主要问题在于 Key Takeaway 对编码器/解码器维度变化规律的过度概括，以及未区分结合律的计算代价与推理合并价值。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Key Takeaway | “Networks that compress dimensions act as encoders (extracting essential features); networks that expand dimensions act as decoders (reconstructing outputs).” | **以偏概全**。仅对瓶颈自编码器或分类头成立：稀疏自编码器（SAE）的编码器大幅扩维（如 $768\to 16{,}384$）、解码器缩回原维；CNN 编码时空间压缩但通道扩张（$3\to 512$）；Transformer 主干每层宽度恒定（FFN 内部先扩后压），语言模型词嵌入与 LM 输出头也均是扩维 | 文章引言，AI 拓展 §1、§4，核心要点 |
+| Step 4–5 | “Equivalent single transform: z₂ = W₂(W₁x) = (W₂W₁)x where W₂W₁ is 2×4... without nonlinear activations between layers, stacking linear layers collapses to one.” | 补充工程差异。① 数学等价但单样本计算量相差近一倍（$\mathbf{W}_2(\mathbf{W}_1\mathbf{x})$ 只需 $18$ MACs，先算 $\mathbf{W}_2\mathbf{W}_1$ 需 $32$ MACs）；② 大批量无激活推理或 LoRA 部署时反而利用这种可合并性离线合成 $\mathbf{W}_2\mathbf{W}_1$ 以加速推理；③ 加上偏置的两层纯仿射层同样会线性坍塌 | 概念入门 §2，Step 5–6，AI 拓展 §2、§4 |
+
+## Problem 43：分块矩阵乘法
+
+文章：[43-block-matrix-multiplication.md](./chapter-03-matrix-multiplication/43-block-matrix-multiplication.md)
+
+$2\times 2$ 块划分数值以及 $\mathbf{C}_{11} = \mathbf{A}_{11}\mathbf{B}_{11} + \mathbf{A}_{12}\mathbf{B}_{21}$ 规则本身正确，主要问题在于题面缺少右矩阵 $\mathbf{B}$ 与完整算例、符号笔误以及未说明相容分块与 FlashAttention 的关键机制。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 1–2 | “Partition M into blocks: A₁₁=..., A₁₂=..., A₂₁=[[9,10],[13,14]], A₂₂=...; C₁₁ = A₁₁B₁₁ + A₁₂B₂₁” | 记号混用且算例不完整。① 先称矩阵为 `M` 后用 `A` 分块；② 未给出矩阵 `B` 的具体数值及 $\mathbf{C}_{12}, \mathbf{C}_{21}, \mathbf{C}_{22}$ 的完整计算；③ 遗漏“$\mathbf{A}$ 的列划分须与 $\mathbf{B}$ 的行划分一致”的相容分块条件与子块不必为方阵的事实 | 概念入门 §1–§2，给定数值，Step 1–7 |
+| 核心概念 | “Partitioning large matrices into blocks that multiply independently” | 不严谨。不同输出分块 $\mathbf{C}_{IJ}$ 之间可独立并行，但计算同一输出块时沿内侧块索引 $K$ 算出的各子块积（如 $\mathbf{A}_{11}\mathbf{B}_{11}$ 与 $\mathbf{A}_{12}\mathbf{B}_{21}$）必须相加汇总，不能各自独立作为最终结果 | 概念入门 §3，AI 拓展 §5 |
+| Key Takeaway | “The matrix is tiled into blocks that fit in fast local memory (SRAM), then each block is processed in parallel. This is the key optimization behind efficient transformer training” | 缺少带宽原理与注意力核心拼图。① 分块并未减少总浮点乘法次数，提速源自把片上 SRAM 数据复用提高约 $b$ 倍、将慢速 HBM 流量降为 $2N^3/b$；② Transformer 线性层早已有 cuBLAS 分块 GEMM，注意力层高效训练的真正关键是把分块乘法与 **Online Softmax** 融合（即 **FlashAttention**），免去在 HBM 中读写 $O(T^2)$ 注意力矩阵；③ 浮点分块加法顺序改变会导致末位差异，检验应使用 `allclose` | AI 拓展 §1–§5，核心要点 |
+
+## Problem 44：稀疏矩阵与零权重
+
+文章：[44-sparse-matrix-zero-weights.md](./chapter-03-matrix-multiplication/44-sparse-matrix-zero-weights.md)
+
+$9$ 次乘法、$6$ 次加法以及 $4$ 个非零元对应 $5/9 \approx 55.6\%$ 稀疏度的基础计数正确，问题在于 Step 4 把“理论乘法减少比”直接等同于实际加速，以及 Key Takeaway 对“$90\%+$ 无损剪枝”缺少模型类型与稀疏格式边界。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 4 | “Speedup: 9/4 = 2.25× fewer operations.” | 表述不严谨且混淆理论与硬件现实。① $9/4=2.25$ 是“稠密乘法数是稀疏的 $2.25$ 倍”（对应乘法少 $55.6\%$），未给出精确加法数 $\operatorname{nnz}-r_{\text{nz}}$（$1$ 或 $2$ 次）；② 若仍用稠密矩阵存放或在低稀疏度下改用 CSR（$3\times 3$ 下 CSR 需 $48$ 字节反超稠密 $36$ 字节），GPU 上无法获得 $2.25\times$ 实际加速 | 概念入门 §1–§3，Step 3–4、Step 6，AI 拓展 §2、§4 |
+| Key Takeaway | “Modern research shows 90%+ of weights can often be pruned with minimal accuracy loss, dramatically reducing computation and model size for deployment.” | 缺少模型边界与存储条件。① $90\%+$ 无损非结构化剪枝主要见于早期过参数化 CNN（配合微调）；现代充分训练的大语言模型在一次性剪枝下通常止步于约 $50\%$ 非结构化或 **2:4 半结构化稀疏**；② 置零本身不缩减模型大小与计算时间，必须配合 2:4 硬件稀疏或删整行整列的**结构化剪枝**才能兑现部署收益 | 文章引言，概念入门 §2–§3，AI 拓展 §1–§2、§4，核心要点 |
+
+## Problem 45：从外积重构矩阵
+
+文章：[45-reconstruct-matrix-from-outer-product.md](./chapter-03-matrix-multiplication/45-reconstruct-matrix-from-outer-product.md)
+
+外积结果 $\mathbf{M} = [[8,-2,10],[12,-3,15],[4,-1,5]]$ 与行比例验证（$1.5\times$、$0.5\times$）完全正确，主要问题在于题面记号混用以及 Key Takeaway 对注意力输出的外积表述不严谨。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Problem Statement | “Given column vector a = [2, 3, 1] and row vector bᵀ = [4, -1, 5], compute the outer product M = a ⊗ bᵀ.” | 记号混用。外积的标准矩阵写法是 $\mathbf{a}\mathbf{b}^T$，张量写法是 $\mathbf{a}\otimes\mathbf{b}$；$\mathbf{a}\otimes\mathbf{b}^T$ 混用了 $\otimes$ 与转置。此外含零向量时外积秩为 $0$ 而非 $1$，且因子分解只在非零缩放因子下唯一 | 概念入门 §1–§2，Step 7，AI 拓展 §4 |
+| Key Takeaway | “In deep learning, attention output is computed as a weighted sum of outer products (values times attention weights).” | 表述不准确。① 对单个 Query $i$，注意力输出 $\mathbf{o}_i^T = \sum_j \alpha_{ij}\mathbf{v}_j^T$ 是 Value **向量**的加权和，不是外积；② 对整段输出矩阵 $\mathbf{O} = \mathbf{P}\mathbf{V} = \sum_j \mathbf{P}_{:,j}\mathbf{v}_j^T$，它是各列注意力权重外积对应 Value 行的**外积之和**（并非再套一层标量权重的“加权外积和”）；③ 真正按奇异值加权的外积之和是 SVD 低秩近似 $\sum_k \sigma_k\mathbf{u}_k\mathbf{v}_k^T$ | 文章引言，AI 拓展 §1–§2、§4，核心要点 |
+
+## Chapter 3 总结：工程边界补充
+
+章节说明：[chapter-03-matrix-multiplication/README.md](./chapter-03-matrix-multiplication/README.md)
+
+| 总结条目 | 原总结内容 | 补充与修正的精确边界 | 本章小结对应项 |
+| --- | --- | --- | --- |
+| 3. Layer Transform | “z = Wx + b maps input dimensions to output dimensions.” | 补充：含非零偏置时为仿射变换，隐藏层须接非线性激活防线性坍塌，现代大模型常设 `bias=False`；同时须区分 `nn.Linear(in, out)` 与 Keras `Dense(units)` 的签名及存储转置 | 第 3 章小结 #3 |
+| 4. Transpose | “Wᵀ swaps rows and columns. Essential for backpropagation gradient flow.” | 补充：在行样本约定 `X @ W.T`（PyTorch）中前向已转置、反传输入梯度用回 `W`，层间还须乘激活导数；高维张量转置最后两维须用 `.transpose(-2, -1)` | 第 3 章小结 #4 |
+| 5. Identity | “Ix = x. The basis of skip/residual connections.” | 补充：工程代码执行零参数 `x + F(x)` 而非矩阵乘 $\mathbf{I}\mathbf{x}$；异形分支须改用投影捷径 $\mathbf{W}_s\mathbf{x}$，且深层稳定仍依赖归一化与初始化 | 第 3 章小结 #5 |
+| 6. Zero | “W·0 = 0. Zero inputs destroy all information regardless of weights.” | 补充：仅清零线性项，偏置与 Sigmoid/Softmax 下输出非零；$\mathbf{x}=\mathbf{0}$ 清零权重梯度但线性/$\tanh$ 层仍可穿透输入梯度 | 第 3 章小结 #6 |
+| 7. Batch Processing | “Stack inputs as rows; one matrix multiply processes the entire batch.” | 补充：总 MACs 不减少，真正提速源自 SRAM 分块 GEMM 提升算术强度与 Tensor Core 利用率；须与激活显存及优化泛化权衡 | 第 3 章小结 #7 |
+| 8. Feature Mixing | “Each output feature is a weighted combination of ALL input features.” | 补充：可学出稀疏零权重；须按列做 Z-score 标准化才能比较权重大小；多层抽象须配合非线性激活与空间/词元混合算子 | 第 3 章小结 #8 |
+| 10. Sparsity | “Setting weights to zero (pruning) reduces computation with minimal accuracy loss.” | 补充：置零本身不省显存和计算；CSR 索引有盈亏线（低稀疏度或小矩阵反超稠密），且现代 LLM 一次性剪枝常止步于 $\sim 50\%$ 或 2:4 半结构化稀疏 | 第 3 章小结 #10 |
+| 11. Outer Product | “a ⊗ b creates a rank-1 matrix. Foundation of attention and low-rank methods.” | 补充：规范记号为 $\mathbf{a}\mathbf{b}^T$ 或 $\mathbf{a}\otimes\mathbf{b}$（含零向量秩为 $0$）；整段注意力 $\mathbf{P}\mathbf{V}=\sum_j \mathbf{P}_{:,j}\mathbf{v}_j^T$ 是外积之和而非单 Query 形式；一维数组勿误写 `a @ b.T` | 第 3 章小结 #11 |

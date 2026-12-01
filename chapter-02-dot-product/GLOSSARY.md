@@ -50,7 +50,7 @@
 | 指数函数 (Exponential Function) | $e^t$（$e \approx 2.71828$）恒为正、单调递增，$e^0 = 1$，$e^{-t} = 1/e^t$。Sigmoid 与 Softmax 都建立在它之上。 | [P18][p18] |
 | 自然对数 (Natural Logarithm) | 指数函数的反函数 $\ln$，满足 $\ln(e^t) = t$。 | [P18][p18] |
 | 正部与负部 (Positive & Negative Part) | $\mathbf{w}^{+} = \max(\mathbf{w}, 0)$、$\mathbf{w}^{-} = \max(-\mathbf{w}, 0)$，两者都非负且 $\mathbf{w} = \mathbf{w}^{+} - \mathbf{w}^{-}$。输入非负时，点积等于推高的总量减去拉低的总量。 | [P21][p21] |
-| 外积 (Outer Product) | 列向量乘行向量 $\mathbf{a}\mathbf{b}^T$，得到第 $(i,j)$ 个元素为 $a_ib_j$ 的矩阵；非零向量的外积秩恒为 $1$。 | [P23][p23], [P31][p31] |
+| 外积 (Outer Product) | 列向量乘行向量 $\mathbf{a}\mathbf{b}^T$，得到第 $(i,j)$ 个元素为 $a_ib_j$ 的矩阵；非零向量的外积秩恒为 $1$。 | [P23][p23], [P31][p31], [P32][p32], [P45][p45] |
 | Frobenius 范数 (Frobenius Norm) | $\lVert\mathbf{A}\rVert_F = \sqrt{\sum_{i,j} A_{ij}^2}$，把矩阵所有元素拉平计算的 L2 范数，其平方等于各行平方模长之和。 | [P23][p23] |
 | 凸组合 (Convex Combination) | 权重非负且之和为 $1$ 的线性组合 $\sum w_i x_i$，即加权平均；结果必落在输入最小与最大值之间。 | [P27][p27] |
 | 概率单纯形 (Probability Simplex) | 所有分量非负且之和等于 $1$ 的向量集合 $\Delta^{n-1}$，是合法权重分布或概率分布的空间。 | [P27][p27] |
@@ -112,7 +112,7 @@
 
 | 术语 | 定义 | 出处 |
 | --- | --- | --- |
-| 矩阵乘法 (Matrix Multiplication) | $\mathbf{C} = \mathbf{A}\mathbf{B}$ 的元素 $C_{ij}$ 是 $\mathbf{A}$ 第 $i$ 行与 $\mathbf{B}$ 第 $j$ 列的点积。 | [P16][p16], [P31][p31] |
+| 矩阵乘法 (Matrix Multiplication) | $\mathbf{C} = \mathbf{A}\mathbf{B}$ 的元素 $C_{ij}$ 是 $\mathbf{A}$ 第 $i$ 行与 $\mathbf{B}$ 第 $j$ 列的点积。 | [P16][p16], [P31][p31], [P32][p32] |
 | 等值线 (Level Set) | 使 $\mathbf{w}\cdot\mathbf{x}$ 取同一个值的所有输入，是一个与 $\mathbf{w}$ 垂直的超平面；同一条等值线上的输入对神经元来说无法区分。 | [P16][p16], [神经元][neuron] |
 | 模板匹配 (Template Matching) | 把权重向量看作神经元要寻找的模式：输入长度固定时，与 $\mathbf{w}$ 越同向，点积越大。 | [P18][p18], [P20][p20] |
 | 归一化互相关 (Normalized Cross-Correlation, NCC) | 模板匹配时把图像块与模板都除以各自的长度再做点积，即改用余弦，消除对比度的影响。 | [P20][p20], [P26][p26] |
@@ -125,7 +125,7 @@
 | 激活门槛 (Activation Threshold) | 输入在 $\mathbf{w}$ 方向上的投影越过 $-b/\lVert\mathbf{w}\rVert$ 时，Sigmoid 输出才大于 $0.5$。 | [P18][p18] |
 | 逻辑回归 (Logistic Regression) | 单个 Sigmoid 神经元构成的二分类模型，$a = \sigma(\mathbf{w}\cdot\mathbf{x} + b)$ 被解释为属于正类的概率。 | [P18][p18] |
 | 几率 / 对数几率 (Odds / Log-odds) | 几率 $a/(1 - a)$ 是正负两类的可能性之比，对 Sigmoid 输出恒等于 $e^{z}$；所以对数几率恰好等于 $z$。 | [P18][p18] |
-| 批 / 小批量 (Batch / Mini-batch) | 一次前向计算中一起处理的一组样本；训练时每一步只取数据集中的一小批来计算梯度。 | [P18][p18], [P22][p22] |
+| 批 / 小批量 (Batch / Mini-batch) | 一次前向计算中一起处理的一组样本；训练时每一步只取数据集中的一小批来计算梯度。 | [P18][p18], [P22][p22], [P38][p38] |
 | 行视角 / 列视角 (Row View / Column View) | 矩阵乘向量的两种读法：$z_i$ 是第 $i$ 行与 $\mathbf{w}$ 的点积；$\mathbf{X}\mathbf{w}$ 是以 $w_j$ 为系数、对各列的线性组合。 | [P22][p22], [P31][p31] |
 | 置换等变 (Permutation Equivariance) | 输入的行重新排列，输出按同样方式重新排列。线性层、逐元素激活和 LayerNorm 沿批维度都满足它。 | [P22][p22] |
 | 差向量 (Difference Vector) | 两神经元权重之差 $\mathbf{d} = \mathbf{w}_B - \mathbf{w}_A$；输入与 $\mathbf{d}$ 的点积符号直接决定哪方响应更强。 | [P24][p24] |
@@ -136,7 +136,7 @@
 | 术语 | 定义 | 出处 |
 | --- | --- | --- |
 | 饱和 (Saturation) | 激活函数在 $\lvert z\rvert$ 很大时几乎水平，斜率趋近于 $0$，导致梯度消失。 | [P18][p18], [P21][p21] |
-| 死亡 ReLU (Dying ReLU) | 对所有训练样本都有 $z < 0$ 的 ReLU 神经元：输出与斜率恒为 $0$，权重得不到任何更新。 | [P18][p18] |
+| 死亡 ReLU (Dying ReLU) | 对所有训练样本都有 $z < 0$ 的 ReLU 神经元：输出与斜率恒为 $0$，权重得不到任何更新。 | [P18][p18], [P37][p37] |
 | 正交正则化 (Orthogonal Regularization) | 惩罚权重向量两两之间的点积，使它们接近两两正交。它约束的是权重的几何关系，不是输入数据的统计关系。 | [P19][p19] |
 | 最速下降 (Steepest Descent) | 长度相同的小步中，沿 $-\nabla L$ 走损失下降最快（柯西-施瓦茨的等号情形），这是梯度下降的依据。 | [P20][p20] |
 | 对抗样本 (Adversarial Example) | 对输入施加难以察觉、但与权重或梯度方向对齐的扰动，使模型输出出错。 | [P20][p20] |
@@ -158,15 +158,15 @@
 | 分布假说 (Distributional Hypothesis) | 出现在相似上下文中的词含义相近；所以反义词的嵌入余弦往往较高，而不是负数。 | [P17][p17] |
 | 对比学习 (Contrastive Learning) | 把匹配的样本对拉近、把不匹配的样本对推远的训练方法。 | [P17][p17] |
 | 温度 (Temperature) | Softmax 之前把 logit 除以 $\tau$。余弦 logit 只在 $[-1, 1]$ 中，需除以较小的 $\tau$ 才能给出有把握的概率。 | [P20][p20] |
-| 乘加 (Multiply-Accumulate, MAC) | $s \leftarrow s + a_ib_i$，点积与矩阵乘法在硬件中的基本操作；一次 $n$ 维点积需要 $n$ 次乘加。 | [P16][p16], [P31][p31] |
-| 广播 (Broadcasting) | 把标量或较小的数组自动扩展成与较大数组同形状再逐元素运算，如 `X @ w + b`。 | [P18][p18], [P22][p22] |
-| 算术强度 (Arithmetic Intensity) | 每从内存读取 $1$ 字节所做的浮点运算次数。共享权重的批量计算让它随批大小增长。 | [P22][p22] |
-| 内存受限 / 计算受限 (Memory-Bound / Compute-Bound) | 耗时主要由读写数据决定 / 由计算量决定。屋顶线模型 (Roofline Model) 用算术强度区分两者。 | [P22][p22] |
-| 批量不变性 (Batch Invariance) | 同一样本的结果不随批大小与同批样本改变。数学上的线性层满足它，浮点实现因求和顺序不同而不一定满足。 | [P22][p22] |
-| 基于算法的容错 (Algorithm-Based Fault Tolerance, ABFT) | 用 $\mathbf{1}^T(\mathbf{X}\mathbf{w}) = (\mathbf{1}^T\mathbf{X})\mathbf{w}$ 这类恒等式，以很少的额外计算检测矩阵运算中的错误。 | [P22][p22], [P31][p31] |
+| 乘加 (Multiply-Accumulate, MAC) | $s \leftarrow s + a_ib_i$，点积与矩阵乘法在硬件中的基本操作；一次 $n$ 维点积需要 $n$ 次乘加。 | [P16][p16], [P31][p31], [P32][p32] |
+| 广播 (Broadcasting) | 把标量或较小的数组自动扩展成与较大数组同形状再逐元素运算，如 `X @ w + b`。 | [P18][p18], [P22][p22], [P32][p32], [P33][p33] |
+| 算术强度 (Arithmetic Intensity) | 每从内存读取 $1$ 字节所做的浮点运算次数。共享权重的批量计算让它随批大小增长。 | [P22][p22], [P32][p32], [P38][p38] |
+| 内存受限 / 计算受限 (Memory-Bound / Compute-Bound) | 耗时主要由读写数据决定 / 由计算量决定。屋顶线模型 (Roofline Model) 用算术强度区分两者。 | [P22][p22], [P38][p38] |
+| 批量不变性 (Batch Invariance) | 同一样本的结果不随批大小与同批样本改变。数学上的线性层满足它，浮点实现因求和顺序不同而不一定满足。 | [P22][p22], [P38][p38] |
+| 基于算法的容错 (Algorithm-Based Fault Tolerance, ABFT) | 用 $\mathbf{1}^T(\mathbf{X}\mathbf{w}) = (\mathbf{1}^T\mathbf{X})\mathbf{w}$ 这类恒等式，以很少的额外计算检测矩阵运算中的错误。 | [P22][p22], [P31][p31], [P32][p32] |
 | 余弦分类器 (Cosine Classifier) | 把特征和各类别权重都归一化后再计算点积作 logit，消除权重长度对分类决策的干扰。 | [P24][p24] |
 | 线性自编码器 (Linear Autoencoder) | 不加非线性激活的编码器–解码器 $\hat{\mathbf{x}} = \mathbf{W}_{\text{dec}}\mathbf{W}_{\text{enc}}\mathbf{x}$；最小化均方误差时学到与前 $k$ 个主成分相同的子空间。 | [P23][p23] |
-| 低秩近似 (Low-Rank Approximation) | 用秩不超过 $k$ 的矩阵（如截断 SVD $\mathbf{W}_k$）逼近原矩阵，以更少参数或存储保留主要结构。 | [P23][p23] |
+| 低秩近似 (Low-Rank Approximation) | 用秩不超过 $k$ 的矩阵（如截断 SVD $\mathbf{W}_k$）逼近原矩阵，以更少参数或存储保留主要结构。 | [P23][p23], [P45][p45] |
 | 语义特异性 (Semantic Specificity) | 概念在语义空间中的精确度与信息密度；在很多嵌入中往往与向量范数正相关。 | [P25][p25] |
 | 直流分量 (DC Component) | 局部图像块的平均亮度 $\bar{x}\mathbf{1}$；当滤波器权重和不为 $0$ 时，它直接贡献 $\bar{x}\sum w_i$ 的偏置响应。 | [P26][p26] |
 | 软投票 (Soft Voting) | 模型集成中按权重加权平均各模型输出的连续概率或置信度，再做最终决策。 | [P27][p27] |
@@ -195,10 +195,10 @@
 | 点积为负 vs. 神经元沉默 | 输出还取决于偏置与激活函数：偏置足够大时 $z > 0$；tanh 输出接近 $-1$，是强烈的负信号。 | [P21][p21] |
 | 共享向量的长度 vs. 样本的长度 | 用同一个 $\mathbf{w}$ 给一批样本排序时，$\lVert\mathbf{w}\rVert$ 不影响排序，样本自身的长度会。所以按点积排序与按余弦排序可能不同。 | [P22][p22] |
 | 前向独立 vs. 训练独立 | 线性层前向中 $z_i$ 只依赖 $\mathbf{x}_i$；但共享 $\mathbf{w}$ 的梯度 $\frac{1}{N}\mathbf{X}^T\mathbf{e}$ 汇总整批，训练模式的 BN 也让同批样本相互影响。 | [P22][p22] |
-| 吞吐量 vs. 延迟 (Throughput vs. Latency) | 批量提高单位时间处理的样本数（吞吐量），不缩短单个样本的耗时（延迟），还可能要等凑齐一批。 | [P22][p22] |
+| 吞吐量 vs. 延迟 (Throughput vs. Latency) | 批量提高单位时间处理的样本数（吞吐量），不缩短单个样本的耗时（延迟），还可能要等凑齐一批。 | [P22][p22], [P38][p38] |
 | $\mathbf{X}\mathbf{w}$ vs. $\mathbf{X}^T\mathbf{w}$ | 前者是每个样本与 $\mathbf{w}$ 的点积，后者是每个特征列与 $\mathbf{w}$ 的点积，没有意义。批大小等于特征数时，写反也不报错。 | [P22][p22] |
 | 单位向量投影 vs. 一般向量投影 | 对单位向量 $\hat{\mathbf{u}}$，$\hat{\mathbf{x}} = (\mathbf{x}\cdot\hat{\mathbf{u}})\hat{\mathbf{u}}$；对非单位向量 $\mathbf{u}$，必须除以 $\lVert\mathbf{u}\rVert^2$，否则结果会缩放 $\lVert\mathbf{u}\rVert^2$ 倍。 | [P23][p23] |
-| 内积 $\mathbf{a}^T\mathbf{b}$ vs. 外积 $\mathbf{a}\mathbf{b}^T$ | 内积是“行乘列”，把两个向量缩成一个标量；外积是“列乘行”，把两个向量张成一张秩不超过 $1$ 的矩阵。 | [P23][p23] |
+| 内积 $\mathbf{a}^T\mathbf{b}$ vs. 外积 $\mathbf{a}\mathbf{b}^T$ | 内积是“行乘列”，把两个向量缩成一个标量；外积是“列乘行”，把两个向量张成一张秩不超过 $1$ 的矩阵。 | [P23][p23], [P33][p33], [P45][p45] |
 | 翻转主轴符号 $-\hat{\mathbf{u}}$ vs. 重构结果改变 | 把 $\hat{\mathbf{u}}$ 换成 $-\hat{\mathbf{u}}$ 会让标量投影 $c$ 变号，但重构向量 $(-c)(-\hat{\mathbf{u}})$ 与投影矩阵 $\hat{\mathbf{u}}\hat{\mathbf{u}}^T$ 完全不变。 | [P23][p23] |
 | 标准正交基相加 vs. 非正交方向相加 | 标准正交方向上可以直接把 $(\mathbf{x}\cdot\hat{\mathbf{u}}_j)\hat{\mathbf{u}}_j$ 相加重构；非正交方向会重复计算重叠部分，不能直接相加。 | [P23][p23] |
 | PCA 方差最大 vs. 下游任务有用 | PCA 保留方差（线性重构能量）最大的方向，但分类或预测所需的判别信息有时恰恰落在低方差残差方向中。 | [P23][p23] |
@@ -213,19 +213,19 @@
 | 术语 | 含义 | 出处 |
 | --- | --- | --- |
 | SiLU (Swish) | $z\,\sigma(z)$；LLaMA 等模型的 SwiGLU 前馈层以它为门控部件。 | [P18][p18] |
-| bias trick | 在输入末尾追加常数 $1$、在权重末尾追加 $b$，把 $\mathbf{w}\cdot\mathbf{x} + b$ 写成一次点积 $\tilde{\mathbf{w}}\cdot\tilde{\mathbf{x}}$。 | [P18][p18] |
+| bias trick | 在输入末尾追加常数 $1$、在权重末尾追加 $b$，把 $\mathbf{w}\cdot\mathbf{x} + b$ 写成一次点积 $\tilde{\mathbf{w}}\cdot\tilde{\mathbf{x}}$。 | [P18][p18], [P39][p39] |
 | unembedding | 语言模型输出层的矩阵 $\mathbf{W}_U$：第 $k$ 行与最后的隐藏向量的点积就是第 $k$ 个词的 logit。 | [P16][p16] |
-| FLOPs | 浮点运算次数 (Floating-Point Operations)，衡量计算量；1 次乘加通常计为 2 FLOPs。 | [P16][p16], [P31][p31] |
+| FLOPs | 浮点运算次数 (Floating-Point Operations)，衡量计算量；1 次乘加通常计为 2 FLOPs。 | [P16][p16], [P31][p31], [P32][p32] |
 | FGSM | Fast Gradient Sign Method：$\boldsymbol{\delta} = \varepsilon\operatorname{sign}(\nabla_{\mathbf{x}}L)$，每个分量改动不超过 $\varepsilon$ 时最坏的扰动方向。 | [P20][p20] |
 | GAN | 生成对抗网络 (Generative Adversarial Network)：生成器负责造样本，判别器负责区分真假，两者对抗训练。 | [P19][p19], [P20][p20] |
 | Leaky ReLU | $z \ge 0$ 时输出 $z$，$z < 0$ 时输出 $\alpha z$（如 $\alpha = 0.01$），负半轴保留少量信号与梯度。 | [P21][p21] |
 | CReLU | Concatenated ReLU：同时输出 $\operatorname{ReLU}(z)$ 与 $\operatorname{ReLU}(-z)$，保留 $z$ 的正负两半。 | [P21][p21] |
 | PCGrad | Projecting Conflicting Gradients：梯度冲突时，从每个任务的梯度中减去它在对方方向上的投影。 | [P21][p21] |
-| GEMV / GEMM | BLAS 中矩阵乘向量 / 矩阵乘矩阵的例程名。单个样本的线性层是 GEMV，凑成一批就成了 GEMM。 | [P22][p22], [P31][p31] |
+| GEMV / GEMM | BLAS 中矩阵乘向量 / 矩阵乘矩阵的例程名。单个样本的线性层是 GEMV，凑成一批就成了 GEMM。 | [P22][p22], [P31][p31], [P38][p38] |
 | all-reduce | 多个设备各持有一个数组，运算后每个设备都得到所有数组之和；数据并行用它汇总梯度。 | [P22][p22] |
 | SyncBatchNorm | 跨多块 GPU 统一计算批统计量的 Batch Normalization；默认的 BN 只用本卡的子批次。 | [P22][p22] |
-| SAE | Sparse Autoencoder（稀疏自编码器）：把激活映射到更宽的稀疏表示再线性重构，常用于可解释性中拆解特征。 | [P23][p23] |
-| LoRA | Low-Rank Adaptation：用低秩矩阵乘积 $\mathbf{B}\mathbf{A}$ 表示权重增量 $\Delta\mathbf{W}$，以极少可训练参数微调大模型。 | [P23][p23], [P31][p31] |
+| SAE | Sparse Autoencoder（稀疏自编码器）：把激活映射到更宽的稀疏表示再线性重构，常用于可解释性中拆解特征。 | [P23][p23], [P42][p42] |
+| LoRA | Low-Rank Adaptation：用低秩矩阵乘积 $\mathbf{B}\mathbf{A}$ 表示权重增量 $\Delta\mathbf{W}$，以极少可训练参数微调大模型。 | [P23][p23], [P31][p31], [P45][p45] |
 | argmax | 取最大值所在的索引；分类网络通常用它把 logits 转为离散预测类别。 | [P24][p24] |
 | MoE | Mixture of Experts（混合专家架构）：用路由器根据 token 与各专家的点积得分分发计算。 | [P24][p24] |
 | im2col | 把卷积层的所有滑动局部窗口展开为矩阵的行，从而把卷积转化为一次高算术强度的 GEMM 矩阵乘法。 | [P26][p26] |
@@ -252,4 +252,11 @@
 [p29]: ./29-compute-attention-score-using-dot-product.md
 [p30]: ./30-multi-head-dot-product-simplified.md
 [p31]: ../chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md
+[p32]: ../chapter-03-matrix-multiplication/32-multiply-3x2-by-2x4-weight-matrix.md
+[p33]: ../chapter-03-matrix-multiplication/33-identify-valid-vs-invalid-matrix-shapes.md
+[p37]: ../chapter-03-matrix-multiplication/37-matrix-times-a-zero-vector.md
+[p38]: ../chapter-03-matrix-multiplication/38-multiply-batch-of-4-inputs-by-weight-matrix.md
+[p39]: ../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md
+[p42]: ../chapter-03-matrix-multiplication/42-compute-output-shape-after-two-layer-multiplications.md
+[p45]: ../chapter-03-matrix-multiplication/45-reconstruct-matrix-from-outer-product.md
 [neuron]: ../ai-primers/neuron-forward-pass.md

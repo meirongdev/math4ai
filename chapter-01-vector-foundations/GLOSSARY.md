@@ -33,10 +33,10 @@
 | $\odot$ | 逐元素乘法（Hadamard 积） | [P4][p4] |
 | $\operatorname{comp}_{\mathbf{b}}(\mathbf{a}),\ \operatorname{proj}_{\mathbf{b}}(\mathbf{a}),\ \mathbf{r}$ | 标量投影、向量投影、残差向量 | [P11][p11] |
 | $z,\ a,\ \sigma(\cdot)$ | 预激活值、激活值、激活函数 | [P12][p12], [P18][p18] |
-| $\mathbf{x}^T,\ \mathbf{A}^T$ | 转置；向量默认是列向量，$\mathbf{w}\cdot\mathbf{x} = \mathbf{w}^T\mathbf{x}$ | [P12][p12], [P31][p31] |
-| $\mathbf{W},\ \mathbf{E},\ \mathbf{Q},\ \mathbf{G},\ \mathbf{I}$ | 权重矩阵、嵌入矩阵、基底矩阵、格拉姆矩阵、单位矩阵 | [P12][p12], [P13][p13] |
+| $\mathbf{x}^T,\ \mathbf{A}^T$ | 转置；向量默认是列向量，$\mathbf{w}\cdot\mathbf{x} = \mathbf{w}^T\mathbf{x}$ | [P12][p12], [P31][p31], [P35][p35] |
+| $\mathbf{W},\ \mathbf{E},\ \mathbf{Q},\ \mathbf{G},\ \mathbf{I}$ | 权重矩阵、嵌入矩阵、基底矩阵、格拉姆矩阵、单位矩阵 | [P12][p12], [P13][p13], [P36][p36] |
 | $\mathbf{W}_{:,j},\ \mathbf{E}_{k,:}$ | 矩阵的第 $j$ 列、第 $k$ 行 | [P13][p13], [P31][p31] |
-| $\delta_{ij}$ | 克罗内克 δ：$i = j$ 时为 $1$，否则为 $0$ | [P13][p13] |
+| $\delta_{ij}$ | 克罗内克 δ：$i = j$ 时为 $1$，否则为 $0$ | [P13][p13], [P36][p36] |
 | $\det(\mathbf{A})$ | 行列式；$2\times 2$ 矩阵（第一行 $a, b$，第二行 $c, d$）为 $ad - bc$ | [P13][p13], [P31][p31] |
 | $\lambda,\ \eta$ | 正则化强度、学习率（均为超参数） | [P9][p9], [P1][p1] |
 | $\mathbf{g}$ | 梯度向量，与参数同形状 | [P5][p5] |
@@ -62,7 +62,7 @@
 | 位移向量 (Displacement Vector) | $\mathbf{d} = \mathbf{p} - \mathbf{q}$（终点减起点），从 $\mathbf{q}$ 指向 $\mathbf{p}$，长度即两点间的距离。 | [P3][p3] |
 | 缩放因子 (Scaling Factor) | 与向量相乘的标量 $w$：$\lvert w\rvert > 1$ 时放大，$0 < \lvert w\rvert < 1$ 时缩小。 | [P4][p4] |
 | 翻转 (Flipping) | 负的缩放因子使向量方向反转。 | [P4][p4] |
-| 零向量 (Zero Vector) | 所有分量都为 $0$ 的向量 $\mathbf{0}$：没有方向、无法归一化，与任何向量的点积都是 $0$。 | [P4][p4], [P6][p6] |
+| 零向量 (Zero Vector) | 所有分量都为 $0$ 的向量 $\mathbf{0}$：没有方向、无法归一化，与任何向量的点积都是 $0$。 | [P4][p4], [P6][p6], [P37][p37] |
 | 逐元素乘法 / Hadamard 积 (Element-wise / Hadamard Product) | $\mathbf{a}\odot\mathbf{b} = [a_1b_1, \dots, a_nb_n]$，一般会改变方向；各分量求和即点积。常用于门控与注意力掩码。 | [P4][p4], [P28][p28], [P31][p31] |
 | 线性组合 (Linear Combination) | 若干向量各乘一个系数后相加 $\sum_i c_i\mathbf{v}_i$；神经元的加权求和是它的一个实例。 | [P12][p12] |
 | 交换律与结合律 (Commutativity & Associativity) | 向量加法满足交换律与结合律，所以多个向量相加与顺序、分组无关（浮点运算可能有微小的舍入差异）。 | [P14][p14] |
@@ -78,7 +78,7 @@
 | L2 范数 (L2 Norm / Euclidean Norm) | $\lVert\mathbf{x}\rVert_2 = \sqrt{\sum_i x_i^2}$，各分量平方和的平方根。 | [P5][p5], [P9][p9] |
 | L1 范数 (L1 Norm / Manhattan Norm) | $\lVert\mathbf{x}\rVert_1 = \sum_i \lvert x_i\rvert$，各分量绝对值之和。 | [P9][p9] |
 | L∞ 范数 (L∞ Norm / Max Norm) | $\lVert\mathbf{x}\rVert_\infty = \max_i\lvert x_i\rvert$，各分量绝对值的最大值。 | [P15][p15] |
-| L0“范数” (L0 Pseudo-norm) | 非零分量的个数，用来度量稀疏程度；它不满足齐次性，严格说不是范数。 | [P15][p15] |
+| L0“范数” (L0 Pseudo-norm) | 非零分量的个数，用来度量稀疏程度；它不满足齐次性，严格说不是范数。 | [P15][p15], [P44][p44] |
 | L1/L2 比值 (L1/L2 Ratio) | $\rho = \lVert\mathbf{x}\rVert_1/\lVert\mathbf{x}\rVert_2 \in [1, \sqrt{n}]$：各分量绝对值相等时最大（最均匀），只有一个分量非零时为 $1$（最集中）。 | [P15][p15] |
 | 欧几里得距离 (Euclidean Distance) | 两点间的直线距离，即差向量的 L2 范数 $\lVert\mathbf{p}-\mathbf{q}\rVert_2$。 | [P5][p5] |
 | 曼哈顿距离 (Manhattan Distance) | 沿坐标轴折线行走的距离，即差向量的 L1 范数。 | [P9][p9] |
@@ -109,7 +109,7 @@
 | 各向同性缩放 (Isotropic Scaling) | 各坐标轴乘以同一个数：方向不变，只改变模长。 | [P10][p10] |
 | 张量 (Tensor) | 多维数组，如形状为 $(C, H, W)$ 的彩色图像。 | [P10][p10] |
 | 均值、方差与标准差 (Mean, Variance & Standard Deviation) | 一列特征的均值 $\mu_j = \frac{1}{N}\sum_i x_{ij}$ 描述平均水平，方差 $\sigma_j^2 = \frac{1}{N}\sum_i (x_{ij} - \mu_j)^2$ 与标准差 $\sigma_j$ 描述分散程度。 | [P8][p8] |
-| Z-score 标准化 (Z-score Standardization) | 按列做 $(x - \mu_j)/\sigma_j$，使该列均值为 $0$、标准差为 $1$。 | [P8][p8] |
+| Z-score 标准化 (Z-score Standardization) | 按列做 $(x - \mu_j)/\sigma_j$，使该列均值为 $0$、标准差为 $1$。 | [P8][p8], [P41][p41] |
 | Min-Max 缩放 (Min-Max Scaling) | 按列做 $(x - \min_j)/(\max_j - \min_j)$，使该列落在 $[0, 1]$。 | [P8][p8] |
 | 数据泄漏 (Data Leakage) | 用包含测试集的数据计算预处理统计量，使评估偏乐观；这些统计量应只在训练集上计算。 | [P8][p8] |
 | 期望 (Expectation) | 随机变量的理论平均值 $\mathbb{E}[X]$。方差 $\operatorname{Var}(X) = \mathbb{E}[(X - \mathbb{E}[X])^2]$ 满足 $\operatorname{Var}(cX) = c^2\operatorname{Var}(X)$，不相关时可加。 | [P15][p15] |
@@ -137,14 +137,14 @@
 | 预激活值 (Pre-activation) | $z = \mathbf{w}\cdot\mathbf{x} + b$，尚未经过激活函数的输出，也常称 *logit*。 | [P12][p12] |
 | 激活值 (Activation) | 激活函数作用于预激活值后的输出 $a = \sigma(z)$。 | [P1][p1], [P12][p12] |
 | 激活函数 (Activation Function) | 对 $z$ 施加的非线性函数 $\sigma(\cdot)$，如 Sigmoid、ReLU、GELU。 | [P12][p12] |
-| 前向传播 (Forward Pass) | 数据从输入逐层流向输出的计算，单个神经元为“点积 → 加偏置 → 激活”。与之相对的反向传播 (Backpropagation) 从输出往回计算梯度。 | [P1][p1], [P18][p18] |
-| 仿射变换 (Affine Transformation) | “线性变换 + 平移”：$\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。线性变换保持原点不动，加上偏置后才能脱离原点。 | [P12][p12] |
-| 线性坍塌 (Linear Collapse) | 不用非线性激活函数时，任意多层线性层的堆叠等价于一层线性（仿射）变换。 | [P12][p12], [神经元][neuron], [P31][p31] |
+| 前向传播 (Forward Pass) | 数据从输入逐层流向输出的计算，单个神经元为“点积 → 加偏置 → 激活”。与之相对的反向传播 (Backpropagation) 从输出往回计算梯度。 | [P1][p1], [P18][p18], [反向传播][backprop] |
+| 仿射变换 (Affine Transformation) | “线性变换 + 平移”：$\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。线性变换保持原点不动，加上偏置后才能脱离原点。 | [P12][p12], [P37][p37], [P39][p39] |
+| 线性坍塌 (Linear Collapse) | 不用非线性激活函数时，任意多层线性层的堆叠等价于一层线性（仿射）变换。 | [P12][p12], [神经元][neuron], [P31][p31], [P34][p34], [P41][p41], [P42][p42] |
 | 超平面 (Hyperplane) | 满足 $\mathbf{w}\cdot\mathbf{x} + b = 0$ 的点集（2D 为直线，3D 为平面），$\mathbf{w}$ 是它的法向量。 | [P12][p12] |
 | 分界线 / 决策边界 (Decision Boundary) | 预激活值 $z = 0$ 的超平面，把输入分成两侧；权重决定它的朝向，偏置决定它的位置。 | [P12][p12], [神经元][neuron] |
 | 点到超平面的有符号距离 (Signed Distance to a Hyperplane) | $d(\mathbf{x}) = (\mathbf{w}\cdot\mathbf{x} + b)/\lVert\mathbf{w}\rVert$；原点到平面的距离为 $\lvert b\rvert/\lVert\mathbf{w}\rVert$。 | [P12][p12] |
-| 矩阵乘向量 (Matrix-Vector Product) | $(m \times n)$ 矩阵乘 $n$ 维向量得到 $m$ 维向量，第 $i$ 个输出是第 $i$ 行与输入的点积。一层 $m$ 个神经元即 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。 | [P12][p12], [P22][p22], [P31][p31] |
-| 转置 (Transpose) | 行列互换 $(\mathbf{A}^T)_{ij} = A_{ji}$；列向量 $\mathbf{x}$ 的转置 $\mathbf{x}^T$ 是行向量。 | [P12][p12], [P31][p31] |
+| 矩阵乘向量 (Matrix-Vector Product) | $(m \times n)$ 矩阵乘 $n$ 维向量得到 $m$ 维向量，第 $i$ 个输出是第 $i$ 行与输入的点积。一层 $m$ 个神经元即 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。 | [P12][p12], [P22][p22], [P31][p31], [P34][p34] |
+| 转置 (Transpose) | 行列互换 $(\mathbf{A}^T)_{ij} = A_{ji}$；列向量 $\mathbf{x}$ 的转置 $\mathbf{x}^T$ 是行向量。 | [P12][p12], [P31][p31], [P35][p35] |
 | 通用函数近似定理 (Universal Approximation Theorem) | 在适当条件下，带非线性激活函数的神经网络可以以任意精度逼近一大类连续函数。 | [P12][p12] |
 
 ## 基底与坐标系 (Basis & Coordinate Systems)
@@ -157,11 +157,11 @@
 | 坐标 (Coordinates) | 向量在给定基底下的系数 $(c_1, \dots, c_n)$，满足 $\mathbf{v} = \sum_i c_i\mathbf{b}_i$；换一组基底，坐标就不同。 | [P13][p13] |
 | 标准基向量 (Standard Basis Vector) | $\hat{\mathbf{e}}_i$：第 $i$ 位为 $1$、其余为 $0$，如 $[1, 0]$ 与 $[0, 1]$。 | [P13][p13] |
 | 标准正交基 (Orthonormal Basis) | 两两正交且各自单位长度的基底，$\mathbf{q}_i\cdot\mathbf{q}_j = \delta_{ij}$；坐标可用点积直接读出：$c_i = \mathbf{v}\cdot\mathbf{q}_i$。 | [P13][p13] |
-| 克罗内克 δ (Kronecker Delta) | $i = j$ 时 $\delta_{ij} = 1$，否则 $\delta_{ij} = 0$。 | [P13][p13] |
+| 克罗内克 δ (Kronecker Delta) | $i = j$ 时 $\delta_{ij} = 1$，否则 $\delta_{ij} = 0$。 | [P13][p13], [P36][p36] |
 | 格拉姆矩阵 (Gram Matrix) | 一组向量两两点积排成的矩阵 $\mathbf{G} = \mathbf{Q}^T\mathbf{Q}$；$\mathbf{G} = \mathbf{I}$ 当且仅当这组向量标准正交。 | [P13][p13] |
 | 正交矩阵 (Orthogonal Matrix) | 各列构成标准正交基的方阵，$\mathbf{Q}^T\mathbf{Q} = \mathbf{I}$，保持向量的长度与夹角。 | [P13][p13] |
 | 列空间 (Column Space) | 矩阵各列的所有线性组合，即 $\mathbf{W}\mathbf{x}$ 所有可能的输出。 | [P13][p13], [P31][p31] |
-| 秩 (Rank) | 线性无关的列的个数，等于列空间的维数。 | [P13][p13] |
+| 秩 (Rank) | 线性无关的列的个数，等于列空间的维数。 | [P13][p13], [P32][p32] |
 | 可逆矩阵 (Invertible Matrix) | 每个输出都能唯一还原为输入的方阵，等价于列线性无关、行列式非零。 | [P13][p13] |
 | 行列式 (Determinant) | $2 \times 2$ 矩阵的行列式 $ad - bc$，绝对值是两列张成的平行四边形面积，为 $0$ 当且仅当两列共线。对两个二维向量，$\det(\mathbf{a}, \mathbf{b}) = \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\sin\theta$，与点积成对：点积检测垂直，行列式检测平行。 | [P13][p13], [P17][p17], [P31][p31] |
 | 嵌入 (Embedding) | 把词等离散对象映射为稠密向量；训练后的相似度反映共现统计与语义关系，而不是拼写。 | [P3][p3], [P13][p13] |
@@ -178,20 +178,20 @@
 | L1 正则化 (L1 Regularization / Lasso) | 惩罚 L1 范数，倾向于把不重要特征的权重压成 $0$，得到稀疏模型。 | [P9][p9] |
 | L2 正则化 (L2 Regularization / Ridge) | 惩罚 L2 范数的平方，均匀地缩小所有权重；在优化器语境下常称权重衰减。 | [P9][p9] |
 | 权重衰减 (Weight Decay) | 每步更新时让权重按比例衰减。对 SGD 它与 L2 惩罚等价，对 Adam 不等价，AdamW 把两者解耦。 | [P5][p5], [P9][p9] |
-| 梯度 (Gradient) | 损失对每个参数的偏导数组成的向量，与参数同形状，指示参数应如何调整。 | [P5][p5] |
-| 梯度爆炸 (Exploding Gradients) | 梯度数值过大，使参数更新失控；权重的 L2 范数过大是诱因之一。 | [P5][p5] |
+| 梯度 (Gradient) | 损失对每个参数的偏导数组成的向量，与参数同形状，指示参数应如何调整。 | [P5][p5], [反向传播][backprop] |
+| 梯度爆炸 (Exploding Gradients) | 梯度数值过大，使参数更新失控；权重的 L2 范数过大是诱因之一。 | [P5][p5], [反向传播][backprop] |
 | 梯度裁剪 (Gradient Clipping) | 若 $\lVert\mathbf{g}\rVert_2 > c$，令 $\mathbf{g} \leftarrow c\,\mathbf{g}/\lVert\mathbf{g}\rVert_2$：长度压到 $c$、方向不变，以限制单步更新的幅度。 | [P5][p5] |
-| 残差连接 / 跳跃连接 (Residual / Skip Connection) | $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$：把输入直接加到输出上，梯度多了一条不经过 $F$ 的直通路径。要求 $F(\mathbf{x})$ 与 $\mathbf{x}$ 形状相同。 | [P14][p14] |
-| 恒等映射 (Identity Mapping) | 输出等于输入的映射，即残差连接中跳连支路所做的事。 | [P14][p14] |
+| 残差连接 / 跳跃连接 (Residual / Skip Connection) | $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$：把输入直接加到输出上，梯度多了一条不经过 $F$ 的直通路径。要求 $F(\mathbf{x})$ 与 $\mathbf{x}$ 形状相同。 | [P14][p14], [P36][p36], [反向传播][backprop] |
+| 恒等映射 (Identity Mapping) | 输出等于输入的映射，即残差连接中跳连支路所做的事。 | [P14][p14], [P36][p36] |
 | 雅可比矩阵 (Jacobian) | 向量值函数所有偏导数组成的矩阵 $\mathbf{J}_F = \partial F/\partial\mathbf{x}$，描述输出对输入的局部线性变化。 | [P14][p14] |
 | 权重初始化 (Weight Initialization) | 训练前为权重赋的初值，其尺度决定信号逐层被放大还是缩小。输入各分量独立、零均值、单位方差时，$\operatorname{Var}(\mathbf{w}\cdot\mathbf{x}) = \lVert\mathbf{w}\rVert_2^2$。 | [P15][p15] |
-| 对称性破缺 (Symmetry Breaking) | 用随机初始化让同层神经元一开始就彼此不同；权重全为 $0$ 时，同层神经元的输出与梯度完全相同，无法分化。 | [P15][p15] |
+| 对称性破缺 (Symmetry Breaking) | 用随机初始化让同层神经元一开始就彼此不同；权重全为 $0$ 时，同层神经元的输出与梯度完全相同，无法分化。 | [P15][p15], [P37][p37] |
 | 激活爆炸与消失 (Exploding / Vanishing Activations) | 每层对信号的放大倍数大于（小于）$1$ 时，激活的量级随深度指数增长（衰减）。 | [P15][p15] |
-| 稀疏性 (Sparsity) | 权重中大量分量恰好为 $0$。 | [P9][p9] |
+| 稀疏性 (Sparsity) | 权重中大量分量恰好为 $0$。 | [P9][p9], [P44][p44] |
 | 单位球 (Unit Ball) | 到原点的距离（按所用范数）不超过 $1$ 的点集；2D 中 L1 单位球是菱形，L2 单位球是圆。 | [P9][p9] |
 | 次梯度 (Subgradient) | 不可导点上代替梯度的“斜率”，如 $\lvert w\rvert$ 在 $w = 0$ 处的次梯度可取 $[-1, 1]$ 内的任意值。 | [P9][p9] |
 | 特征选择 (Feature Selection) | 剔除不重要的特征；L1 把无关特征的权重压成 $0$，起到这一作用。 | [P9][p9] |
-| 模型剪枝 (Model Pruning) | 把权重为 $0$ 的连接从网络中剔除，节省存储并加速推理。 | [P9][p9] |
+| 模型剪枝 (Model Pruning) | 把权重为 $0$ 的连接从网络中剔除，节省存储并加速推理。 | [P9][p9], [P40][p40], [P44][p44] |
 | 等高线 (Contour Lines) | 损失函数在权重空间中取值相同的点连成的曲线。 | [P9][p9] |
 | 参数 (Parameters) | 由训练自动学习的量，如权重 $\mathbf{w}$、偏置 $b$。 | [P9][p9] |
 | 超参数 (Hyperparameters) | 训练前由人设定的量，如惩罚强度 $\lambda$、学习率 $\eta$。 | [P9][p9] |
@@ -211,9 +211,9 @@
 | 卷积核 (Convolution Kernel / Filter) | 一组权重，在每个局部窗口上与展开后的像素做一次点积；RGB 图像上的 $3\times3$ 卷积核实际有 $27$ 个权重。 | [P10][p10], [P26][p26], [CNN][cnn] |
 | 局部连接 (Local Connectivity) | 每次只处理一个小窗口（如 $3\times3$ 邻域）内的像素。 | [P10][p10], [CNN][cnn] |
 | 权重共享 (Weight Sharing) | 同一个卷积核在整张图像上共用一套权重，参数量因此与图片大小无关。 | [P10][p10], [CNN][cnn] |
-| 全连接层 (Fully Connected Layer) | 每个神经元连接上一层的全部输出，即 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$；PyTorch 中为 `nn.Linear`。 | [P12][p12], [CNN][cnn] |
+| 全连接层 (Fully Connected Layer) | 每个神经元连接上一层的全部输出，即 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$；PyTorch 中为 `nn.Linear`。 | [P12][p12], [CNN][cnn], [P32][p32], [P39][p39] |
 | 通道 (Channel) | 数据在每个位置上的不同分量，如 R、G、B 或各张特征图；输出通道数等于卷积核个数。 | [P10][p10], [CNN][cnn] |
-| ResNet (Residual Network) | 使用残差连接的深层卷积网络（He et al., 2015），使上百层的网络可以训练。 | [P14][p14] |
+| ResNet (Residual Network) | 使用残差连接的深层卷积网络（He et al., 2015），使上百层的网络可以训练。 | [P14][p14], [P36][p36] |
 
 ## 易混淆概念对照 (Commonly Confused Pairs)
 
@@ -239,7 +239,7 @@
 | 欧氏距离 vs. 余弦相似度 | 一般情况下二者可能给出不同的远近排序；对单位向量，$\lVert\hat{\mathbf{a}}-\hat{\mathbf{b}}\rVert^2 = 2 - 2\cos\theta$，排序完全一致。 | [P7][p7] |
 | 负相似 vs. 反义 | $\cos\theta < 0$ 只是在表示空间中方向大致相反；词嵌入里的反义词上下文相似，余弦往往为正。 | [P7][p7], [P17][p17] |
 | 不同范数下的“更近” | 不同范数可能得出相反的远近结论，如 L1 认为 $[3,0,0,0]$ 更近，L2 认为 $[2,2,0,0]$ 更近。比较必须在同一种度量下进行。 | [P15][p15] |
-| 线性变换 vs. 仿射变换 | 线性变换保持原点不动；仿射变换 = 线性变换 + 平移（偏置）。 | [P12][p12] |
+| 线性变换 vs. 仿射变换 | 线性变换保持原点不动；仿射变换 = 线性变换 + 平移（偏置）。 | [P12][p12], [P37][p37], [P39][p39] |
 | 预激活值 $z$ vs. 到超平面的距离 | $z = \lVert\mathbf{w}\rVert\cdot d(\mathbf{x})$，只有 $\lVert\mathbf{w}\rVert = 1$ 时二者相等；$\mathbf{w}$、$b$ 同乘 $2$ 会让 $z$ 翻倍，但平面与距离都不变。 | [P12][p12] |
 | 归一化（单位化）vs. 正交变换 | 归一化把长度缩成 $1$；正交变换不改变长度，只换坐标轴。 | [P6][p6], [P13][p13] |
 | LayerNorm vs. RMSNorm | LayerNorm 先减均值、再除以标准差；RMSNorm 不减均值，直接除以均方根。 | [P6][p6] |
@@ -306,5 +306,16 @@
 [p28]: ../chapter-02-dot-product/28-dot-product-vs-element-wise-multiplication.md
 [p29]: ../chapter-02-dot-product/29-compute-attention-score-using-dot-product.md
 [p31]: ../chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md
+[p32]: ../chapter-03-matrix-multiplication/32-multiply-3x2-by-2x4-weight-matrix.md
+[p34]: ../chapter-03-matrix-multiplication/34-layer-wise-matrix-transform-of-input.md
+[p35]: ../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md
+[p36]: ../chapter-03-matrix-multiplication/36-identity-matrix-no-transformation.md
+[p37]: ../chapter-03-matrix-multiplication/37-matrix-times-a-zero-vector.md
+[p39]: ../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md
+[p40]: ../chapter-03-matrix-multiplication/40-trace-single-output-neuron-back-to-inputs.md
+[p41]: ../chapter-03-matrix-multiplication/41-matrix-multiplication-as-feature-mixing.md
+[p42]: ../chapter-03-matrix-multiplication/42-compute-output-shape-after-two-layer-multiplications.md
+[p44]: ../chapter-03-matrix-multiplication/44-sparse-matrix-zero-weights.md
 [cnn]: ../ai-primers/convolutional-neural-networks.md
 [neuron]: ../ai-primers/neuron-forward-pass.md
+[backprop]: ../ai-primers/backpropagation.md

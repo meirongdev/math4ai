@@ -3,8 +3,10 @@
 收录只在 [AI 背景知识](./README.md) 中讲解、尚未出现在数学文章里的术语。每条只给出一两句定义，细节见“出处”中的文章；同时出现在数学文章里的术语（如偏置、卷积核、通道），收录在对应章节的术语表中。使用说明与翻译约定见 [术语表索引](../GLOSSARY.md)。
 
 * [神经元 (Neurons)](#神经元-neurons)
+* [反向传播与训练 (Backpropagation & Training)](#反向传播与训练-backpropagation--training)
 * [卷积神经网络 (Convolutional Neural Networks)](#卷积神经网络-convolutional-neural-networks)
 * [易混淆概念对照 (Commonly Confused Pairs)](#易混淆概念对照-commonly-confused-pairs)
+* [保留英文的术语 (Terms Kept in English)](#保留英文的术语-terms-kept-in-english)
 
 ---
 
@@ -18,6 +20,16 @@
 | 阶跃函数 (Step Function) | $z > 0$ 输出 $1$，否则输出 $0$。权重微调时输出通常不变，无法一点点地训练，因此被 Sigmoid 等平滑函数取代。 | [神经元][neuron] |
 | 感知机 (Perceptron) | 上世纪 50 年代提出的、用阶跃函数输出的单个神经元模型；单层感知机解决不了 XOR（Minsky & Papert, 1969）。 | [神经元][neuron] |
 | 训练 (Training) | 从大量例子中反复微调权重与偏置，让模型的输出越来越接近正确答案。 | [神经元][neuron] |
+
+## 反向传播与训练 (Backpropagation & Training)
+
+| 术语 | 定义 | 出处 |
+| --- | --- | --- |
+| 反向传播 (Backpropagation) | 从最终损失沿计算图倒推、利用链式法则复用下游误差以一遍算出全部参数梯度的算法。 | [反向传播][backprop] |
+| 链式法则 (Chain Rule) | 复合函数求导规则，即相邻各步骤的局部变化率依次相乘。 | [反向传播][backprop] |
+| 梯度下降 (Gradient Descent) | 沿梯度反方向小步更新参数 $\mathbf{W} \leftarrow \mathbf{W} - \eta\,\nabla_{\mathbf{W}}L$ 以降低损失的优化方法。 | [反向传播][backprop] |
+| 梯度消失 (Vanishing Gradients) | 反向逐层连乘小于 $1$ 的局部导数使梯度指数衰减，导致浅层权重几乎无法更新的现象。 | [反向传播][backprop] |
+| 激活检查点 (Activation Checkpointing) | 前向仅保存关键节点激活、反向时现场重算中间激活，以算力换显存的训练技巧。 | [反向传播][backprop] |
 
 ## 卷积神经网络 (Convolutional Neural Networks)
 
@@ -40,8 +52,16 @@
 | --- | --- | --- |
 | 层 vs. 通道 vs. 图层 | 层是网络结构，通道是数据在每个位置上的分量（如 R、G、B）；图层是图像编辑软件的概念，深度学习中一般不用。 | [CNN][cnn] |
 | 平移等变 vs. 平移不变 | 等变是输入平移、输出跟着平移（卷积层），不变是输入平移、输出不变（分类结果）。CNN 靠池化，尤其是全局平均池化，从等变得到近似的不变。 | [CNN][cnn] |
+| 反向传播 vs. 优化器更新 | 反向传播（`loss.backward()`）只计算梯度；优化器（`optimizer.step()`）才用梯度修改权重。 | [反向传播][backprop] |
+
+## 保留英文的术语 (Terms Kept in English)
+
+| 术语 | 含义 | 出处 |
+| --- | --- | --- |
+| zero_grad | 训练步前清空 `.grad` 缓存的调用；PyTorch 默认将多次 `.backward()` 的梯度累加。 | [反向传播][backprop] |
 
 ---
 
+[backprop]: ./backpropagation.md
 [cnn]: ./convolutional-neural-networks.md
 [neuron]: ./neuron-forward-pass.md

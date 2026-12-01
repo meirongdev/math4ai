@@ -290,7 +290,7 @@ print(C)           # [[19 22]
 
 ### 5. 常见误区 (Common Pitfalls)
 
-* **把 `A * B` 当成矩阵乘法**：NumPy 与 PyTorch 中 `*` 是逐元素乘法，得到 $\begin{bmatrix} 5 & 12 \\ 21 & 32 \end{bmatrix}$；矩阵乘法要用 `@`。
+* **把 `A * B` 当成矩阵乘法**：NumPy 与 PyTorch 中 `*` 是**逐元素乘法（Hadamard 积）**，得到 $\begin{bmatrix} 5 & 12 \\ 21 & 32 \end{bmatrix}$；**矩阵乘法运算符**是 `@`（`matmul`）。不要把 `*` 口头混称为“点乘”而与一维点积、二维 `@` 矩阵乘法混淆。
 * **行乘行**：用 $\mathbf{A}$ 的第 1 行去配 $\mathbf{B}$ 的第 1 **行**，会得到 $[1, 2]\cdot[5, 6] = 17$，而不是 $19$。这样算出的是 $\mathbf{A}\mathbf{B}^T = \begin{bmatrix} 17 & 23 \\ 39 & 53 \end{bmatrix}$，一个不同的乘积。它本身有正当用途，例如 $\mathbf{Q}\mathbf{K}^T$ 与 $\mathbf{X}\mathbf{W}^T$，但那时转置是明确写出来的。
 * **随手交换顺序**：$\mathbf{A}\mathbf{B} \ne \mathbf{B}\mathbf{A}$（Step 9），化简矩阵表达式时不能像实数那样交换因子。
 * **转置不反序**：$(\mathbf{A}\mathbf{B})^T = \mathbf{B}^T\mathbf{A}^T = \begin{bmatrix} 19 & 43 \\ 22 & 50 \end{bmatrix}$，而 $\mathbf{A}^T\mathbf{B}^T = \begin{bmatrix} 23 & 31 \\ 34 & 46 \end{bmatrix}$，它等于 $(\mathbf{B}\mathbf{A})^T$。
