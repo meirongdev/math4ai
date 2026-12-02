@@ -9,7 +9,7 @@ Guidelines for authoring and reviewing math-for-AI articles in this repository.
 - **Numbering**: Problem numbers run continuously across chapters (chapter 2 starts at Problem 16). Problems may arrive out of order; the file number is always the problem number, not the arrival order.
 - **AI primers**: Background explainers for AI concepts that the math articles mention but do not develop (e.g. CNN architecture) live in `ai-primers/`, separate from the chapter directories. They are not numbered as `Problem N`, use plain kebab-case names (e.g. `convolutional-neural-networks.md`), and are listed in `ai-primers/README.md` and the root README's "AI 背景知识" section. They keep the bilingual style, Notation section, worked example with explicit steps, and closing Key Takeaway, but are not bound to the `Problem N` exercise template.
 - **Reading guides**: `reading-guides/<book-slug>.md` maps an external book's chapters to the math they use and to the articles and sections here that cover it (✅ / ◐ / ✗), with the gaps and a suggested path. They are listed in the root README's "配套阅读指南" section. Like other non-article files, every section reference needs its `Problem N` (or `[PN](...)` link).
-- **No derived counters**: Do not write problem ranges or counts that must change when an article is added, including guesses about unfinished chapters (e.g. "已加入 Problem 16–19", "第 3 章 (P31–P45)"); point to the index tables instead. A finished chapter may state its final count.
+- **No derived counters**: Do not write problem ranges or counts that must change when an article is added, including guesses about unfinished chapters (e.g. "已加入 Problem 16–19", "第 3 章 (P31–P45)"); point to the index tables instead. A finished chapter may state its final count. The root README's 全书目录 table copies the chapter titles from the book's contents; a chapter not yet started gets — in its 本仓库 column, never a guessed description.
 
 ## Adding a Problem (Checklist)
 
@@ -29,7 +29,7 @@ Guidelines for authoring and reviewing math-for-AI articles in this repository.
 **Starting a chapter**: a paste that begins with a chapter header (`CHAPTER N: ...` followed by an intro and a key rule) opens a new chapter. The intro and key rule are source text too: check them like a problem, then adapt them for the chapter README.
 
 1. Create `chapter-NN-topic/README.md` (skeleton below) and `chapter-NN-topic/GLOSSARY.md` with the previous chapter's layout: intro linking the earlier glossaries, table of contents, 符号速查, topic sections, 易混淆概念对照, 保留英文的术语, and `[pN]` definitions at the bottom.
-2. Add a `## 第 N 章：中文 (Chapter N: English)` section to the root README, before "AI 背景知识", and a row to the index table in the root `GLOSSARY.md`.
+2. Add a `## 第 N 章：中文 (Chapter N: English)` section to the root README, before "AI 背景知识", with the English title from the book's contents (the README's 全书目录 table); in that table, replace the chapter's — with a link to the new README. Add a row to the index table in the root `GLOSSARY.md`.
 3. Turn the previous chapter README's mention of the next chapter into a link to the new README.
 
 **Finishing a chapter**: after its last problem, fill 本章小结 and 知识图谱与学习路径 in the chapter README, drop the in-progress notes there and in the root README, and check the source's chapter summary, if any (checklist item 6).

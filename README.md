@@ -9,6 +9,42 @@
 *   **遇到不认识的术语**：查 [术语表索引](./GLOSSARY.md)，每个术语有一两句定义，并链接到讲解它的文章；容易混淆的概念另有对照表。
 *   **数值都经过验算**：每道题的数值都由 [`verify/`](./verify/) 下对应的 NumPy 脚本重新计算并断言。
 
+## 全书目录 (Book Contents)
+
+主线参考书（见 [参考资料](#参考资料-reference)）的全部章节，按书中顺序排列。已开始的章节链接到本仓库对应的章节，尚未开始的标为 —。书中每章末尾另有一节总结 (Summary)。
+
+| 章 | 主题 | 本仓库 |
+| --- | --- | --- |
+| 1 | 标量与向量 (Scalars and Vectors) | [第 1 章：向量基石](./chapter-01-vector-foundations/README.md) |
+| 2 | 点积 (Dot Product) | [第 2 章：点积](./chapter-02-dot-product/README.md) |
+| 3 | 矩阵乘法 (Matrix Multiplication) | [第 3 章：矩阵乘法](./chapter-03-matrix-multiplication/README.md) |
+| 4 | 线性层 (Linear Layers) | [第 4 章：线性层](./chapter-04-linear-layers/README.md) |
+| 5 | 激活函数 (Activation Functions) | — |
+| 6 | 人工神经元 (Artificial Neuron) | — |
+| 7 | 连接与权重 (Connections and Weights) | — |
+| 8 | 隐藏层 (Hidden Layers) | — |
+| 9 | 导数与梯度 (Derivatives and Gradients) | — |
+| 10 | 链式法则与反向传播 (Chain Rule and Backpropagation) | — |
+| 11 | 优化 (Optimization) | — |
+| 12 | 损失函数 (Loss Functions) | — |
+| 13 | 概率基础 (Probability Foundations) | — |
+| 14 | Softmax 与输出分布 (Softmax and Output Distributions) | — |
+| 15 | 深度学习中的统计学 (Statistics for Deep Learning) | — |
+| 16 | 宽网络与深网络 (Wide and Deep Networks) | — |
+| 17 | 卷积神经网络的数学 (Convolutional Neural Networks Math) | — |
+| 18 | 序列模型与 RNN (Sequence Models and RNNs) | — |
+| 19 | Transformer 与注意力机制 (Transformers and Attention) | — |
+| 20 | 嵌入与表示 (Embeddings and Representations) | — |
+| 21 | 综合运用 (Putting It All Together) | — |
+
+正文之前是前言 (Preface) 与使用说明：适用读者 (Who This Book Is For)、阅读方法 (How to Read This Book)、使用方法 (How to Use This Book)、题目结构 (Problem Structure)、难度说明 (Difficulty Guide) 与建议学习路径 (Suggested Study Paths)。正文之后是五个附录：
+
+*   **附录 A：数学符号 (Mathematical Notation)**：标量、向量与矩阵，运算，微积分与梯度，激活函数，概率与统计，网络结构。
+*   **附录 B：关键公式速查 (Key Formulas Reference)**：线性代数、激活函数、损失函数、反向传播、优化、卷积网络、Transformer、RNN 与 LSTM。
+*   **附录 C：术语表 (Glossary)**：按字母顺序排列。
+*   **附录 D：延伸阅读 (Further Reading)**：奠基论文、教材、在线资源。
+*   **附录 E：按主题的题目索引 (Problem Index by Topic)**：激活函数、反向传播、卷积网络、嵌入、梯度与优化、损失函数、矩阵运算、概率与统计、RNN 与 LSTM、Transformer、归一化。
+
 ## 第 1 章：向量基石 (Chapter 1: Vector Foundations)
 
 本章的 15 篇文章位于 [`chapter-01-vector-foundations/`](./chapter-01-vector-foundations/)，章节小结与学习路径见 [第 1 章小结](./chapter-01-vector-foundations/README.md)。本章包含以下知识模块：
@@ -170,7 +206,7 @@
 *   **[*Build a Large Language Model (From Scratch)* 数学对照](./reading-guides/build-a-large-language-model-from-scratch.md)**: 各章所需数学与本仓库文章的对照，以及缺口。
 
 ## 参考资料 (Reference)
-*   **主线参考书目**：***Mathematics Behind Neural Networks*** — 本仓库目前所有章节的 Problem 脉络均基于该书展开与延伸，并在此基础上补充完整数学推导、AI 工程边界与代码实测；后续将继续按该书推进新章节。
+*   **主线参考书目**：T Aadhya, ***Mathematics Behind Neural Networks: 400 Illustrated Exercises from Algebra to Transformers***（2026）— 本仓库目前所有章节的 Problem 脉络均基于该书展开与延伸，并在此基础上补充完整数学推导、AI 工程边界与代码实测；后续将继续按该书推进新章节，全书章节见 [全书目录](#全书目录-book-contents)。
 *   **[术语表 (Glossary)](./GLOSSARY.md)**: 按章拆分的术语表入口（每章与 AI 背景知识各一份），收录核心术语、符号与易混淆概念，每条一两句定义，中英对照并标注出处；没有合适中文译法的术语（如 building blocks、logit）保留英文。
 
 ---
