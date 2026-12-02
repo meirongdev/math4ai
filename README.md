@@ -2,6 +2,13 @@
 
 本仓库旨在为 AI 研究者和工程师提供一份精炼的数学知识库，专注于支撑现代深度学习理论的基础数学概念。当前仓库内容基于 ***Mathematics Behind Neural Networks*** 一书的章节与练习脉络进行系统化扩展学习（补全推导过程、工程边界、数值验算与 PyTorch/NumPy 代码实现），后续将继续跟进学习该书的其他章节。
 
+## 如何阅读 (How to Read)
+
+*   **没有神经网络基础**：先读 [神经元为什么这样计算](./ai-primers/neuron-forward-pass.md) → [卷积神经网络入门](./ai-primers/convolutional-neural-networks.md) §1（层与参数）→ [反向传播入门](./ai-primers/backpropagation.md)（参数怎样学出来），再从第 1 章开始。
+*   **每篇文章结构相同**：核心概念入门 → 数学符号说明 → 实践练习（逐步解析）→ AI 工程深入与拓展 → 核心要点。只想看结论，读文末的核心要点。
+*   **遇到不认识的术语**：查 [术语表索引](./GLOSSARY.md)，每个术语有一两句定义，并链接到讲解它的文章；容易混淆的概念另有对照表。
+*   **数值都经过验算**：每道题的数值都由 [`verify/`](./verify/) 下对应的 NumPy 脚本重新计算并断言。
+
 ## 第 1 章：向量基石 (Chapter 1: Vector Foundations)
 
 本章的 15 篇文章位于 [`chapter-01-vector-foundations/`](./chapter-01-vector-foundations/)，章节小结与学习路径见 [第 1 章小结](./chapter-01-vector-foundations/README.md)。本章包含以下知识模块：

@@ -154,6 +154,8 @@ Each topic below is taught in full in one place; elsewhere, write the 1–2 sent
 | Parameter inventory: a Transformer block (12d² + 13d), whole-model counts (GPT-2 small, LLaMA-7B) | Problem 50 AI 拓展 §1–§2 |
 | Reading a weight heatmap: symmetric diverging colour scale, sensitivity vs. contribution, permutation symmetry of hidden units | Problem 51 |
 | Parameter count → memory (weights, gradients, optimizer states) and FLOPs (2 per weight forward, ≈ 6 training) | Problem 46 AI 拓展 §2–§3 |
+| What a layer is: a column of neurons in a diagram, one `nn.Linear` (incoming edges + biases) in code; counting layers | [ai-primers/convolutional-neural-networks.md](ai-primers/convolutional-neural-networks.md) §1.2 (linear layer vs. linear map and linear model: Problem 46 概念入门 §1) |
+| What "learned" means: parameters vs. hyperparameters vs. activations; one update ΔW_ij = −η δ_i x_j | Problem 1 概念入门 §3; [ai-primers/backpropagation.md](ai-primers/backpropagation.md) §3 (initial vs. trained W, ΔW heatmap: Problem 51 概念入门 §3) |
 
 ## Reviewing an article
 

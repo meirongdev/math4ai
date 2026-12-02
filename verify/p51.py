@@ -73,4 +73,17 @@ assert math.factorial(3) == 6                                  # orderings of 3 
 Wc = np.full((3, 4), 0.2)
 assert np.allclose(Wc[0], Wc[1]) and np.allclose(Wc[1], Wc[2])
 
+# Concept §3: default init bound 1/sqrt(n_in) = 0.5; five weights lie outside it
+assert 1 / np.sqrt(4) == 0.5
+assert sorted(W[np.abs(W) > 0.5].tolist()) == sorted([0.8, -0.6, 0.9, -0.7, 0.6])
+# one SGD step: dW_ij = -eta * delta_i * x_j is zero wherever x_j = 0 or delta_i = 0
+eta, delta, xs = 0.1, np.array([0.0, -0.5, 0.2]), np.array([1.0, 0.0, 2.0, -1.0])
+dW = -eta * np.outer(delta, xs)
+assert np.allclose(dW[0], 0) and np.allclose(dW[:, 1], 0) and np.isclose(dW[1, 0], 0.05)
+
+# AI §3: MNIST softmax regression is 10 x 784, a row reshapes to 28 x 28; 4096^2 elements
+assert 28 * 28 == 784 and np.zeros((10, 784))[0].reshape(28, 28).shape == (28, 28)
+assert 4096 ** 2 == 16_777_216 and round(4096 ** 2 / 1e4) == 1678
+assert 4096 ** 2 > 3840 * 2160                                  # more than a 4K screen's pixels
+
 print("p51 ok")

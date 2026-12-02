@@ -10,7 +10,7 @@
 
 ### 1. 热图的行与列：一行是一个输出神经元的权重
 
-$\mathbf{W} \in \mathbb{R}^{3 \times 4}$ 有 $3$ 行、$4$ 列：每行对应一个输出神经元，每列对应一个输入特征，$W_{ij}$ 是从输入 $x_j$ 连向输出 $z_i$ 的权重（[Problem 39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) 概念入门 §1）。
+$\mathbf{W} \in \mathbb{R}^{3 \times 4}$ 有 $3$ 行、$4$ 列：每行对应一个输出神经元，每列对应一个输入特征，$W_{ij}$ 是从输入 $x_j$ 连向输出 $z_i$ 的权重（[Problem 39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) 概念入门 §1）。这个 $\mathbf{W}$ 连同 $3$ 个偏置就是一个线性层 `nn.Linear(4, 3)`，一行权重加一个偏置是一个输出神经元（示意图中的层与代码中的层怎样对应，见 [卷积神经网络入门](../ai-primers/convolutional-neural-networks.md) §1.2）。
 
 * **横着读一行**：输出 $z_i$ 对 $4$ 个输入各给多大的权重，即这个神经元“在听”哪些输入；
 * **竖着读一列**：输入 $x_j$ 怎样同时影响 $3$ 个输出。
@@ -27,6 +27,18 @@ $$t(w) = \frac{w - v_{\min}}{v_{\max} - v_{\min}} \in [0, 1]$$
 
 亮度单调变化的**顺序色图 (Sequential Colormap)**（如 viridis）适合非负数据；用它画有正有负的权重时，$0$ 只是中间某个不起眼的颜色，正负一眼看不出来。
 
+### 3. “一层学到了什么”：训练把 $\mathbf{W}$ 从随机初值推开
+
+$\mathbf{W}$ 的数值不是人填的，而是训练调出来的。训练前，框架从随机分布中抽取初值：PyTorch `nn.Linear` 默认在 $n_{\text{in}} = 4$ 时取 $U(-0.5, 0.5)$（上下界 $1/\sqrt{4} = 0.5$，[Problem 46](./46-design-a-linear-layer-3-inputs-2-outputs.md) AI 拓展 §1），这时的热图只是一片没有结构的噪声。训练的每一步，对一个样本按
+
+$$\Delta W_{ij} = -\eta\,\delta_i\,x_j, \qquad \delta_i = \frac{\partial L}{\partial z_i}$$
+
+更新每条连接（一批样本、损失取平均时，用各样本 $\delta_i x_j$ 的平均；推导见 [反向传播入门](../ai-primers/backpropagation.md) §3）：只有输入 $x_j$ 有信号、输出 $z_i$ 又有误差时，$W_{ij}$ 才会改变。成千上万步之后留下的数值，记录了在训练数据上哪个输入应当推高或压低哪个输出，这就是“学到的”权重。
+
+假如本题的层用默认初始化，绝对值超过 $0.5$ 的 $5$ 个权重（$0.8$、$-0.6$、$0.9$、$-0.7$、$0.6$）都不可能是初值，只能是训练移动出来的。更直接的办法是画训练前后的差 $\Delta\mathbf{W} = \mathbf{W}_{\text{训练后}} - \mathbf{W}_{\text{初始}}$：它去掉了初值留下的随机成分，只显示训练改了什么。
+
+“学到”只说明这些数值能降低训练损失，不说明模型理解了什么：训练数据中的虚假相关同样会被写进权重。形状 $3 \times 4$、学习率这类超参数，以及每个输入现算的 $\mathbf{z}$，都不是学到的（[Problem 1](../chapter-01-vector-foundations/01-introduction-to-scalars-and-vectors.md) 概念入门 §3）。
+
 ---
 
 ## 数学符号说明 (Notation)
@@ -35,6 +47,7 @@ $$t(w) = \frac{w - v_{\min}}{v_{\max} - v_{\min}} \in [0, 1]$$
 - **色标位置 (Colormap Position)**: $t(w) = (w - v_{\min})/(v_{\max} - v_{\min})$；对称色标取 $v_{\max} = -v_{\min} = m = \max_{ij}\lvert W_{ij}\rvert$（概念入门 §2）
 - **行范数与列范数 (Row & Column Norms)**: $\lVert\mathbf{W}_{i,:}\rVert$ 为第 $i$ 个输出的权重长度，$\lVert\mathbf{W}_{:,j}\rVert$ 为第 $j$ 个输入连出的权重长度（[Problem 5](../chapter-01-vector-foundations/05-vector-magnitude-l2-norm-weight-decay.md)）
 - **输入标准差 (Input Standard Deviation)**: $\sigma_j$，第 $j$ 个输入特征在数据中的标准差（AI 拓展 §2）
+- **误差信号与学习率 (Error Signal & Learning Rate)**: $\delta_i = \partial L/\partial z_i$（$L$ 为损失），$\eta$ 为学习率；$\Delta W_{ij}$ 为一步更新中 $W_{ij}$ 的变化量（概念入门 §3）
 
 ---
 
@@ -167,6 +180,8 @@ $$[0.1, 0.4, -0.5] \times 10 = [1.0, 4.0, -5.0]$$
 
 ### 3. 热图能发现什么，不能说明什么
 
+**容易读出含义的情形**：输出的行有固定含义、输入尺度相同时，热图最好读。MNIST 上的 Softmax 回归只有一个线性层，正好满足：$\mathbf{W}$ 为 $10 \times 784$，每行对应一个数字类别（输出层的行序由标签固定，不受下面说的置换对称影响），输入都是同一尺度的像素。把一行恢复成 $28 \times 28$ 的图像，红色区域大致呈现这个数字的形状：这些像素亮起会推高该类别的分数，蓝色区域则压低它。CNN 第一层的卷积核也能这样看（[卷积神经网络入门](../ai-primers/convolutional-neural-networks.md) §8.2）。
+
 **能可靠发现的问题**：
 
 * **几行完全相同**：同层神经元学到了一样的东西，常见原因是用同一个常数初始化，对称性没有被打破（[Problem 37](../chapter-03-matrix-multiplication/37-matrix-times-a-zero-vector.md) AI 拓展 §1）；
@@ -175,11 +190,10 @@ $$[0.1, 0.4, -0.5] \times 10 = [1.0, 4.0, -5.0]$$
 
 **不能单凭热图下结论的情形**：
 
-* **第一层与隐藏层不同**：处理图像的第一层，把一行权重恢复成图像的形状，常能看出模板式的结构（卷积核的例子见 [卷积神经网络入门](../ai-primers/convolutional-neural-networks.md) §8.2）；隐藏层则不然。
 * **隐藏层的行序是任意的**：交换两个隐藏神经元，即同时置换第一层权重的行、偏置，以及下一层权重的列（$\mathbf{P}\mathbf{W}_1$、$\mathbf{P}\mathbf{b}_1$、$\mathbf{W}_2\mathbf{P}^T$，$\mathbf{P}$ 为置换矩阵），网络的输出完全不变。$h$ 个隐藏神经元有 $h!$ 种排列都表示同一个函数，训练出的行序只是其中之一，热图看上去杂乱是正常的，要先排序或聚类才可能看出结构。
 * **特征不一定对应单个神经元**：一个特征常由多个神经元共同表示（[Problem 23](../chapter-02-dot-product/23-reconstruct-input-signal-using-dot-product.md) AI 拓展 §3），单看一行难以解释。
 
-所以“看起来随机的权重说明欠拟合或初始化不当”并不可靠。诊断训练问题时，跟踪每层权重的范数、更新量与权重之比、激活与梯度的统计量，比直接看权重热图更有效。
+所以“看起来随机的权重说明欠拟合或初始化不当”并不可靠。大矩阵也画不全：$4096 \times 4096$ 的层约有 $1678$ 万个元素，比屏幕的像素还多。诊断训练问题时，跟踪每层权重的范数、更新量与权重之比、激活与梯度的统计量，比直接看权重热图更有效。
 
 ### 4. 代码实现与数值细节
 
@@ -238,6 +252,7 @@ fig.colorbar(im)
 
 * **把 Keras 的 `kernel` 直接画成热图**：`kernel` 是 $\mathbf{W}^T$，形状为 `(in, out)`，画出来行是输入、列是输出，按本文的方式读会把输入和输出读反（[Problem 39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) AI 拓展 §1）。PyTorch 的 `weight` 就是 $\mathbf{W}$，可以直接画。
 * **用顺序色图画有正有负的权重**：viridis 把 $-0.7$ 画成最暗、$0.9$ 画成最亮，$0$ 落在中间的青绿色，看不出哪些连接是负的（概念入门 §2）。
+* **把注意力热图当成权重热图**：Transformer 中常见的注意力热图，画的是注意力权重 $\operatorname{Softmax}(\mathbf{Q}\mathbf{K}^T/\sqrt{d_k})$（[Problem 29](../chapter-02-dot-product/29-compute-attention-score-using-dot-product.md) 概念入门 §2）。名字里也有“权重”，但它每个输入算一次，是随输入变化的激活值；权重热图画的是训练后固定的参数 $\mathbf{W}$，与输入无关。
 
 ---
 

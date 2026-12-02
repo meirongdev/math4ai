@@ -36,7 +36,7 @@ $$z = \mathbf{w}\cdot\mathbf{x} + b = w_1x_1 + w_2x_2 + \cdots + w_nx_n + b, \qq
 
 $$\mathbf{w} \leftarrow \mathbf{w} - \eta\,\mathbf{g}$$
 
-其中梯度 $\mathbf{g}$ 与 $\mathbf{w}$ 同形状，指示每个权重该往哪个方向调整；偏置 $b$ 也按同样的方式更新。**学习率 (Learning Rate)** $\eta$ 决定每一步走多远。它只出现在参数更新这一步，不参与前向传播：同一个神经元换一个学习率，算出的 $z$ 与 $a$ 完全不变。像 $\eta$ 这样由人事先设定、不被训练改变的量称为**超参数 (Hyperparameter)**；$\mathbf{w}$、$b$ 这样由训练学出来的量称为**参数 (Parameter)**。
+其中梯度 $\mathbf{g}$ 与 $\mathbf{w}$ 同形状，指示每个权重该往哪个方向调整；偏置 $b$ 也按同样的方式更新。**学习率 (Learning Rate)** $\eta$ 决定每一步走多远。它只出现在参数更新这一步，不参与前向传播：同一个神经元换一个学习率，算出的 $z$ 与 $a$ 完全不变。像 $\eta$ 这样由人事先设定、不被训练改变的量称为**超参数 (Hyperparameter)**；$\mathbf{w}$、$b$ 这样由训练学出来的量称为**参数 (Parameter)**，训练结束时参数的取值就是常说的“学到的权重”。$z$、$a$ 这类中间结果统称**激活值 (Activations)**，它们既不是参数也不是超参数：每来一个输入就重新算一次，不保存在模型里（训练时会暂存到反向传播用完，见 [反向传播入门](../ai-primers/backpropagation.md) §4.2）。
 
 ---
 

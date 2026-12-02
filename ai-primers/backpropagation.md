@@ -129,6 +129,8 @@ $$L^{\text{new}} = \frac{1}{2}(4.4992 - 5)^2 \approx 0.1254 \ll 2$$
    * **算本层权重 $\mathbf{W}$ 的梯度**（用外积 $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T$）：
      $$\frac{\partial L}{\partial \mathbf{W}} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}\begin{bmatrix} 1 & 0 & -0.5 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 0 \\ 2 & 0 & -1 \end{bmatrix}$$
      被 ReLU 关掉的第 $1$ 个神经元梯度全为 $0$，不更新；只有激活的第 $2$ 个神经元按输入 $\mathbf{x}$ 的比例更新。
+
+     逐个元素看，$\partial L/\partial W_{ij} = \delta_i x_j$，一步梯度下降让每条连接改变 $\Delta W_{ij} = -\eta\,\delta_i x_j$：只有输出 $i$ 收到误差、输入 $j$ 又有信号时，这条连接才会改变，所以第 $2$ 列也全为 $0$（$x_2 = 0$）。取 $\eta = 0.1$，$W_{21}$ 从 $4$ 变为 $4 - 0.1 \times 2 = 3.8$，$W_{23}$ 从 $6$ 变为 $6 - 0.1 \times (-1) = 6.1$。$W_{23}$ 变大，但 $x_3 = -0.5$ 是负的，新的 $z_2 = 3.8 - 0.5 \times 6.1 = 0.75$ 比原来的 $1$ 小，$\hat{y}$ 从 $-1$ 升到 $-0.75$，向目标 $1$ 靠近。成千上万步这样的更新之后，$\mathbf{W}$ 的取值就是网络“学到的”权重。
    * **把误差继续往上一层传给 $\mathbf{x}$**（必须用 $\mathbf{W}^T$ 把 $2$ 维误差送回 $3$ 维输入，详见 [Problem 35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md) 概念入门 §2）：
      $$\frac{\partial L}{\partial \mathbf{x}} = \mathbf{W}^T\boldsymbol{\delta}_{\mathbf{z}} = \begin{bmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{bmatrix}\begin{bmatrix} 0 \\ 2 \end{bmatrix} = \begin{bmatrix} 8 \\ 10 \\ 12 \end{bmatrix}$$
 
