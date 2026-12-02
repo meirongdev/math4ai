@@ -119,7 +119,7 @@
 | 直角坐标 (Cartesian Coordinates) | 用各坐标轴上的分量 $(x, y)$ 描述点的位置。 | [P8][p8] |
 | 极坐标 (Polar Coordinates) | 用模长与方向 $(r, \theta)$ 描述点：$r = \lVert\mathbf{x}\rVert$，$\theta = \operatorname{atan2}(y, x)$。 | [P8][p8] |
 | 象限 (Quadrant) | 平面被两条坐标轴分成的四个区域，由分量的正负号决定。 | [P8][p8] |
-| atan2 | 接收 $(y, x)$ 两个参数的反正切，能区分象限，取值 $(-\pi, \pi]$。$\arctan(y/x)$ 只在 $x > 0$ 时与它等价。 | [P8][p8] |
+| atan2 | 接收 $(y, x)$ 两个参数的反正切，能区分象限，取值 $(-\pi, \pi]$。$\arctan(y/x)$ 只在 $x > 0$ 时与它等价。 | [P8][p8], [P56][p56] |
 | 解耦 (Decoupling) | 把强度（模长 $r$）与方向（$\theta$）分开处理，如 RoPE 只旋转角度、不改变模长。 | [P8][p8] |
 | RGB 色彩立方体 (RGB Color Cube) | $[0, 255]^3$ 构成的三维特征空间：向量方向对应色调，模长对应亮度。 | [P10][p10] |
 | 各向同性缩放 (Isotropic Scaling) | 各坐标轴乘以同一个数：方向不变，只改变模长。 | [P10][p10] |
@@ -129,7 +129,7 @@
 | Min-Max 缩放 (Min-Max Scaling) | 按列做 $(x - \min_j)/(\max_j - \min_j)$，使该列落在 $[0, 1]$。 | [P8][p8] |
 | 数据泄漏 (Data Leakage) | 用包含测试集的数据计算预处理统计量，使评估偏乐观；这些统计量应只在训练集上计算。 | [P8][p8] |
 | 期望 (Expectation) | 随机变量的理论平均值 $\mathbb{E}[X]$。方差 $\operatorname{Var}(X) = \mathbb{E}[(X - \mathbb{E}[X])^2]$ 满足 $\operatorname{Var}(cX) = c^2\operatorname{Var}(X)$，不相关时可加。 | [P15][p15] |
-| 中心化 (Centering) | 每个样本减去平均向量，把原点移到数据中心；样本之间的位移不变。 | [P3][p3] |
+| 中心化 (Centering) | 每个样本减去平均向量，把原点移到数据中心；样本之间的位移不变。 | [P3][p3], [P54][p54] |
 
 ## 投影与正交分解 (Projection & Orthogonal Decomposition)
 
@@ -155,7 +155,7 @@
 | 预激活值 (Pre-activation) | $z = \mathbf{w}\cdot\mathbf{x} + b$，尚未经过激活函数的值；输出层的预激活值常称 *logit*。 | [P1][p1], [P12][p12], [P47][p47] |
 | 激活值 (Activation) | 激活函数作用于预激活值后的输出 $a = \sigma(z)$。 | [P1][p1], [P12][p12] |
 | 激活函数 (Activation Function) | 对 $z$ 施加的非线性函数 $\sigma(\cdot)$，如 Sigmoid、ReLU、GELU。 | [P1][p1], [P12][p12], [神经元][neuron] |
-| 前向传播 (Forward Pass) | 数据从输入逐层流向输出的计算，单个神经元为“点积 → 加偏置 → 激活”。与之相对的反向传播 (Backpropagation) 从输出往回计算梯度。 | [P1][p1], [P18][p18], [反向传播][backprop], [P47][p47] |
+| 前向传播 (Forward Pass) | 数据从输入逐层流向输出的计算，单个神经元为“点积 → 加偏置 → 激活”。与之相对的反向传播 (Backpropagation) 从输出往回计算梯度。 | [P1][p1], [P18][p18], [反向传播][backprop], [P47][p47], [P52][p52] |
 | 仿射变换 (Affine Transformation) | “线性变换 + 平移”：$\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$。线性变换保持原点不动，加上偏置后才能脱离原点。 | [P12][p12], [P37][p37], [P39][p39] |
 | 线性坍塌 (Linear Collapse) | 不用非线性激活函数时，任意多层线性层的堆叠等价于一层线性（仿射）变换。 | [P12][p12], [神经元][neuron], [P31][p31], [P34][p34], [P41][p41], [P42][p42], [P49][p49] |
 | 超平面 (Hyperplane) | 满足 $\mathbf{w}\cdot\mathbf{x} + b = 0$ 的点集（2D 为直线，3D 为平面），$\mathbf{w}$ 是它的法向量。 | [P12][p12] |
@@ -177,9 +177,9 @@
 | 标准正交基 (Orthonormal Basis) | 两两正交且各自单位长度的基底，$\mathbf{q}_i\cdot\mathbf{q}_j = \delta_{ij}$；坐标可用点积直接读出：$c_i = \mathbf{v}\cdot\mathbf{q}_i$。 | [P13][p13] |
 | 克罗内克 δ (Kronecker Delta) | $i = j$ 时 $\delta_{ij} = 1$，否则 $\delta_{ij} = 0$。 | [P13][p13], [P36][p36] |
 | 格拉姆矩阵 (Gram Matrix) | 一组向量两两点积排成的矩阵 $\mathbf{G} = \mathbf{Q}^T\mathbf{Q}$；$\mathbf{G} = \mathbf{I}$ 当且仅当这组向量标准正交。 | [P13][p13] |
-| 正交矩阵 (Orthogonal Matrix) | 各列构成标准正交基的方阵，$\mathbf{Q}^T\mathbf{Q} = \mathbf{I}$，保持向量的长度与夹角。 | [P13][p13] |
-| 列空间 (Column Space) | 矩阵各列的所有线性组合，即 $\mathbf{W}\mathbf{x}$ 所有可能的输出。 | [P13][p13], [P31][p31], [P49][p49] |
-| 秩 (Rank) | 线性无关的列的个数，等于列空间的维数。 | [P13][p13], [P32][p32], [P49][p49] |
+| 正交矩阵 (Orthogonal Matrix) | 各列构成标准正交基的方阵，$\mathbf{Q}^T\mathbf{Q} = \mathbf{I}$，保持向量的长度与夹角。 | [P13][p13], [P56][p56] |
+| 列空间 (Column Space) | 矩阵各列的所有线性组合，即 $\mathbf{W}\mathbf{x}$ 所有可能的输出。 | [P13][p13], [P31][p31], [P49][p49], [P57][p57] |
+| 秩 (Rank) | 线性无关的列的个数，等于列空间的维数。 | [P13][p13], [P32][p32], [P49][p49], [P53][p53] |
 | 可逆矩阵 (Invertible Matrix) | 每个输出都能唯一还原为输入的方阵，等价于列线性无关、行列式非零。 | [P13][p13] |
 | 行列式 (Determinant) | $2 \times 2$ 矩阵的行列式 $ad - bc$，绝对值是两列张成的平行四边形面积，为 $0$ 当且仅当两列共线。对两个二维向量，$\det(\mathbf{a}, \mathbf{b}) = \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\sin\theta$，与点积成对：点积检测垂直，行列式检测平行。 | [P13][p13], [P17][p17], [P31][p31] |
 | 嵌入 (Embedding) | 把词等离散对象映射为稠密向量；训练后的相似度反映共现统计与语义关系，而不是拼写。 | [P3][p3], [P13][p13] |
@@ -233,7 +233,7 @@
 | 卷积神经网络 (Convolutional Neural Network, CNN) | 用卷积核在输入网格上滑动、做局部点积的网络，擅长处理图像。 | [P10][p10], [P26][p26], [CNN][cnn] |
 | 卷积核 (Convolution Kernel / Filter) | 一组权重，在每个局部窗口上与展开后的像素做一次点积；RGB 图像上的 $3\times3$ 卷积核实际有 $27$ 个权重。 | [P10][p10], [P26][p26], [CNN][cnn] |
 | 局部连接 (Local Connectivity) | 每次只处理一个小窗口（如 $3\times3$ 邻域）内的像素。 | [P10][p10], [CNN][cnn] |
-| 权重共享 (Weight Sharing) | 同一个卷积核在整张图像上共用一套权重，参数量因此与图片大小无关。 | [P10][p10], [CNN][cnn] |
+| 权重共享 (Weight Sharing) | 同一个卷积核在整张图像上共用一套权重，参数量因此与图片大小无关。 | [P10][p10], [CNN][cnn], [P55][p55] |
 | 线性层 / 全连接层 (Linear / Fully Connected Layer) | 保存可学习的 $\mathbf{W}$、$\mathbf{b}$ 并计算 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$ 的网络层，每个输出连接全部输入；PyTorch 中为 `nn.Linear`，Keras 中为 `Dense`。 | [P12][p12], [CNN][cnn], [P32][p32], [P39][p39], [P46][p46] |
 | 通道 (Channel) | 数据在每个位置上的不同分量，如 R、G、B 或各张特征图；输出通道数等于卷积核个数。 | [P10][p10], [CNN][cnn] |
 | ResNet (Residual Network) | 使用残差连接的深层卷积网络（He et al., 2015），使上百层的网络可以训练。 | [P14][p14], [P36][p36] |
@@ -352,6 +352,12 @@
 [p49]: ../chapter-04-linear-layers/49-stack-two-linear-layers.md
 [p50]: ../chapter-04-linear-layers/50-count-total-parameters-in-a-linear-layer.md
 [p51]: ../chapter-04-linear-layers/51-visualize-weight-matrix-as-a-heatmap.md
+[p52]: ../chapter-04-linear-layers/52-forward-pass-through-a-single-linear-layer.md
+[p53]: ../chapter-04-linear-layers/53-transform-4d-input-to-2d-output.md
+[p54]: ../chapter-04-linear-layers/54-linear-layer-without-bias-center-constraint.md
+[p55]: ../chapter-04-linear-layers/55-shared-weight-layer.md
+[p56]: ../chapter-04-linear-layers/56-linear-layer-as-geometric-rotation.md
+[p57]: ../chapter-04-linear-layers/57-underdetermined-vs-overdetermined-layers.md
 [cnn]: ../ai-primers/convolutional-neural-networks.md
 [neuron]: ../ai-primers/neuron-forward-pass.md
 [backprop]: ../ai-primers/backpropagation.md

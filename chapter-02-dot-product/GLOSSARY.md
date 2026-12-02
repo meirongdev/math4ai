@@ -160,7 +160,7 @@
 | 对比学习 (Contrastive Learning) | 把匹配的样本对拉近、把不匹配的样本对推远的训练方法。 | [P17][p17] |
 | 温度 (Temperature) | Softmax 之前把 logit 除以 $\tau$。余弦 logit 只在 $[-1, 1]$ 中，需除以较小的 $\tau$ 才能给出有把握的概率。 | [P20][p20] |
 | 乘加 (Multiply-Accumulate, MAC) | $s \leftarrow s + a_ib_i$，点积与矩阵乘法在硬件中的基本操作；一次 $n$ 维点积需要 $n$ 次乘加。 | [P16][p16], [P31][p31], [P32][p32], [P38][p38], [P46][p46] |
-| 广播 (Broadcasting) | 把标量或较小的数组自动扩展成与较大数组同形状再逐元素运算，如 `X @ w + b`。 | [P18][p18], [P22][p22], [P28][p28], [P32][p32], [P33][p33] |
+| 广播 (Broadcasting) | 把标量或较小的数组自动扩展成与较大数组同形状再逐元素运算，如 `X @ w + b`。 | [P18][p18], [P22][p22], [P28][p28], [P32][p32], [P33][p33], [P58][p58] |
 | 算术强度 (Arithmetic Intensity) | 每从内存读取 $1$ 字节所做的浮点运算次数。共享权重的批量计算让它随批大小增长。 | [P22][p22], [P32][p32], [P38][p38] |
 | 内存受限 / 计算受限 (Memory-Bound / Compute-Bound) | 耗时主要由读写数据决定 / 由计算量决定。屋顶线模型 (Roofline Model) 用算术强度区分两者。 | [P22][p22], [P38][p38] |
 | 批量不变性 (Batch Invariance) | 同一样本的结果不随批大小与同批样本改变。数学上的线性层满足它，浮点实现因求和顺序不同而不一定满足。 | [P22][p22], [P38][p38] |
@@ -268,5 +268,6 @@
 [p49]: ../chapter-04-linear-layers/49-stack-two-linear-layers.md
 [p50]: ../chapter-04-linear-layers/50-count-total-parameters-in-a-linear-layer.md
 [p51]: ../chapter-04-linear-layers/51-visualize-weight-matrix-as-a-heatmap.md
+[p58]: ../chapter-04-linear-layers/58-compute-output-for-batch-of-3-inputs.md
 [cnn]: ../ai-primers/convolutional-neural-networks.md
 [neuron]: ../ai-primers/neuron-forward-pass.md

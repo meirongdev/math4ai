@@ -467,3 +467,129 @@ $9$ 次乘法、$6$ 次加法以及 $4$ 个非零元对应 $5/9 \approx 55.6\%$ 
 | Problem Statement | “Identify which input-output connections are strongest (largest magnitude)” | 有前提：幅值只在各输入尺度相同时可比；输入 $4$ 的标准差若为 $10$，按 $W_{ij}\sigma_j$ 最强的连接变成 $W_{34}$。此外负权重只在输入非负时才总是“抑制” | AI 拓展 §1、AI 拓展 §2 |
 | Key Takeaway | “structured weights suggest the network has learned meaningful features; random-looking weights may indicate underfitting or poor initialization.” | 不可靠。只有第一层（如图像输入）的权重常能直接看出结构；隐藏层神经元的顺序是任意的（$h!$ 种排列表示同一个函数），特征也常由多个神经元共同表示，训练良好的网络的权重热图也常显得杂乱。热图能可靠发现的是相同的行（对称性未打破）、全零的行列与数值爆炸 | AI 拓展 §3 |
 
+## Problem 52：追踪单层的完整前向传播
+
+文章：[52-forward-pass-through-a-single-linear-layer.md](./chapter-04-linear-layers/52-forward-pass-through-a-single-linear-layer.md)
+
+数值计算（$\mathbf{W}\mathbf{x} = [0.7, 0.9]$、$\mathbf{z} = [0.8, 0.7]$、$\mathbf{a} \approx [0.69, 0.67]$）全部正确，问题在标题命名、Step 2 的残余批注、Step 5 的激活程度说法与 Key Takeaway 的概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| 标题与题面 | 标题“Forward Pass Through a Single Linear Layer”，题面却包含“and sigmoid activation” | 术语边界不清。线性层到 $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$ 为止，激活函数 $\sigma$ 属于紧随其后的非线性层（PyTorch `nn.Linear` 只算到 $\mathbf{z}$，Keras `Dense(activation=...)` 则把两步合并） | 引言，常见误区 |
+| Step 2 | “z = [0.7+0.1, 0.9+(-0.2)] = [0.8, 0.7] (this is z, pre-activation, not [1.3,0.7])” | 括号内“not [1.3,0.7]”与 $0.7 + 0.1 = 0.8$ 无关，属于编辑遗留的多余批注，文章略去 | Step 2 |
+| Step 5 | “a = [0.69, 0.67]. Both neurons are moderately activated.” | 有前提。“中等激活”只在值域为 $(0, 1)$ 的 Sigmoid 上相对中点 $0.5$ 与饱和区 $1$ 成立；若换成无界的 ReLU（$[0.8, 0.7]$）则没有固定强弱刻度。此外隐藏层输出或两个独立 Sigmoid 输出（和为 $1.3582 \ne 1$）都不是互斥分类概率 | Step 5，AI 拓展 §2 |
+| Key Takeaway | “The signal flows left-to-right: input → multiply → add bias → activate. During training, gradients flow in reverse.” | 概括有两处不精确：① “从左到右”只是水平连线图的画法惯例，并非所有层都有加偏置（如部分大模型 `bias=False`）或激活函数（如输出层 logit 与纯线性层）；② 前向并非所有中间量都要留给反向，训练只需缓存输入 $\mathbf{x}$ 与 $\mathbf{a}$（或 $\mathbf{z}$），加偏置前的 $\mathbf{u} = \mathbf{W}\mathbf{x}$ 在加完偏置后即可释放 | 概念入门 §2，Step 6，AI 拓展 §1 |
+
+## Problem 53：把 4 维输入降到 2 维输出
+
+文章：[53-transform-4d-input-to-2d-output.md](./chapter-04-linear-layers/53-transform-4d-input-to-2d-output.md)
+
+数值计算（$10$ 个参数，$z_1 = 1.0$、$z_2 = -0.2$、$\mathbf{z} = [1.0, -0.2]$）全部正确，问题在 Step 1 的前提条件、Step 5 的可恢复条件与 Key Takeaway 的两处概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 1 | “Parameters: 2×4 weights + 2 biases = 10” | 有前提：仅当设偏置时成立；`bias=False` 时只有 $8$ 个权重参数 | Step 1 |
+| Step 5 | “Information is lost: you cannot recover the original 4D input from the 2D output.” | 对全空间 $\mathbb{R}^4$ 成立（存在 $2$ 维零空间，不同输入映射到同一 $\mathbf{z}$）；但若先验已知输入受限于与 $\ker(\mathbf{W})$ 互补的 $2$ 维子空间（如 $\operatorname{row}(\mathbf{W})$）或满足强稀疏先验，则仍可无损恢复 | Step 5，Step 6 |
+| Key Takeaway | “they compress information by keeping only the most useful combinations of input features.” | 不严谨：一个 $2 \times 4$ 线性层只取 $2$ 个线性组合，是否“最有用”完全取决于训练目标（MSE 对应 PCA 主子空间，分类损失对应判别方向，未训练的随机权重则都不是） | AI 拓展 §1 |
+| Key Takeaway | “and the compression that happens in early transformer layers.” | 与事实不符：标准 Transformer 块从输入层到输出层保持残差流宽度 $d_{\text{model}}$ 不变，FFN 甚至先升维 $d_{\text{model}} \to 4d_{\text{model}}$ 再降回 $d_{\text{model}}$；压缩发生在词/视觉分块嵌入与注意力的低秩投影（$\mathbf{W}_Q,\mathbf{W}_K,\mathbf{W}_V$ 或 KV 潜向量压缩），而不是早期层逐层缩小特征维数 | AI 拓展 §2 |
+
+## Problem 54：无偏置线性层的原点约束
+
+文章：[54-linear-layer-without-bias-center-constraint.md](./chapter-04-linear-layers/54-linear-layer-without-bias-center-constraint.md)
+
+两条边界（$x_2 = x_1$ 与 $x_1 = x_2 - 1$）正确，且参数与数值沿用了 [Problem 48](./chapter-04-linear-layers/48-add-bias-term-to-a-linear-layer.md)；问题在 Step 2 的平移方向、Step 4 对无偏置可分条件的表述以及 Step 5 对工程惯例的概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 2 | “Boundary: x₁ = x₂ - 1 (shifted up by 1).” | 不完整：$+1$ 只是沿 $+x_2$ 轴方向的移动量（沿 $+x_1$ 轴为 $-1$）；两条平行线之间的真实垂直（法向）距离是 $\lvert b\rvert/\lVert\mathbf{w}\rVert = 1/\sqrt{2} \approx 0.7071$ | Step 2 |
+| Step 4 | “If data classes aren’t symmetric around the origin, no-bias layer cannot separate them.” | 不成立。只要两类能被某条过原点的直线放进相反开半空间，即使完全不关于原点对称（如全在第一象限的 $\{(1,0),(10,1)\}$ 与 $\{(0,1),(1,10)\}$），无偏置层也能分开；无偏置严格的充要条件是 $\mathbf{0} \notin \operatorname{conv}(\mathcal{C}_+ \cup (-\mathcal{C}_-))$ | 概念入门 §2，Step 4，常见误区 |
+| Step 5 | “In practice, almost all layers include bias. Exceptions: layers right before batch normalization.” | 不完整：除 BatchNorm 之前外，现代大语言模型（如 LLaMA 系列）的注意力与前馈线性层也普遍设 `bias=False`；同时要注意 LayerNorm 沿特征轴减均值，一般不会像 BatchNorm 那样完全抵消前一层偏置 | Step 5，AI 拓展 §2 |
+
+## Problem 55：权重共享线性层
+
+文章：[55-shared-weight-layer.md](./chapter-04-linear-layers/55-shared-weight-layer.md)
+
+参数量计算（不共享 $16$ 个、共享 $8$ 个、节省 $50\%$）正确，问题在概念标签混淆、题面未写偏置、Step 5 条件不完整以及 Key Takeaway 对平移不变性与参数/算力的概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| 概念标签 | “Concept: How weight tying reduces parameters by reusing the same weights” | 术语混淆：同一层同向复用到多组输入、图块或时间步称为**权重共享 (Weight Sharing)**；**权重绑定 (Weight Tying)** 指嵌入与输出头这类方向相反的两层共用转置矩阵 | 概念入门 §2 |
+| Given Values 与 Step 1 | Given Values 只写出 `shared W (2×3)` 未提偏置，Step 1 与 Step 2 却按 `+ 2` 计入偏置；且未提计算量 | 条件不完整：应在题面明确设偏置（不设偏置为 $12$ vs. $6$，全耦合 $6 \to 4$ 为 $28$）；同时权重共享省去的是参数与权重显存，两组依然各乘一遍 $\mathbf{W}$，分组乘加次数（$12$ 次）并未减半 | 问题描述，Step 1–3，常见误区 |
+| Step 5 | “appropriate when both groups represent the same type of data (e.g., same feature space).” | 必要不充分：除特征空间一致外，还要求任务对两组扮演**对称**角色（如孪生网络、同质图块）；若两组扮演不对称角色且未加位置/角色编码，共享会抹掉角色差异 | Step 5，常见误区 |
+| Key Takeaway | “It reduces parameters and enforces translation invariance.” | 概念错误：CNN 的权重共享给出的是**平移等变性**（输入平移、输出跟着平移），配合池化才得到近似的**平移不变性**；RNN 沿时间步共享权重给出的是转移规律平稳性（不随时间步改变），并非隐藏状态的平移不变 | AI 拓展 §1，常见误区 |
+
+## Problem 56：把线性层看作几何旋转
+
+文章：[56-linear-layer-as-geometric-rotation.md](./chapter-04-linear-layers/56-linear-layer-as-geometric-rotation.md)
+
+矩阵与三个向量的旋转计算（$[1.414, 1.414]$、$[-1.414, 1.414]$、$[0.354, 1.768]$）在三位小数下正确，问题在旋转方向未写明、Step 5 正交与保长的条件以及 Key Takeaway 对一般线性层几何动作的概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 2–3 | “horizontal vector rotates to 45°” / “vertical vector also rotates 45°” | 未说明顺/逆时针方向：$\mathbf{R}(45^\circ)$ 是**逆时针**旋转 $+45^\circ$，所以 $[0, 2]^T$ 从 $90^\circ$ 转到 $135^\circ$（$[-1.414, 1.414]^T$），而不是 $45^\circ$；象限角验算须用 `atan2(y, x)` | Step 2，Step 3 |
+| Step 5 | “preserves vector lengths ($\lVert Wx\rVert = \lVert x\rVert$) since the matrix is orthogonal.” | 条件需补充：① 正交矩阵（$\mathbf{Q}^T\mathbf{Q}=\mathbf{I}$）保长保角，但除 $\det=+1$ 的旋转外还包含 $\det=-1$ 的反射；② $\lVert\mathbf{W}\mathbf{x}\rVert=\lVert\mathbf{x}\rVert$ 仅在无偏置（$\mathbf{b}=\mathbf{0}$）时成立，加偏置后只保两点间距离 | 概念入门 §2 |
+| Key Takeaway | “Linear layers perform geometric transformations: rotations, reflections, scaling, and shearing. A neural network learns the specific transformation that best separates or represents the data.” | 适用范围过宽：这四种动作只完整描述无偏置的方阵线性变换；一般 $m \ne n$ 且带偏置的线性层还包含降维/升维投影与平移（由 SVD 加偏置给出）。此外纯旋转本身不改变数据的线性可分性，真正拉开与折叠表征空间还要靠缩放、投影、偏置与非线性激活 | AI 拓展 §1、AI 拓展 §2 |
+
+## Problem 57：升维层与降维层的信息流比较
+
+文章：[57-underdetermined-vs-overdetermined-layers.md](./chapter-04-linear-layers/57-underdetermined-vs-overdetermined-layers.md)
+
+子空间维数（$2 \to 5$ 最多张成 $2$ 维子空间）与有损压缩（$5 \to 2$ 无法唯一还原输入）两个几何事实正确，但 Step 1–5 把“超定 / 欠定”整对概念写反，Step 2 的论证不成立，Key Takeaway 的架构结论也需要限定条件。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 1、Step 3、Step 5 | “Step 1: Underdetermined (2→5): More outputs than inputs.” / “Step 3: Overdetermined (5→2): More inputs than outputs.” / “Encoders compress (overdetermined), decoders expand (underdetermined).” | 术语写反。在线性方程组 $\mathbf{W}\mathbf{x} = \mathbf{z}$ 中，输出维数 $m$ 是方程个数、输入维数 $n$ 是未知数个数：$2 \to 5$（$5$ 个方程解 $2$ 个未知数）是**超定 (Overdetermined)**（表征学习中称**过完备 Overcomplete**）；$5 \to 2$（$2$ 个方程解 $5$ 个未知数）才是**欠定 (Underdetermined)**（表征学习中称**欠完备 Undercomplete**） | 引言，概念入门 §1，常见误区 |
+| Step 2 | “Many different W matrices could produce the same output—the system is underdetermined.” | 论证不成立。① 对单个非零样本 $(\mathbf{x}, \mathbf{z})$，无论是 $5 \times 2$（$10$ 个权重、$5$ 个方程）还是 $2 \times 5$（$10$ 个权重、$2$ 个方程），都有无穷多个 $\mathbf{W}$ 给出同一输出（后者解空间维数 $8$ 还大于前者的 $5$）；② 若要求对整个输入空间所有 $\mathbf{x}$ 都产生相同映射，则两种形状下 $\mathbf{W}$ 都是唯一的 | 常见误区 |
+| Key Takeaway | “Encoders should compress gradually (not too aggressively), and decoders should expand symmetrically. The bottleneck layer determines how much information the network retains.” | 不严谨。① 编码器与解码器不必对称（如 MAE 用深而宽的编码器配浅而窄的解码器，Transformer FFN 与 SAE 则采用 $d \to kd \to d$ 倒置瓶颈）；② 瓶颈维度只给出无跳连时保留有效维数的**上界**，秩亏、死亡神经元或后验坍缩都会使保留维数更少，而 U-Net 等跳连结构则可绕过瓶颈 | AI 拓展 §1、AI 拓展 §2 |
+
+## Problem 58：计算 3 个输入样本的批量输出
+
+文章：[58-compute-output-for-batch-of-3-inputs.md](./chapter-04-linear-layers/58-compute-output-for-batch-of-3-inputs.md)
+
+三个输出向量（$[0.6, 0.1]$、$[0.7, -1.1]$、$[1.3, 1.0]$）的计算全部正确，问题在 Step 4 的条件、Step 5 的矩阵记号与 Key Takeaway 对 GPU 加速及训练批规模的概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Step 4 | “All three use the same W and b—the layer’s parameters don’t change between inputs.” | 有前提：仅在同一次前向（推理或同一个 mini-batch 调用 `optimizer.step()` 之前）中成立；若以批大小 $1$ 做逐样本在线梯度下降，每处理完一个样本都会更新 $\mathbf{W}$ 和 $\mathbf{b}$ | Step 4 |
+| Step 5 | “In matrix form: Z = X·Wᵀ + b, where X stacks the inputs as rows.” | 记号简写。$\mathbf{X}\mathbf{W}^T$ 为 $3 \times 2$ 矩阵，$\mathbf{b}$ 为二维向量，严格的矩阵代数应写为 $\mathbf{Z} = \mathbf{X}\mathbf{W}^T + \mathbf{1}_3\mathbf{b}^T$；`X @ W.T + b` 依赖一维形状 `(2,)` 的广播（若误把 `b` 存成列向量 `(2, 1)`，在 $N=m=2$ 时会静默加错轴） | 概念入门 §1，Step 5，常见误区 |
+| Key Takeaway | “Instead of three separate computations, we stack inputs into a matrix and perform one large matrix multiplication. This parallelism is why modern training processes thousands of samples simultaneously.” | 需补充两处工程事实：① 合批并不减少总乘加次数（同为 $12$ 次乘加），加速源于在片上缓存复用权重以提高算术强度；② 训练中“每步处理成千上万样本”通常由单卡微批次、梯度累积与多卡数据并行共同完成，而非把数千条长序列同时塞进单张显卡显存 | AI 拓展 §1，常见误区 |
+
+## Problem 59：两层复合 L₂ ∘ L₁ 与维度追踪
+
+文章：[59-layer-composition-l2-after-l1.md](./chapter-04-linear-layers/59-layer-composition-l2-after-l1.md)
+
+复合展开式（$\mathbf{W}' = \mathbf{W}_2\mathbf{W}_1$ 为 $4 \times 3$，$\mathbf{b}' = \mathbf{W}_2\mathbf{b}_1 + \mathbf{b}_2$ 为 $4 \times 1$）与参数计数（$20$ vs. $16$）均正确，问题在题面与 Key Takeaway 的三处概括。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Problem Statement 与 Key Takeaway | “compute the composed function L₂(L₁(x)) and the equivalent single-layer matrix” / “Layer composition without nonlinearity is just matrix multiplication.” | 含偏置时，普通坐标下 $L_2 \circ L_1$ 等价于一个仿射层（矩阵 $\mathbf{W}'$ 加偏置 $\mathbf{b}'$），只有在齐次增广矩阵写法 $\tilde{\mathbf{L}}_2\tilde{\mathbf{L}}_1$ 中才严格是一次矩阵乘法；而且合并后的 $\mathbf{W}'$ 并非任意 $4 \times 3$ 矩阵，其秩不超过中间维度 $2$（有效自由度只有 $14 < 16$） | 概念入门 §1，Step 4，Step 5 |
+| Key Takeaway | “The composed network has MORE parameters (20) than the equivalent single layer (16), wasting capacity.” | 以偏概全。① 两层参数多于单层只发生在 $k > \frac{mn}{m + n + 1}$ 时（本题 $2 > 1.5$）；在大尺寸窄瓶颈下（如 $3000 \to 20 \to 4000$），无激活两层比单层省去 $98.8\%$ 的参数，是 LoRA 等低秩分解的基础；② 训练期有时也刻意采用过参数化无激活多分支（如 RepVGG），在部署前合并回单层 | 概念入门 §2，AI 拓展 §2，常见误区 |
+| Key Takeaway | “nonlinear activations aren’t just helpful—they’re mathematically necessary for depth to matter.” | 需补充两点边界：① 打断线性坍塌的不只是逐元素激活函数，LayerNorm/RMSNorm、门控乘积和 Softmax 同样提供非线性；② 若只在 $L_1, L_2$ 之间加一次激活而 $L_2$ 末尾无非线性，输出 $\mathbf{z} - \mathbf{b}_2$ 仍局限在 $\operatorname{col}(\mathbf{W}_2)$ 的 $2$ 维平面上，输出端再接非线性才能在 $\mathbb{R}^4$ 中张开满 $4$ 维 | AI 拓展 §1 |
+
+## Problem 60：手算核对线性层的输出
+
+文章：[60-verify-linear-layer-output-by-hand.md](./chapter-04-linear-layers/60-verify-linear-layer-output-by-hand.md)
+
+数值计算（$\mathbf{W}\mathbf{x} = [-0.7, 1.1]$、$\mathbf{z} = [-0.6, 0.8]$）完全正确，问题在解答未做题面要求的独立验算，以及 Key Takeaway 对实际排障手段的说明不完整。
+
+| 原题位置 | 原题内容 | 问题与正确内容 | 文章中的对应位置 |
+| --- | --- | --- | --- |
+| Problem Statement 与 Step 1–6 | 题面要求“verify each intermediate result”，Step 1–6 却只按行点积和加偏置算了一遍并在末尾标上“✓” | 没有执行任何独立核对：真正的验算应换用独立路径，如列视角、两阶段列和校验（中间量 $0.4$、终值 $0.2$）或逆矩阵回代 $\mathbf{W}^{-1}(\mathbf{z}-\mathbf{b}) = \mathbf{x}$ | 概念入门 §1，Step 7 |
+| Key Takeaway | “being able to trace through one layer by hand helps you find bugs in shapes, transpose errors, or incorrect weight loading.” | 工程落地需补充两点：① 在 $2 \times 2$ 或 $4096 \times 4096$ 方阵层上，转置反写、`reshape` 顺序错位与漏载偏置都不会触发形状报错；② 大矩阵无法靠纸笔逐元素手乘，实际排障依靠不等维度的微缩单元测试、全零与标准基探针（零算术抽出偏置与指定列）、`strict=True` 权重加载及逐层前向钩子（并须留意 TF32 等硬件浮点容差） | 概念入门 §2，AI 拓展 §1、AI 拓展 §2，常见误区 |
+
+## Chapter 4 总结：工程边界补充
+
+章节说明：[chapter-04-linear-layers/README.md](./chapter-04-linear-layers/README.md)
+
+| 总结条目 | 原总结内容 | 补充与修正的精确边界 | 本章小结对应项 |
+| --- | --- | --- | --- |
+| 1. Linear Layer | “Linear Layer = z = Wx + b. Matrix multiply inputs by weights, then add bias.” | 补充：$\mathbf{b}\ne\mathbf{0}$ 时是仿射变换，许多大模型设 `bias=False`；框架按行样本写 `X @ weight.T + bias`（PyTorch）或 `X @ kernel + bias`（Keras），偏置融合进 `addmm` | 第 4 章小结 #1 |
+| 2. Parameters | “Parameters = n_in × n_out + n_out. A 1024→1024 layer has over 1M parameters.” | 补充：公式假定 `bias=True`（$1{,}049{,}600$，无偏置为 $1{,}048{,}576$）；参数量给出权重显存与每词元约 $2P$ FLOPs（训练约 $6P$），不等于训练显存（混合精度 Adam 约 $16$ 字节/参数加激活）或有效自由度 | 第 4 章小结 #2 |
+| 3. Bias | “Bias shifts the decision boundary away from the origin, enabling flexible classification.” | 补充：沿法向平移 $\lvert b\rvert/\lVert\mathbf{w}\rVert$、斜率不变，仍是平坦超平面，解不了 XOR；无偏置可分的条件是 $\mathbf{0}\notin\operatorname{conv}(\mathcal{C}_+\cup(-\mathcal{C}_-))$；深层无偏置网络仍把边界钉在原点，大模型的偏移由嵌入与归一化提供 | 第 4 章小结 #3 |
+| 4. Stacking | “Stacking linear layers without activation collapses to one layer. Nonlinearity is essential.” | 补充：坍塌为一个仿射层（仅在齐次增广形式下是单个矩阵），秩 $\le k$，当 $k<mn/(m+n+1)$ 时省参数（LoRA、$\mathbf{W}_Q^T\mathbf{W}_K$）且改变训练动力学；LayerNorm、门控与 Softmax 也能打断坍塌，Dropout、推理态 BatchNorm 与残差 `+ x` 不能 | 第 4 章小结 #4 |
+| 5. Forward pass | “Forward pass: input → multiply W → add b → apply activation → output.” | 补充：线性层止于 $\mathbf{z}$；输出头可省略激活，`bias=False` 的层没有 $+\mathbf{b}$；反向传播缓存 $\mathbf{x}$ 与 $\mathbf{a}$（或 $\mathbf{z}$），不保留 $\mathbf{W}\mathbf{x}$ | 第 4 章小结 #5 |
+| 6. Encoder/Decoder | “Dimension reduction (encoder) compresses information; expansion (decoder) reconstructs it.” | 补充：降维（如 $5\to2$）有非零零空间，原输入不能唯一还原，伪逆只恢复行空间分量；升维（如 $2\to5$）无激活时输出至多张成 $2$ 维子空间，并不创造信息；倒置瓶颈（$d\to4d\to d$、稀疏自编码器）先升后降 | 第 4 章小结 #6 |
+| 7. Weight sharing | “Weight sharing (CNNs, RNNs) reduces parameters and enforces invariance.” | 补充：共享带来等变性，不变性还需池化；RNN 的共享给出时间平稳性而非隐藏状态的平移不变；只省参数与显存，不减每组 FLOPs，也不同于转置式权重绑定 | 第 4 章小结 #7 |
+| 8. Geometry | “Linear layers perform geometric transformations: rotations, reflections, scaling.” | 补充：方阵无偏置映射还含剪切；一般 $m\times n$ 带偏置的层是 SVD（正交、缩放/投影、正交）加平移 $\mathbf{b}$；纯旋转（$\det=+1$）不改变线性可分性 | 第 4 章小结 #8 |
+| 9. Batch processing | “Batch processing stacks inputs into a matrix for GPU-parallel computation.” | 补充：精确形式为 $\mathbf{Z}=\mathbf{X}\mathbf{W}^T+\mathbf{1}_N\mathbf{b}^T$（$N=m$ 时 `(m, 1)` 偏置会静默广播出错）；总 FLOPs 不变，提速来自 SRAM 权重复用（GEMV 变 GEMM），序列模型按 `B * T` 个词元批处理 | 第 4 章小结 #9 |
+| 10. Verification | “Manual verification of layer outputs is essential for debugging neural networks.” | 补充：须有独立路径（列视角、两阶段校验和、$\mathbf{W}^{-1}(\mathbf{z}-\mathbf{b})$）；方阵层的转置、`reshape` 与漏载偏置错误不报形状异常，实际排障用非方阵微缩测试、全零/标准基探针、`strict=True` 与带 TF32 容差的钩子 | 第 4 章小结 #10 |

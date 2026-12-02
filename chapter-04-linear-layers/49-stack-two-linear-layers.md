@@ -121,7 +121,7 @@ $$\mathbf{W}' = \mathbf{W}_2\mathbf{W}_1, \quad (3 \times 2)(2 \times 3) = (3 \t
 
 $$\mathbf{z}_2 = \mathbf{W}'\mathbf{x} + \mathbf{b}'$$
 
-这正是一个 $3$ 输入、$3$ 输出的线性层。注意第 $2$ 层的偏置 $\mathbf{b}_2$ 挡不住坍塌：第 $1$ 层的偏置经过 $\mathbf{W}_2$ 后与 $\mathbf{b}_2$ 合成一个新偏置。
+这正是一个 $3$ 输入、$3$ 输出的线性层。注意第 $2$ 层的偏置 $\mathbf{b}_2$ 挡不住坍塌：第 $1$ 层的偏置经过 $\mathbf{W}_2$ 后与 $\mathbf{b}_2$ 合成一个新偏置。（用齐次增广矩阵写成单次矩阵乘法见 [Problem 59](./59-layer-composition-l2-after-l1.md) 概念入门 §1）
 
 **Step 6（补充）: 代入数值，两种算法结果相同**
 
@@ -155,7 +155,7 @@ $$\det\mathbf{W}' = 1 \times (1 \times 0 - (-1) \times 1) - 0 + 1 \times (0 \tim
 | 两层 $3 \to 2 \to 3$（无激活） | $6 + 2 + 6 + 3 = 17$ | 秩 $\le 2$ 的 $\mathbf{W}'$，任意 $\mathbf{b}'$ | $2 \times (3 + 3 - 2) + 3 = 11$ |
 | 单层 $3 \to 3$ | $9 + 3 = 12$ | 任意 $\mathbf{W}'$，任意 $\mathbf{b}'$ | $12$ |
 
-$17 - 11 = 6$ 个参数是冗余的：概念入门 §3 的 $\mathbf{G}$ 占 $2^2 = 4$ 个（把 $\mathbf{W}_2$、$\mathbf{W}_1$、$\mathbf{b}_1$ 换成 $\mathbf{W}_2\mathbf{G}^{-1}$、$\mathbf{G}\mathbf{W}_1$、$\mathbf{G}\mathbf{b}_1$，结果不变），另外 $2$ 个来自 $\mathbf{b}_1$：把 $\mathbf{b}_1$ 加上 $\boldsymbol{\delta}$、$\mathbf{b}_2$ 减去 $\mathbf{W}_2\boldsymbol{\delta}$，$\mathbf{b}'$ 也不变。参数比单层多 $5$ 个，能表达的映射却是单层的一个真子集。
+$17 - 11 = 6$ 个参数是冗余的：概念入门 §3 的 $\mathbf{G}$ 占 $2^2 = 4$ 个（把 $\mathbf{W}_2$、$\mathbf{W}_1$、$\mathbf{b}_1$ 换成 $\mathbf{W}_2\mathbf{G}^{-1}$、$\mathbf{G}\mathbf{W}_1$、$\mathbf{G}\mathbf{b}_1$，结果不变），另外 $2$ 个来自 $\mathbf{b}_1$：把 $\mathbf{b}_1$ 加上 $\boldsymbol{\delta}$、$\mathbf{b}_2$ 减去 $\mathbf{W}_2\boldsymbol{\delta}$，$\mathbf{b}'$ 也不变。参数比单层多 $5$ 个，能表达的映射却是单层的一个真子集。（两层参数多于或少于单层的临界阈值见 [Problem 59](./59-layer-composition-l2-after-l1.md) 概念入门 §2）
 
 ---
 

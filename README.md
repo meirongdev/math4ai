@@ -124,23 +124,36 @@
 
 ## 第 4 章：线性层 (Chapter 4: Linear Layers)
 
-本章的文章位于 [`chapter-04-linear-layers/`](./chapter-04-linear-layers/)，正在陆续加入；章节说明以及前三章中已经用到线性层的位置见 [第 4 章说明](./chapter-04-linear-layers/README.md)。本章包含以下知识模块：
+本章的 15 篇文章位于 [`chapter-04-linear-layers/`](./chapter-04-linear-layers/)，章节小结、知识图谱与学习路径见 [第 4 章小结](./chapter-04-linear-layers/README.md)。本章包含以下知识模块：
 
 ### 1. 线性层的设计与参数量 (Designing a Linear Layer & Counting Parameters)
 *   **[设计一个线性层：3 个输入、2 个输出](./chapter-04-linear-layers/46-design-a-linear-layer-3-inputs-2-outputs.md)**: 线性层的设计决定与参数量，换算显存、FLOPs 与有效参数。
 *   **[统计线性层的全部参数](./chapter-04-linear-layers/50-count-total-parameters-in-a-linear-layer.md)**: 参数清单法，Transformer 块的参数公式，GPT-2 与 LLaMA-7B 的参数分布。
+*   **[权重共享线性层](./chapter-04-linear-layers/55-shared-weight-layer.md)**: 分组参数复用与块对角等价，等变性与梯度汇总。
 
 ### 2. 前向计算 (Forward Computation)
 *   **[计算线性层的预激活输出 z = Wx + b](./chapter-04-linear-layers/47-compute-pre-activation-output-z-wx-plus-b.md)**: 手算前向与验算，雅可比 $\mathbf{W}$、框架写法与 BF16 误差。
+*   **[追踪单层的完整前向传播](./chapter-04-linear-layers/52-forward-pass-through-a-single-linear-layer.md)**: 从输入到 Sigmoid 输出的完整信号流，前向缓存与局部雅可比。
+*   **[计算 3 个输入样本的批量输出](./chapter-04-linear-layers/58-compute-output-for-batch-of-3-inputs.md)**: 带偏置批量前向 $\mathbf{X}\mathbf{W}^T+\mathbf{1}_N\mathbf{b}^T$，仿射组合与广播陷阱。
+*   **[手算核对线性层的输出](./chapter-04-linear-layers/60-verify-linear-layer-output-by-hand.md)**: 分阶段校验与逆矩阵回代，方阵静默 Bug 指纹与基向量探针。
 
 ### 3. 偏置与决策边界 (Bias & Decision Boundaries)
 *   **[给线性层加上偏置](./chapter-04-linear-layers/48-add-bias-term-to-a-linear-layer.md)**: 偏置平移决策边界，无偏置网络的射线限制，偏置的初始化与衰减。
+*   **[无偏置线性层的原点约束](./chapter-04-linear-layers/54-linear-layer-without-bias-center-constraint.md)**: 原点约束与凸包可分判据，去中心化与 BN/LN 对偏置的差异。
 
 ### 4. 叠加线性层与线性坍塌 (Stacking Linear Layers & Linear Collapse)
 *   **[叠加两个线性层](./chapter-04-linear-layers/49-stack-two-linear-layers.md)**: 无激活的两层坍塌为一层，瓶颈限制秩，低秩分解与训练动力学。
+*   **[两层复合 L₂ ∘ L₁ 与维度追踪](./chapter-04-linear-layers/59-layer-composition-l2-after-l1.md)**: 齐次增广矩阵乘法，省参临界值与 ReLU 分段线性腔室。
 
 ### 5. 读懂权重矩阵 (Reading Weight Matrices)
 *   **[把权重矩阵画成热图](./chapter-04-linear-layers/51-visualize-weight-matrix-as-a-heatmap.md)**: 对称色标与行列读法，灵敏度与贡献之别，热图能说明什么。
+
+### 6. 升维、降维与信息流 (Dimension Expansion, Reduction & Information Flow)
+*   **[把 4 维输入降到 2 维输出](./chapter-04-linear-layers/53-transform-4d-input-to-2d-output.md)**: $4 \to 2$ 降维与 $2$ 维零空间平面，右伪逆与真正的压缩架构。
+*   **[升维层与降维层的信息流比较](./chapter-04-linear-layers/57-underdetermined-vs-overdetermined-layers.md)**: 超定与欠定对偶，左右伪逆，沙漏瓶颈与倒置瓶颈。
+
+### 7. 线性层的几何视角 (Geometric View of Linear Layers)
+*   **[把线性层看作几何旋转](./chapter-04-linear-layers/56-linear-layer-as-geometric-rotation.md)**: $45^\circ$ 旋转与保长性，$\det=\pm 1$、剪切与 SVD 几何分解。
 
 ## AI 背景知识 (AI Primers)
 

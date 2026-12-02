@@ -117,7 +117,7 @@ $$\mathbf{1}^T\mathbf{z} = (\mathbf{1}^T\mathbf{W})\,\mathbf{x} + \mathbf{1}^T\m
 
 $$\operatorname{ReLU}(\mathbf{z}) = \begin{bmatrix} \max(0, 3.4) \\ \max(0, -0.9) \end{bmatrix} = \begin{bmatrix} 3.4 \\ 0 \end{bmatrix}, \qquad \sigma(\mathbf{z}) = \begin{bmatrix} 1/(1 + e^{-3.4}) \\ 1/(1 + e^{0.9}) \end{bmatrix} \approx \begin{bmatrix} 0.9677 \\ 0.2891 \end{bmatrix}$$
 
-$z_2 < 0$，经过 ReLU 后第二个输出为 $0$；AI 拓展 §1 说明这对反向传播意味着什么。
+$z_2 < 0$，经过 ReLU 后第二个输出为 $0$；AI 拓展 §1 说明这对反向传播意味着什么。（完整走完线性层接 Sigmoid 的信号流与反向缓存见 [Problem 52](./52-forward-pass-through-a-single-linear-layer.md)）
 
 ---
 

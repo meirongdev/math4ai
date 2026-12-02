@@ -35,9 +35,9 @@
 | 矩阵乘法结合律 (Associativity of Matrix Multiplication) | $(\mathbf{A}\mathbf{B})\mathbf{C} = \mathbf{A}(\mathbf{B}\mathbf{C})$，结果相同，但两种计算顺序的代价可能相差很大。 | [P31][p31], [P42][p42] |
 | 外积展开 (Outer-Product Expansion) | $\mathbf{A}\mathbf{B} = \sum_k \mathbf{A}_{:,k}\mathbf{B}_{k,:}$，把矩阵乘积写成 $n$ 个秩不超过 $1$ 的外积之和。 | [P31][p31], [P32][p32], [P45][p45] |
 | 秩的上界 / 信息瓶颈 (Rank Bottleneck) | $\operatorname{rank}(\mathbf{A}\mathbf{B}) \le \min(m, n, p)$；内侧维度 $n$ 较小会把输出矩阵限制在至多 $n$ 维的子空间内。 | [P32][p32], [P34][p34], [P49][p49] |
-| 零空间 (Nullspace / Kernel) | 满足 $\mathbf{W}\mathbf{n} = \mathbf{0}$ 的输入向量集合 $\ker(\mathbf{W})$；$\mathbf{x}$ 沿零空间偏移，输出 $\mathbf{W}\mathbf{x}$ 不变。 | [P34][p34], [P49][p49] |
-| 秩-零度定理 (Rank-Nullity Theorem) | $\operatorname{rank}(\mathbf{W}) + \dim\ker(\mathbf{W}) = n_{\text{in}}$；输入维度等于有效输出维数加上被压缩丢失的维数。 | [P34][p34] |
-| 有损压缩 / 多对一 (Lossy Compression / Many-to-One) | $\dim\ker(\mathbf{W}) > 0$ 时不同输入映射到同一输出，无法由输出唯一还原输入。 | [P34][p34] |
+| 零空间 (Nullspace / Kernel) | 满足 $\mathbf{W}\mathbf{n} = \mathbf{0}$ 的输入向量集合 $\ker(\mathbf{W})$；$\mathbf{x}$ 沿零空间偏移，输出 $\mathbf{W}\mathbf{x}$ 不变。 | [P34][p34], [P49][p49], [P53][p53] |
+| 秩-零度定理 (Rank-Nullity Theorem) | $\operatorname{rank}(\mathbf{W}) + \dim\ker(\mathbf{W}) = n_{\text{in}}$；输入维度等于有效输出维数加上被压缩丢失的维数。 | [P34][p34], [P53][p53] |
+| 有损压缩 / 多对一 (Lossy Compression / Many-to-One) | $\dim\ker(\mathbf{W}) > 0$ 时不同输入映射到同一输出，无法由输出唯一还原输入。 | [P34][p34], [P53][p53] |
 | 乘积的转置 (Transpose of a Product) | $(\mathbf{A}\mathbf{B})^T = \mathbf{B}^T\mathbf{A}^T$，顺序必须反过来。`nn.Linear` 的 $\mathbf{X}\mathbf{W}^T$ 就是 $(\mathbf{W}\mathbf{X}^T)^T$。 | [P31][p31], [P32][p32], [P35][p35] |
 | 转置的对合性 (Involution of Transpose) | $(\mathbf{W}^T)^T = \mathbf{W}$：连续转置两次还原成原矩阵。 | [P35][p35] |
 | 对称矩阵 (Symmetric Matrix) | 满足 $\mathbf{A}^T = \mathbf{A}$ 的方阵，如格拉姆矩阵 $\mathbf{X}^T\mathbf{X}$ 或 $\mathbf{W}\mathbf{W}^T$。 | [P35][p35] |
@@ -73,11 +73,11 @@
 | 临界批大小 (Critical Batch Size) | 超过它后再加大批大小，收敛所需步数几乎不再减少，只带来边际收益。 | [P38][p38] |
 | 填充浪费 (Padding Waste) | 同批变长序列补齐到最长长度后，填充位置不进损失，却照样参与矩阵乘法并占用显存。 | [P38][p38] |
 | Kernel 启动开销 (Kernel Launch Overhead) | 每在 GPU 上发起一次算子的固定耗时（约数微秒），小矩阵时可能超过计算本身。 | [P38][p38] |
-| 计算图 (Computational Graph) | 将计算拆解为变量节点与数据依赖有向边的有向无环图，反向传播沿图逆序自动求导。 | [P40][p40] |
+| 计算图 (Computational Graph) | 将计算拆解为变量节点与数据依赖有向边的有向无环图，反向传播沿图逆序自动求导。 | [P40][p40], [P52][p52] |
 | 信用分配 (Credit Assignment) | 确定每个参数对损失应负多大责任；线性层中 $\partial L/\partial W_{ij} = \delta_i x_j$ 把误差分给对应的连接边。 | [P40][p40] |
 | 结构化剪枝 (Structured Pruning) | 直接移除权重矩阵整行（神经元）或整列（输入通道）以缩减维度、真实加速推理的压缩方法。 | [P40][p40], [P44][p44] |
 | 张量并行 (Tensor Parallelism) | 把一层权重按列或按行切到多张 GPU 上分别相乘；按行切时各卡的部分积须再用 all-reduce 求和。 | [P43][p43] |
-| 权重合并 / 结构重参数化 (Weight Merging / Reparameterization) | 部署前把相邻、中间没有非线性的矩阵运算（如 LoRA 的 $\mathbf{W}_0 + \mathbf{B}\mathbf{A}$）离线合成一个矩阵；两层 $\mathbf{W}_2\mathbf{W}_1$ 只在 $mn < k(n+m)$ 时更省。 | [P42][p42] |
+| 权重合并 / 结构重参数化 (Weight Merging / Reparameterization) | 部署前把相邻、中间没有非线性的矩阵运算（如 LoRA 的 $\mathbf{W}_0 + \mathbf{B}\mathbf{A}$）离线合成一个矩阵；两层 $\mathbf{W}_2\mathbf{W}_1$ 只在 $mn < k(n+m)$ 时更省。 | [P42][p42], [P59][p59] |
 | CSR 格式 (Compressed Sparse Row) | 用 `values`、`col_indices` 与 `row_ptr` 仅存非零元素的稀疏格式，稀疏度不够高时反而比稠密更占空间。 | [P44][p44] |
 | 2:4 半结构化稀疏 (2:4 Semi-Structured Sparsity) | 每连续 $4$ 个权重恰好保留 $2$ 个（固定 $50\%$ 稀疏），每个保留值配 $2$ bit 位置索引，可被稀疏 Tensor Core 加速。 | [P44][p44] |
 
@@ -102,7 +102,7 @@
 | 一维 `a @ b.T` vs. `np.outer` / `torch.outer` | 一维数组 `.T` 仍是一维，`a @ b.T` 会算出标量内积；外积须调用 `outer` 或扩维成 `(m, 1) @ (1, p)`。 | [P45][p45] |
 | 批大小 $m$ vs. 神经元数 $p$ | 在 $\mathbf{X}\mathbf{W}$ 中，$m$ 是样本数、$p$ 才是神经元数；维度规则约束层间接口对齐，不限制单层神经元数。 | [P32][p32] |
 | `(1, 1)` 矩阵 vs. `()` 标量 vs. `(1,)` 向量 | `(1, 6) @ (6, 1)` 在代码里得到二维 `(1, 1)` 数组而非零维标量 `()`；与 `(6,)` 相加会广播成 `(1, 6)`。 | [P33][p33] |
-| 形状报错 vs. 静默算错 | 维度不等会触发运行期报错；当批大小等于特征维、方阵忘写转置或误用 `*` 广播时，程序不报错却算出错误数值。 | [P33][p33] |
+| 形状报错 vs. 静默算错 | 维度不等会触发运行期报错；当批大小等于特征维、方阵忘写转置或误用 `*` 广播时，程序不报错却算出错误数值。 | [P33][p33], [P60][p60] |
 | 线性升维 vs. 非线性升维 | 纯线性升维把输入困在原维度平面里，秩不增加；配合 ReLU 等非线性激活函数才能弯曲空间提升表达力。 | [P34][p34] |
 | $\mathbf{W}\mathbf{x}$ 直接换位 vs. 同时转置 $\mathbf{x}^T\mathbf{W}^T$ | 直接把 $\mathbf{W}\mathbf{x}$ 换成 $\mathbf{x}\mathbf{W}$ 会形状报错或违背非交换律；只有双方同时转置（即 `X @ W.T`）才等价。 | [P34][p34] |
 | 二维 `.T` vs. 高维 `.transpose(-2, -1)` | `.T` 会把三维以上张量的全部维度倒序；高维张量只转置最后两维须用 `.transpose(-2, -1)` 或 `.mT`。 | [P35][p35] |
@@ -143,3 +143,7 @@
 [p46]: ../chapter-04-linear-layers/46-design-a-linear-layer-3-inputs-2-outputs.md
 [p49]: ../chapter-04-linear-layers/49-stack-two-linear-layers.md
 [p50]: ../chapter-04-linear-layers/50-count-total-parameters-in-a-linear-layer.md
+[p52]: ../chapter-04-linear-layers/52-forward-pass-through-a-single-linear-layer.md
+[p53]: ../chapter-04-linear-layers/53-transform-4d-input-to-2d-output.md
+[p59]: ../chapter-04-linear-layers/59-layer-composition-l2-after-l1.md
+[p60]: ../chapter-04-linear-layers/60-verify-linear-layer-output-by-hand.md

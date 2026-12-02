@@ -122,7 +122,7 @@ $$\text{距离} = \frac{\lvert b\rvert}{\lVert\mathbf{w}\rVert} = \frac{1}{\sqrt
 * 带偏置：$z(P) = 1 - 1.5 + 1 = 0.5 > 0$，$z(3P) = 3 - 4.5 + 1 = -0.5 < 0$，两点被分到两侧；
 * 不带偏置：无论 $\mathbf{w}$ 取什么，$z(3P) = \mathbf{w}\cdot(3P) = 3\,z(P)$，两者同号（本题 $\mathbf{w}$ 下为 $-0.5$ 与 $-1.5$）。
 
-一般地，没有偏置时 $z(\alpha\mathbf{x}) = \alpha\,z(\mathbf{x})$（$\alpha > 0$），同一条射线上的点只能得到同样的判断（[神经元为什么这样计算](../ai-primers/neuron-forward-pass.md) §2.2 用两位学生的成绩举过例子）。所以没有偏置的单层线性分类器，无论怎样训练权重，都不能把 $P$ 与 $3P$ 分开，也表达不了“$x_1 > 5$”这种对输入大小设门槛的规则。
+一般地，没有偏置时 $z(\alpha\mathbf{x}) = \alpha\,z(\mathbf{x})$（$\alpha > 0$），同一条射线上的点只能得到同样的判断（[神经元为什么这样计算](../ai-primers/neuron-forward-pass.md) §2.2 用两位学生的成绩举过例子）。所以没有偏置的单层线性分类器，无论怎样训练权重，都不能把 $P$ 与 $3P$ 分开，也表达不了“$x_1 > 5$”这种对输入大小设门槛的规则。（无偏置可分的精确凸包判据见 [Problem 54](./54-linear-layer-without-bias-center-constraint.md) 概念入门 §2）
 
 ---
 
@@ -143,7 +143,7 @@ $$\text{距离} = \frac{\lvert b\rvert}{\lVert\mathbf{w}\rVert} = \frac{1}{\sqrt
 偏置的作用是给每个输出提供一个与输入无关的常数项。只要网络中别处能提供这个常数，单个线性层不带偏置并不受限：
 
 * **常数输入特征**：把 $\mathbf{x}$ 增广为 $[x_1, x_2, 1]$、权重取 $[1, -1, 1]$，不带偏置的层就算出了 $x_1 - x_2 + 1$（Bias Trick，[Problem 18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md) AI 拓展 §5）。
-* **归一化层的平移参数**：LayerNorm、BatchNorm 的平移 $\beta$ 就是下一层看到的常数项（BatchNorm 前的偏置为何多余，见 [Problem 39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) AI 拓展 §2）。
+* **归一化层的平移参数**：LayerNorm、BatchNorm 的平移 $\beta$ 就是下一层看到的常数项（BatchNorm 前的偏置为何多余，见 [Problem 39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) AI 拓展 §2）。LayerNorm 一般不抵消各通道偏置之差，见 [Problem 54](./54-linear-layer-without-bias-center-constraint.md) AI 拓展 §2。
 * **可学习的输入**：语言模型的输入是可学习的词嵌入，所有词的嵌入可以共有一个分量，作用与常数特征相同。
 
 LLaMA 系列的线性层都不设偏置，所用的 RMSNorm 也只有缩放、没有平移；它的输入不是固定的原始特征，而是由训练决定位置的词嵌入。Step 5 那种限制，主要出现在直接处理原始特征、又没有其他常数来源的小模型上。
