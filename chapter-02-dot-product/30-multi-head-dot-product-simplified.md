@@ -113,6 +113,17 @@ $$\text{输出} = \mathbf{s}\cdot\mathbf{w}_p = [5,\ 0]\cdot[0.5,\ 0.5] = (5)(0.
    * **拼接各头 Value 输出**：$\operatorname{Concat}(\text{head}_1, \text{head}_2) \approx [0.9965,\ 0.0035,\ 0.0283,\ 0.9717]$，再由 $\mathbf{W}_O$ 融合成同时包含 A 与 B 两类信息的新向量。
    * **反观单头 $4$ 维注意力**：它必须先把两个子空间混在一起算总点积（对 A 得 $5+0=5$，对 B 得 $-3+5=2$），再除以 $\sqrt{4}=2$ 得 $[2.5, 1.0]$，单次 Softmax 后权重只能折中为 $[0.8176, 0.1824]$：**单头只能“既看一点 A 又看一点 B”，无法像双头那样分别以 $99.65\%$ 和 $97.17\%$ 聚焦于不同目标**。
 
+把三种情况的权重画在一起（每条 $30$ 个字符代表 $100\%$，`A`、`B` 的个数分别是投给 A、B 的份额；两个 Value 是 $[1, 0]$ 与 $[0, 1]$，所以输出恰好等于权重）：
+
+```text
+               weights: 30 characters = 100%    output
+head 1         AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [0.9965, 0.0035]  --+
+head 2         ABBBBBBBBBBBBBBBBBBBBBBBBBBBBB   [0.0283, 0.9717]  --+--> concat, then W_O
+single head    AAAAAAAAAAAAAAAAAAAAAAAAABBBBB   [0.8176, 0.1824]
+```
+
+两个头各给出一个几乎只看一个词的分布，拼接后同时保留了 A 与 B 的信息；单头只有一个分布，只能把 A、B 按 $0.8176 : 0.1824$ 混在一起。
+
 ---
 
 ## AI 工程深入与拓展 (Engineering Insights & Deep Dive)

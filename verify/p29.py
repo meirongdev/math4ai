@@ -41,6 +41,9 @@ V = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
 o = a_scaled @ V
 assert close(o, [0.0984, 0.9105], 5e-5)
 assert close(a_scaled[0] + a_scaled[2], 0.0984, 5e-5)  # about 10% weight on v1 and v3
+# Step 6 pipeline diagram: rows a_i * v_i, column sums
+assert close(a_scaled[:, None] * V, [[0.0895, 0], [0, 0.9016], [0.0089, 0.0089]], 5e-5)
+assert np.isclose(np.round(a_scaled, 4).sum(), 1.0) and close(np.round(a_scaled[:, None] * V, 4).sum(axis=0), [0.0984, 0.9105])
 
 # AI section 2: causal mask hides k3
 masked = s_scaled.copy()

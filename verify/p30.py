@@ -47,6 +47,10 @@ assert close(np.concatenate([a1 @ V, a2 @ V]), [0.9965, 0.0035, 0.0283, 0.9717],
 single = np.concatenate([K1, K2], axis=1) @ q_full
 assert close(single, [5, 2]) and close(single / np.sqrt(4), [2.5, 1.0])
 assert close(softmax(single / 2), [0.8176, 0.1824], 5e-5)
+# Step 6 diagram: share of A in 30-character bars (AAA...B), outputs equal the weights
+bar = lambda w: round(w[0] * 30)
+assert (bar(a1), bar(a2), bar(softmax(single / 2))) == (30, 1, 25)
+assert close(softmax(single / 2) @ V, [0.8176, 0.1824], 5e-5)
 
 # Concept section 1: two 2D heads use as many multiplications as one 4D head
 assert 2 + 2 == 4

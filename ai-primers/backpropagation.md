@@ -114,7 +114,33 @@ $$L^{\text{new}} = \frac{1}{2}(4.4992 - 5)^2 \approx 0.1254 \ll 2$$
 
 真实神经网络不是一个接一个的标量乘法，而是**线性矩阵乘法 + 非线性激活函数**交替堆叠。下面用 [Problem 35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md) 的权重矩阵 $\mathbf{W} = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix}$ 走一遍，看激活函数和矩阵转置在反向传播中各起什么作用。
 
-设输入 $\mathbf{x} = [1, 0, -0.5]^T$，隐藏层先做 $\mathbf{z} = \mathbf{W}\mathbf{x}$ 再过 $\operatorname{ReLU}(u) = \max(0, u)$ 得到 $\mathbf{a}$，最后用输出权重 $\mathbf{v} = [2, -1]$ 算出 $\hat{y} = \mathbf{v}\cdot\mathbf{a}$，目标 $y = 1$：
+设输入 $\mathbf{x} = [1, 0, -0.5]^T$，隐藏层先做 $\mathbf{z} = \mathbf{W}\mathbf{x}$ 再过 $\operatorname{ReLU}(u) = \max(0, u)$ 得到 $\mathbf{a}$，最后用输出权重 $\mathbf{v} = [2, -1]$ 算出 $\hat{y} = \mathbf{v}\cdot\mathbf{a}$，目标 $y = 1$。整个过程如下图：左列是前向算出的值，右列是反向传回的梯度，即损失 $L$ 对该行变量的导数，与该行变量形状相同；两列之间标出每一步的运算。
+
+```text
+         forward                       backward: dL/d(.), same shape
+x        [1, 0, -0.5]                  [8, 10, 12]    dL/dx
+           |  z = W x                    ^  W^T (3 x 2): 2 numbers back to 3
+           v                             |
+z        [-0.5, 1]                     [0, 2]         delta_z
+           |  a = ReLU(z)                ^  times ReLU slopes [0, 1]
+           v                             |
+a        [0, 1]                        [-4, 2]        dL/da
+           |  y_hat = v . a              ^  times v = [2, -1]
+           v                             |
+y_hat    -1                            -2             dL/dy_hat
+           |  L = (y_hat - y)^2 / 2      ^  times (y_hat - y) = -2
+           v                             |
+L        2  ------------------------>  1              dL/dL
+
+dL/dW = delta_z x^T       x1 = 1    x2 = 0    x3 = -0.5
+            delta_1 = 0        0         0            0
+            delta_2 = 2        2         0           -1
+```
+
+* 反向一列从最下面的 $\partial L/\partial L = 1$ 出发，每往上一行乘以这一步的局部导数（§1 的“放大倍数相乘”）：经过 ReLU 时，第 $1$ 路的 $-4$ 乘以斜率 $0$ 被截断；经过线性层时，$\mathbf{W}^T$ 把 $2$ 维误差送回 $3$ 维。
+* 最下面的表是 $\partial L/\partial\mathbf{W} = \boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T$：第 $i$ 行第 $j$ 列是 $\delta_i x_j$，像一张乘法表（下面列表的第 3 项）。
+
+逐步计算如下：
 
 1. **前向传播**：
    $$\mathbf{z} = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix}\begin{bmatrix} 1 \\ 0 \\ -0.5 \end{bmatrix} = \begin{bmatrix} -0.5 \\ 1.0 \end{bmatrix} \;\xrightarrow{\operatorname{ReLU}}\; \mathbf{a} = \begin{bmatrix} 0 \\ 1 \end{bmatrix} \;\xrightarrow{\mathbf{v}\cdot\mathbf{a}}\; \hat{y} = -1, \qquad L = \frac{1}{2}(-1 - 1)^2 = 2$$

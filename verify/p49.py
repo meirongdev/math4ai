@@ -43,6 +43,14 @@ for _ in range(100):
     v = rng.standard_normal(3)
     assert np.isclose(u @ (Wp @ v + bp), 1)
 assert not np.isclose(u @ np.zeros(3), 1)                         # cannot output 0
+# Step 7 diagram: x - n, x, x + n share z1 = [2, 1]; two more inputs land on the plane
+assert np.allclose(x - n, [3, 0, -2])
+for v in (x - n, x, x + n):
+    assert np.allclose(W1 @ v + b1, [2, 1]) and np.allclose(W2 @ (W1 @ v + b1) + b2, [2, 3, 4])
+for v, z1_v, z2_v in (([0, 0, 0], [1, -1], [1, 1, 1]), ([1, 0, 0], [2, -1], [2, 1, 2])):
+    v = np.array(v, dtype=float)
+    assert np.allclose(W1 @ v + b1, z1_v) and np.allclose(W2 @ (W1 @ v + b1) + b2, z2_v)
+    assert np.isclose(u @ np.array(z2_v), 1)
 assert np.linalg.matrix_rank(np.eye(3)) == 3                      # cannot represent I_3
 
 # Step 8: parameters vs. degrees of freedom
