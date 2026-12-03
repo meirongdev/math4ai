@@ -198,7 +198,7 @@ $$\|\mathbf{x}\| = \sqrt{9 + 25} = \sqrt{34} \approx 5.831, \qquad \|\mathbf{w}_
 
 本题“选出点积较大的神经元”的做法在网络中随处可见：
 
-* **分类器的输出层**：每个类别 $j$ 有一个权重向量 $\mathbf{w}_j$，logit 为 $z_j = \mathbf{w}_j\cdot\mathbf{h} + b_j$（$\mathbf{h}$ 是最后的隐藏向量），预测类别是 **argmax**，即 logit 最大的那一个。语言模型的输出层用 unembedding 矩阵的每一行与 $\mathbf{h}$ 做点积，得到每个词的 logit（[Problem 16](./16-compute-dot-product-of-two-2d-vectors.md) AI 拓展 §1）；贪心解码 (Greedy Decoding) 取 argmax，采样解码则按 Softmax 概率抽取下一个词。
+* **分类器的输出层**：每个类别 $j$ 有一个权重向量 $\mathbf{w}_j$，logit 为 $z_j = \mathbf{w}_j\cdot\mathbf{h} + b_j$（$\mathbf{h}$ 是最后的隐藏向量），预测类别是 **argmax**，即 logit 最大的那一个。语言模型的输出层用 unembedding 矩阵的每一行与 $\mathbf{h}$ 做点积，得到每个词的 logit（[Problem 16](./16-compute-dot-product-of-two-2d-vectors.md) AI 拓展 §1）；贪心解码 (Greedy Decoding) 取 argmax，采样解码则按 Softmax 概率抽取下一个词（各种解码策略见 [大模型推理入门](../ai-primers/llm-inference.md) §3）。
 * **只有差值起作用**：给每个 $\mathbf{w}_j$ 都加上同一个向量 $\mathbf{v}$，每个 logit 都加上同一个 $\mathbf{v}\cdot\mathbf{h}$，argmax 和 Softmax 概率都不变（Softmax 只看分数之间的差，[Problem 17](./17-interpret-dot-product-as-similarity.md) AI 拓展 §2）。所以两类情形下，真正起作用的只有 $\mathbf{d} = \mathbf{w}_B - \mathbf{w}_A$ 与 $b_B - b_A$（这对参数量意味着什么，见 [Problem 46](../chapter-04-linear-layers/46-design-a-linear-layer-3-inputs-2-outputs.md) AI 拓展 §4）。
 * **两类 Softmax 就是逻辑回归**：$p_B = \dfrac{e^{z_B}}{e^{z_A} + e^{z_B}} = \dfrac{1}{1 + e^{-(z_B - z_A)}} = \sigma(\mathbf{d}\cdot\mathbf{x} + b_B - b_A)$。本题 $\sigma(0.1) \approx 0.525$，与 Step 7 一致。这正是 [Problem 18](./18-dot-product-in-a-single-neuron.md) 的单个 Sigmoid 神经元，权重为差向量 $\mathbf{d}$。
 * **赢者通吃 (Winner-Take-All)**：只保留响应最大的单元、把其余单元置零，见于混合专家模型的 Top-$k$ 路由（只把 token 交给得分最高的 $k$ 个专家）和经典的竞争学习 (Competitive Learning)；得分用点积计算时，第一步就是本题的“比较若干个点积”。

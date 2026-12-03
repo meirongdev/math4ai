@@ -20,7 +20,7 @@
 | 第 2 章 处理文本数据 | 嵌入查表、向量相加、张量形状 | ✅ | [P13](../chapter-01-vector-foundations/13-identify-basis-vectors-in-2d-space.md) AI 拓展 §2、[P32](../chapter-03-matrix-multiplication/32-multiply-3x2-by-2x4-weight-matrix.md) AI 拓展 §3 |
 | 第 3 章 实现注意力机制 | 点积、Softmax、矩阵乘法、$1/\sqrt{d_k}$ 缩放、因果掩码、多头拆分 | ✅ | [P16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md)、[P29](../chapter-02-dot-product/29-compute-attention-score-using-dot-product.md)、[P30](../chapter-02-dot-product/30-multi-head-dot-product-simplified.md)、[P31](../chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md) |
 | 第 4 章 从零实现 GPT 模型 | LayerNorm、GELU、前馈层形状、残差连接、参数量 | ✅ | [P6](../chapter-01-vector-foundations/06-vector-normalization-unit-length-stabilizing-training.md) AI 拓展 §2、[P14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md) AI 拓展 §1、[P39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) |
-| 第 5 章 在无标注数据上预训练 | 交叉熵、困惑度、优化器、温度与 top-k 采样 | ◐ | [P24](../chapter-02-dot-product/24-compare-two-dot-products-choose-larger.md)、[反向传播入门](../ai-primers/backpropagation.md) |
+| 第 5 章 在无标注数据上预训练 | 交叉熵、困惑度、优化器、温度与 top-k 采样 | ◐ | [P24](../chapter-02-dot-product/24-compare-two-dot-products-choose-larger.md)、[反向传播入门](../ai-primers/backpropagation.md)、[大模型推理入门](../ai-primers/llm-inference.md) §3 |
 | 第 6 章 分类微调 | 分类头、Softmax 与 argmax、准确率 | ✅ | [P24](../chapter-02-dot-product/24-compare-two-dot-products-choose-larger.md) |
 | 第 7 章 指令微调 | 损失掩码 | ◐ | [P4](../chapter-01-vector-foundations/04-scalar-vector-multiplication-scaling-signals.md)（掩码） |
 | 附录 A PyTorch 入门 | 张量、计算图、自动求导、训练循环 | ✅ | [反向传播入门](../ai-primers/backpropagation.md)、[P40](../chapter-03-matrix-multiplication/40-trace-single-output-neuron-back-to-inputs.md) |
@@ -80,7 +80,7 @@
 
 ## 第 5 章 在无标注数据上预训练 (Pretraining on Unlabeled Data)
 
-本仓库的缺口主要在这一章：概率分布与采样、语言模型损失、优化器。
+本仓库的缺口主要在这一章：语言模型损失、优化器。
 
 | 书中内容 | 用到的数学 | 本仓库 | 覆盖 |
 | --- | --- | --- | --- |
@@ -90,7 +90,7 @@
 | 训练循环：前向、反向、更新 | 链式法则、反向传播、梯度下降 | [反向传播入门](../ai-primers/backpropagation.md)、[P40](../chapter-03-matrix-multiplication/40-trace-single-output-neuron-back-to-inputs.md)、[P38](../chapter-03-matrix-multiplication/38-multiply-batch-of-4-inputs-by-weight-matrix.md) AI 拓展 §2 | ✅ |
 | AdamW 优化器 | 动量、自适应学习率、解耦的权重衰减 | [P5](../chapter-01-vector-foundations/05-vector-magnitude-l2-norm-weight-decay.md) AI 拓展 §1（L2 权重衰减） | ◐ |
 | 温度缩放 (temperature scaling) | logits 除以温度再 Softmax，分布变尖或变平 | [P20](../chapter-02-dot-product/20-maximum-dot-product-parallel-inputs.md) AI 拓展 §3、[P24](../chapter-02-dot-product/24-compare-two-dot-products-choose-larger.md) AI 拓展 §5 | ✅ |
-| Top-k 采样与按概率抽样 (`torch.multinomial`) | 类别分布、按概率抽样、截断后重新归一化 | [P24](../chapter-02-dot-product/24-compare-two-dot-products-choose-larger.md)（只提到采样解码） | ✗ |
+| Top-k 采样与按概率抽样 (`torch.multinomial`) | 类别分布、按概率抽样、截断后重新归一化 | [大模型推理入门](../ai-primers/llm-inference.md) §3 | ✅ |
 | 加载 OpenAI 的 GPT-2 权重 | 形状对齐、权重矩阵的转置 | [P35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md)、[P39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) AI 拓展 §1 | ✅ |
 
 ---
@@ -129,12 +129,11 @@
 
 按对读这本书的影响从大到小：
 
-1. **概率与采样**：Softmax 输出作为类别分布、温度、top-k、按概率抽样（第 5 章生成文本）。
-2. **语言模型的损失**：交叉熵 = 负对数似然、按 token 平均、困惑度（第 5–7 章）。
-3. **优化器**：SGD、动量、Adam/AdamW，以及学习率预热与余弦衰减（第 5 章、附录 D）。
-4. **GELU 的 tanh 近似式**（第 4 章）：影响很小，书中会直接给出公式。
+1. **语言模型的损失**：交叉熵 = 负对数似然、按 token 平均、困惑度（第 5–7 章）。
+2. **优化器**：SGD、动量、Adam/AdamW，以及学习率预热与余弦衰减（第 5 章、附录 D）。
+3. **GELU 的 tanh 近似式**（第 4 章）：影响很小，书中会直接给出公式。
 
-前三项适合写成 [AI 背景知识](../ai-primers/README.md)，写好后把上表对应行改为 ✅。
+前两项适合写成 [AI 背景知识](../ai-primers/README.md)，写好后把上表对应行改为 ✅。
 
 ---
 
@@ -144,7 +143,7 @@
 
 1. **读第 3 章之前**：[P16](../chapter-02-dot-product/16-compute-dot-product-of-two-2d-vectors.md)（点积）→ [P15](../chapter-01-vector-foundations/15-which-vector-is-closer-to-the-origin.md) AI 拓展 §2（Softmax 与 $1/\sqrt{d_k}$）→ [P29](../chapter-02-dot-product/29-compute-attention-score-using-dot-product.md)（注意力分数）→ [P30](../chapter-02-dot-product/30-multi-head-dot-product-simplified.md)（多头）→ [P31](../chapter-03-matrix-multiplication/31-multiply-2x2-matrices.md)（矩阵乘法）→ [P32](../chapter-03-matrix-multiplication/32-multiply-3x2-by-2x4-weight-matrix.md) AI 拓展 §3 与 [P35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md) AI 拓展 §3（三维张量与转置）。
 2. **读第 4 章之前**：[P6](../chapter-01-vector-foundations/06-vector-normalization-unit-length-stabilizing-training.md) AI 拓展 §2（LayerNorm）→ [P14](../chapter-01-vector-foundations/14-add-three-input-feature-vectors.md) AI 拓展 §1（残差与 Pre-LN）→ [P18](../chapter-02-dot-product/18-dot-product-in-a-single-neuron.md) AI 拓展 §2（GELU）→ [P42](../chapter-03-matrix-multiplication/42-compute-output-shape-after-two-layer-multiplications.md)（前馈层形状）→ [P39](../chapter-03-matrix-multiplication/39-linear-layer-as-a-matrix-equation.md) 与 [P35](../chapter-03-matrix-multiplication/35-transpose-a-weight-matrix.md) AI 拓展 §4（参数量与权重绑定）。
-3. **读第 5 章之前**：[反向传播入门](../ai-primers/backpropagation.md) → [P24](../chapter-02-dot-product/24-compare-two-dot-products-choose-larger.md)（Softmax 与交叉熵）→ [P20](../chapter-02-dot-product/20-maximum-dot-product-parallel-inputs.md) AI 拓展 §3（温度）→ [P5](../chapter-01-vector-foundations/05-vector-magnitude-l2-norm-weight-decay.md)（权重衰减与梯度裁剪）。
+3. **读第 5 章之前**：[反向传播入门](../ai-primers/backpropagation.md) → [P24](../chapter-02-dot-product/24-compare-two-dot-products-choose-larger.md)（Softmax 与交叉熵）→ [P20](../chapter-02-dot-product/20-maximum-dot-product-parallel-inputs.md) AI 拓展 §3（温度）→ [大模型推理入门](../ai-primers/llm-inference.md) §3（解码策略与按概率抽样）→ [P5](../chapter-01-vector-foundations/05-vector-magnitude-l2-norm-weight-decay.md)（权重衰减与梯度裁剪）。
 4. **读附录 E 之前**：[P45](../chapter-03-matrix-multiplication/45-reconstruct-matrix-from-outer-product.md)。
 
 ---

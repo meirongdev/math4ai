@@ -198,6 +198,7 @@
 *   **[神经元为什么这样计算](./ai-primers/neuron-forward-pass.md)**: 零基础：加权求和、偏置与激活函数各管什么，以及 XOR。
 *   **[反向传播入门](./ai-primers/backpropagation.md)**: 零基础：手算两层网络的前向、损失、链式法则与参数更新。
 *   **[卷积神经网络入门](./ai-primers/convolutional-neural-networks.md)**: 通道、卷积核的滑动点积、权重共享，以及 CNN 的形状变化。
+*   **[大模型推理入门](./ai-primers/llm-inference.md)**: 逐 token 生成、解码策略、KV Cache、速度上限与加速方法及其发展史。
 
 ## 配套阅读指南 (Reading Guides)
 

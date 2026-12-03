@@ -68,7 +68,8 @@
 | 分块转置 (Tiled Transpose) | 把大矩阵切进 L1 Cache 或共享内存小块连续读写、片上换位再写回的物理转置算法。 | [P35][p35] |
 | 权重绑定 (Weight Tying) | 语言模型把输入词嵌入矩阵 $\mathbf{E}$ 转置为 $\mathbf{E}^T$ 直接用作输出层权重以大幅省参的架构技巧。 | [P35][p35], [P50][p50] |
 | 分块 GEMM (Tiled GEMM) | GPU 上的分块矩阵乘法实现：把子块装入共享内存与寄存器反复复用，减少 HBM 访问、提高算术强度。 | [P38][p38], [P43][p43] |
-| 拐点 (Ridge Point) | 峰值算力除以显存带宽；算术强度低于它为内存受限、高于它为计算受限（A100 FP16 约 $156$ FLOP/byte）。 | [P38][p38] |
+| 拐点 (Ridge Point) | 峰值算力除以显存带宽；算术强度低于它为内存受限、高于它为计算受限（A100 FP16 约 $156$ FLOP/byte）。 | [P38][p38], [推理][inference] |
+| 量化 (Quantization) | 用低位整数或浮点数加缩放系数近似存储权重或激活，减少显存与读取量；每组数各用一个缩放系数，离群值只影响所在的组。 | [P43][p43], [推理][inference] |
 | 梯度累积 (Gradient Accumulation) | 显存受限时把大批量拆成微批次依次反传并累加梯度后再更新；损失按样本求和或按微批次数缩放时才等于整批梯度。 | [P38][p38] |
 | 临界批大小 (Critical Batch Size) | 超过它后再加大批大小，收敛所需步数几乎不再减少，只带来边际收益。 | [P38][p38] |
 | 填充浪费 (Padding Waste) | 同批变长序列补齐到最长长度后，填充位置不进损失，却照样参与矩阵乘法并占用显存。 | [P38][p38] |
@@ -112,7 +113,7 @@
 | 概念上的 $\mathbf{I}\mathbf{x}$ vs. 残差实现 `+ x` | 数学把跳连写成 $\mathbf{I}\mathbf{x}$ 以得到雅可比 $\mathbf{I} + \mathbf{J}_F$；代码只做 $O(d)$ 加法，不存也不乘 $\mathbf{I}$。 | [P36][p36] |
 | 隐藏层权重 $\mathbf{W}=0$ vs. 偏置 $\mathbf{b}=0$ / LoRA $\mathbf{B}=0$ | 全网用同一常数（含 $0$）初始化时无法打破对称性，$\mathbf{W}=0$ 还会截断上游梯度；只把 $\mathbf{b}$ 或 LoRA 的 $\mathbf{B}$ 置零可正常学习。 | [P37][p37] |
 | 零输入卡住权重梯度 vs. 穿透梯度 | $\mathbf{x}=\mathbf{0}$ 使本层权重梯度 $\boldsymbol{\delta}_{\mathbf{z}}\mathbf{x}^T=\mathbf{0}$；但若 $\mathbf{W}\ne\mathbf{0}$ 且 $\sigma'(0)\ne 0$，梯度仍可穿回 $\mathbf{x}$。 | [P37][p37] |
-| Prefill vs. Decode | Prefill 一次处理整段提示词形成长矩阵 GEMM（计算受限）；Decode 逐词生成每次每请求只算 1 个 token，需凑批提速。 | [P38][p38] |
+| Prefill vs. Decode | Prefill 一次处理整段提示词形成长矩阵 GEMM（计算受限）；Decode 逐词生成每次每请求只算 1 个 token，需凑批提速。 | [P38][p38], [推理][inference] |
 
 ## 保留英文的术语 (Terms Kept in English)
 
@@ -121,7 +122,7 @@
 | `@` / matmul | Python 的矩阵乘法运算符；`1D @ 1D` 为点积，`2D` 为矩阵乘法，`3D+` 为批量矩阵乘法，勿与逐元素 `*` 混淆。 | [P31][p31], [P33][p33] |
 | einops / jaxtyping | 显式声明和变换具名张量维度（如 `rearrange`、`Float[Tensor, "B T D"]`）的工程工具，帮助尽早捕获轴错位。 | [P33][p33] |
 | Tensor Core | GPU 上专为小矩阵块乘加设计的硬件单元，需足够大的批维度与矩阵尺寸才能发挥峰值算力。 | [P38][p38] |
-| Continuous Batching | 按生成步调度请求：完成的请求随时退出、新请求随时加入，让 Decode 阶段的批次保持满载。 | [P38][p38] |
+| Continuous Batching | 按生成步调度请求：完成的请求随时退出、新请求随时加入，让 Decode 阶段的批次保持满载。 | [P38][p38], [推理][inference] |
 | Online Softmax | 沿 Key 分块逐块维护局部最大值与指数和缩放因子，一次遍历即可精确算出 Softmax 的分块归约算法。 | [P43][p43] |
 | FlashAttention | 将分块矩阵乘法与 Online Softmax 融合在 GPU SRAM 中的注意力算法，避免在显存中物化 $O(T^2)$ 注意力矩阵；省的是 HBM 读写而非 FLOPs。 | [P43][p43] |
 
@@ -147,3 +148,4 @@
 [p53]: ../chapter-04-linear-layers/53-transform-4d-input-to-2d-output.md
 [p59]: ../chapter-04-linear-layers/59-layer-composition-l2-after-l1.md
 [p60]: ../chapter-04-linear-layers/60-verify-linear-layer-output-by-hand.md
+[inference]: ../ai-primers/llm-inference.md

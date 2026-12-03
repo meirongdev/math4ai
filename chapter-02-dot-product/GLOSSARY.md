@@ -158,11 +158,11 @@
 | 各向异性 (Anisotropy) | 嵌入集中在较窄的锥形区域内，使无关样本的余弦相似度也明显大于 $0$。所以相似度阈值不能跨模型照搬。 | [P17][p17], [P25][p25] |
 | 分布假说 (Distributional Hypothesis) | 出现在相似上下文中的词含义相近；所以反义词的嵌入余弦往往较高，而不是负数。 | [P17][p17] |
 | 对比学习 (Contrastive Learning) | 把匹配的样本对拉近、把不匹配的样本对推远的训练方法。 | [P17][p17] |
-| 温度 (Temperature) | Softmax 之前把 logit 除以 $\tau$。余弦 logit 只在 $[-1, 1]$ 中，需除以较小的 $\tau$ 才能给出有把握的概率。 | [P20][p20] |
+| 温度 (Temperature) | Softmax 之前把 logit 除以 $\tau$。余弦 logit 只在 $[-1, 1]$ 中，需除以较小的 $\tau$ 才能给出有把握的概率。 | [P20][p20], [推理][inference] |
 | 乘加 (Multiply-Accumulate, MAC) | $s \leftarrow s + a_ib_i$，点积与矩阵乘法在硬件中的基本操作；一次 $n$ 维点积需要 $n$ 次乘加。 | [P16][p16], [P31][p31], [P32][p32], [P38][p38], [P46][p46] |
 | 广播 (Broadcasting) | 把标量或较小的数组自动扩展成与较大数组同形状再逐元素运算，如 `X @ w + b`。 | [P18][p18], [P22][p22], [P28][p28], [P32][p32], [P33][p33], [P58][p58] |
-| 算术强度 (Arithmetic Intensity) | 每从内存读取 $1$ 字节所做的浮点运算次数。共享权重的批量计算让它随批大小增长。 | [P22][p22], [P32][p32], [P38][p38] |
-| 内存受限 / 计算受限 (Memory-Bound / Compute-Bound) | 耗时主要由读写数据决定 / 由计算量决定。屋顶线模型 (Roofline Model) 用算术强度区分两者。 | [P22][p22], [P38][p38] |
+| 算术强度 (Arithmetic Intensity) | 每从内存读取 $1$ 字节所做的浮点运算次数。共享权重的批量计算让它随批大小增长。 | [P22][p22], [P32][p32], [P38][p38], [推理][inference] |
+| 内存受限 / 计算受限 (Memory-Bound / Compute-Bound) | 耗时主要由读写数据决定 / 由计算量决定。屋顶线模型 (Roofline Model) 用算术强度区分两者。 | [P22][p22], [P38][p38], [推理][inference] |
 | 批量不变性 (Batch Invariance) | 同一样本的结果不随批大小与同批样本改变。数学上的线性层满足它，浮点实现因求和顺序不同而不一定满足。 | [P22][p22], [P38][p38] |
 | 基于算法的容错 (Algorithm-Based Fault Tolerance, ABFT) | 用 $\mathbf{1}^T(\mathbf{X}\mathbf{w}) = (\mathbf{1}^T\mathbf{X})\mathbf{w}$ 这类恒等式，以很少的额外计算检测矩阵运算中的错误。 | [P22][p22], [P31][p31], [P32][p32] |
 | 余弦分类器 (Cosine Classifier) | 把特征和各类别权重都归一化后再计算点积作 logit，消除权重长度对分类决策的干扰。 | [P24][p24] |
@@ -174,11 +174,11 @@
 | 置信度校准 (Confidence Calibration) | 调整模型输出分数或概率使其真实反映准确可能性并统一刻度，防止集成投票被过度自信模型劫持。 | [P27][p27] |
 | 门控机制 (Gating Mechanism) | 用门控信号 $\mathbf{g}$ 与信息载体 $\mathbf{h}$ 做 Hadamard 积 $\mathbf{g}\odot\mathbf{h}$，按分量控制信息通过比例。 | [P28][p28] |
 | Value 向量 (Value Vector) | 注意力机制中实际被加权求和的信息载体 $\mathbf{v}_i$；Query 与 Key 只决定权重，输出则是 $\sum \alpha_i \mathbf{v}_i$。 | [P29][p29] |
-| 因果掩码 (Causal Mask) | 自回归生成中在 Softmax 前把未来位置的分数置为 $-\infty$，使其注意力权重严格归 $0$，防止信息泄露。 | [P29][p29] |
+| 因果掩码 (Causal Mask) | 自回归生成中在 Softmax 前把未来位置的分数置为 $-\infty$，使其注意力权重严格归 $0$，防止信息泄露。 | [P29][p29], [推理][inference] |
 | 多头注意力 (Multi-Head Attention, MHA) | 把 Q、K、V 拆成多个低维子空间并行做缩放点积与 Softmax，再把各头 Value 输出拼接并经 $\mathbf{W}_O$ 投影融合。 | [P29][p29], [P30][p30], [P50][p50] |
 | 输出投影矩阵 ($\mathbf{W}_O$) | 多头注意力末尾的线性矩阵，把各头拼接后的 Value 输出混合回统一的隐藏维度，而非投影原始分数。 | [P30][p30] |
-| 分组查询注意力 (Grouped-Query Attention, GQA) | 让多个 Query 头共享同一组 Key 和 Value 头，以在不显著降质的前提下大幅压缩推理时的 KV Cache 显存。 | [P30][p30] |
-| 多查询注意力 (Multi-Query Attention, MQA) | 所有 Query 头共享同一组 Key 和 Value 头，`KV Cache` 缩为 MHA 的 $1/H$，质量略降。 | [P30][p30] |
+| 分组查询注意力 (Grouped-Query Attention, GQA) | 让多个 Query 头共享同一组 Key 和 Value 头，以在不显著降质的前提下大幅压缩推理时的 KV Cache 显存。 | [P30][p30], [推理][inference] |
+| 多查询注意力 (Multi-Query Attention, MQA) | 所有 Query 头共享同一组 Key 和 Value 头，`KV Cache` 缩为 MHA 的 $1/H$，质量略降。 | [P30][p30], [推理][inference] |
 | Logit 软截断 (Logit Soft-Capping) | 用 $c\tanh(s/c)$ 代替 logit $s$，把它的绝对值限制在 $c$ 以内。 | [P29][p29] |
 
 ## 易混淆概念对照 (Commonly Confused Pairs)
@@ -198,7 +198,7 @@
 | 点积为负 vs. 神经元沉默 | 输出还取决于偏置与激活函数：偏置足够大时 $z > 0$；tanh 输出接近 $-1$，是强烈的负信号。 | [P21][p21] |
 | 共享向量的长度 vs. 样本的长度 | 用同一个 $\mathbf{w}$ 给一批样本排序时，$\lVert\mathbf{w}\rVert$ 不影响排序，样本自身的长度会。所以按点积排序与按余弦排序可能不同。 | [P22][p22] |
 | 前向独立 vs. 训练独立 | 线性层前向中 $z_i$ 只依赖 $\mathbf{x}_i$；但共享 $\mathbf{w}$ 的梯度 $\frac{1}{N}\mathbf{X}^T\mathbf{e}$ 汇总整批，训练模式的 BN 也让同批样本相互影响。 | [P22][p22] |
-| 吞吐量 vs. 延迟 (Throughput vs. Latency) | 批量提高单位时间处理的样本数（吞吐量），不缩短单个样本的耗时（延迟），还可能要等凑齐一批。 | [P22][p22], [P38][p38] |
+| 吞吐量 vs. 延迟 (Throughput vs. Latency) | 批量提高单位时间处理的样本数（吞吐量），不缩短单个样本的耗时（延迟），还可能要等凑齐一批。 | [P22][p22], [P38][p38], [推理][inference] |
 | $\mathbf{X}\mathbf{w}$ vs. $\mathbf{X}^T\mathbf{w}$ | 前者是每个样本与 $\mathbf{w}$ 的点积，后者是每个特征列与 $\mathbf{w}$ 的点积，没有意义。批大小等于特征数时，写反也不报错。 | [P22][p22] |
 | 单位向量投影 vs. 一般向量投影 | 对单位向量 $\hat{\mathbf{u}}$，$\hat{\mathbf{x}} = (\mathbf{x}\cdot\hat{\mathbf{u}})\hat{\mathbf{u}}$；对非单位向量 $\mathbf{u}$，必须除以 $\lVert\mathbf{u}\rVert^2$，否则结果会缩放 $\lVert\mathbf{u}\rVert^2$ 倍。 | [P23][p23] |
 | 内积 $\mathbf{a}^T\mathbf{b}$ vs. 外积 $\mathbf{a}\mathbf{b}^T$ | 内积是“行乘列”，把两个向量缩成一个标量；外积是“列乘行”，把两个向量张成一张秩不超过 $1$ 的矩阵。 | [P23][p23], [P33][p33], [P45][p45] |
@@ -224,18 +224,18 @@
 | Leaky ReLU | $z \ge 0$ 时输出 $z$，$z < 0$ 时输出 $\alpha z$（如 $\alpha = 0.01$），负半轴保留少量信号与梯度。 | [P21][p21] |
 | CReLU | Concatenated ReLU：同时输出 $\operatorname{ReLU}(z)$ 与 $\operatorname{ReLU}(-z)$，保留 $z$ 的正负两半。 | [P21][p21] |
 | PCGrad | Projecting Conflicting Gradients：梯度冲突时，从每个任务的梯度中减去它在对方方向上的投影。 | [P21][p21] |
-| GEMV / GEMM | BLAS 中矩阵乘向量 / 矩阵乘矩阵的例程名。单个样本的线性层是 GEMV，凑成一批就成了 GEMM。 | [P22][p22], [P31][p31], [P38][p38] |
+| GEMV / GEMM | BLAS 中矩阵乘向量 / 矩阵乘矩阵的例程名。单个样本的线性层是 GEMV，凑成一批就成了 GEMM。 | [P22][p22], [P31][p31], [P38][p38], [推理][inference] |
 | all-reduce | 多个设备各持有一个数组，运算后每个设备都得到所有数组之和；数据并行用它汇总梯度。 | [P22][p22] |
 | SyncBatchNorm | 跨多块 GPU 统一计算批统计量的 Batch Normalization；默认的 BN 只用本卡的子批次。 | [P22][p22] |
 | SAE | Sparse Autoencoder（稀疏自编码器）：把激活映射到更宽的稀疏表示再线性重构，常用于可解释性中拆解特征。 | [P23][p23], [P42][p42] |
 | LoRA | Low-Rank Adaptation：用低秩矩阵乘积 $\mathbf{B}\mathbf{A}$ 表示权重增量 $\Delta\mathbf{W}$，以极少可训练参数微调大模型。 | [P23][p23], [P31][p31], [P37][p37], [P42][p42], [P45][p45] |
 | argmax | 取最大值所在的索引；分类网络通常用它把 logits 转为离散预测类别。 | [P24][p24] |
-| MoE | Mixture of Experts（混合专家架构）：用路由器根据 token 与各专家的点积得分分发计算。 | [P24][p24], [P27][p27] |
+| MoE | Mixture of Experts（混合专家架构）：用路由器根据 token 与各专家的点积得分分发计算。 | [P24][p24], [P27][p27], [推理][inference] |
 | im2col | 把卷积层的所有滑动局部窗口展开为矩阵的行，从而把卷积转化为一次高算术强度的 GEMM 矩阵乘法。 | [P26][p26] |
 | Implicit GEMM | 不显式写出 im2col 矩阵、在矩阵乘法内部按需读取窗口的卷积实现。 | [P26][p26] |
 | Dropout | 训练时随机生成 $0/1$ 掩码向量 $\mathbf{m}$ 并计算 $\mathbf{m}\odot\mathbf{x}/(1-p)$，随机屏蔽部分神经元以防止过拟合。 | [P28][p28], [P49][p49] |
 | LSTM | Long Short-Term Memory（长短期记忆网络）：用遗忘门、输入门和输出门三组 Hadamard 门控维护长程记忆的循环网络。 | [P28][p28] |
-| KV Cache | 自回归生成时把历史 token 算好的 Key 与 Value 向量缓存在显存中，每生成新词只算当前词的 Query 与其做点积。 | [P30][p30] |
+| KV Cache | 自回归生成时把历史 token 算好的 Key 与 Value 向量缓存在显存中，每生成新词只算当前词的 Query 与其做点积。 | [P30][p30], [推理][inference] |
 
 ---
 
@@ -271,3 +271,4 @@
 [p58]: ../chapter-04-linear-layers/58-compute-output-for-batch-of-3-inputs.md
 [cnn]: ../ai-primers/convolutional-neural-networks.md
 [neuron]: ../ai-primers/neuron-forward-pass.md
+[inference]: ../ai-primers/llm-inference.md

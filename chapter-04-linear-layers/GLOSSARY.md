@@ -63,7 +63,7 @@
 | 易混项 | 区别 | 出处 |
 | --- | --- | --- |
 | 线性层 vs. 线性变换 vs. 线性模型 | 线性层是网络中计算 $\mathbf{W}\mathbf{x}+\mathbf{b}$ 的一层，带偏置时是仿射变换；线性变换是 $\mathbf{x}\mapsto\mathbf{W}\mathbf{x}$；线性模型是用仿射函数做预测的整个模型。 | [P46][p46] |
-| 推理显存 vs. 训练显存 | 推理只存权重（$P \times$ 每个参数的字节数）；训练还要存梯度、优化器状态与激活，混合精度 Adam 不计激活就约 $16$ 字节/参数。 | [P46][p46] |
+| 推理显存 vs. 训练显存 | 推理只存权重（$P \times$ 每个参数的字节数）；训练还要存梯度、优化器状态与激活，混合精度 Adam 不计激活就约 $16$ 字节/参数。 | [P46][p46], [推理][inference] |
 | 线性层的雅可比 vs. ReLU 层的雅可比 | 线性层的 $\partial\mathbf{z}/\partial\mathbf{x} = \mathbf{W}$ 处处相同；ReLU 层为 $\operatorname{diag}(\mathbf{1}[\mathbf{z} > 0])\,\mathbf{W}$，只在各 $z_i$ 不变号的区域内成立。 | [P47][p47] |
 | `nn.Linear` 的输出 vs. Keras `Dense(activation=...)` 的输出 | 前者总是预激活值 $\mathbf{z}$；后者在 `activation` 不为空时已经过激活函数，输出 $\mathbf{a}$。 | [P47][p47] |
 | 沿坐标轴的平移 vs. 沿法向的距离 | 偏置 $b$ 使边界沿第 $j$ 个坐标轴移动 $\lvert b/w_j\rvert$，沿法向只移动 $\lvert b\rvert/\lVert\mathbf{w}\rVert$；本题分别为 $1$ 与 $1/\sqrt{2}$。 | [P48][p48] |
@@ -114,3 +114,4 @@
 [p58]: ./58-compute-output-for-batch-of-3-inputs.md
 [p59]: ./59-layer-composition-l2-after-l1.md
 [p60]: ./60-verify-linear-layer-output-by-hand.md
+[inference]: ../ai-primers/llm-inference.md

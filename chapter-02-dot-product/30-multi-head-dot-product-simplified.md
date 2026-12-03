@@ -158,7 +158,7 @@ $$\text{KV Cache 字节数} = 2 \times n_{\text{layers}} \times n_{\text{kv}} \t
 | **MQA (Multi-Query)** | $H$ | $1$（所有 Q 头共享 1 组 KV） | KV Cache 缩减为 $1/H$，但质量略降 | PaLM、Falcon-7B |
 | **GQA (Grouped-Query)** | $H$ | $G$（每 $H/G$ 个 Q 头共享 1 组 KV） | KV Cache 缩减为 $G/H$，质量接近 MHA | LLaMA 2 的 34B/70B、LLaMA 3、Mistral 7B、Qwen2 起的 Qwen 系列 |
 
-在 GQA 中，同一组内的多个 Query 头各自拥有不同的 $\mathbf{q}_h$（依然在各自子空间独立算点积），但读取显存里同一份共享的 $\mathbf{K}_g, \mathbf{V}_g$。LLaMA 2 70B 用 $G = 8$ 组：每个 token 只需缓存 $2 \times 80 \times 8 \times 128 \times 2$ 字节 $= 320$ KiB，是上面 MHA 的 $1/8$。GQA 论文（Ainslie et al., 2023）报告其质量接近 MHA，推理速度接近 MQA。
+在 GQA 中，同一组内的多个 Query 头各自拥有不同的 $\mathbf{q}_h$（依然在各自子空间独立算点积），但读取显存里同一份共享的 $\mathbf{K}_g, \mathbf{V}_g$。LLaMA 2 70B 用 $G = 8$ 组：每个 token 只需缓存 $2 \times 80 \times 8 \times 128 \times 2$ 字节 $= 320$ KiB，是上面 MHA 的 $1/8$。GQA 论文（Ainslie et al., 2023）报告其质量接近 MHA，推理速度接近 MQA。从长度、精度和层数入手压缩 KV Cache 的其他路线，见 [大模型推理入门](../ai-primers/llm-inference.md) §4.4。
 
 ### 3. 子空间专业化：多头学到了什么？
 
